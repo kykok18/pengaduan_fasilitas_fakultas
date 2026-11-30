@@ -50,6 +50,27 @@ document.addEventListener("DOMContentLoaded", () => {
     const successToast =
         document.getElementById("adminSuccessToast");
 
+            // Notifikasi Login Gagal
+    const errorToast =
+        document.getElementById("adminErrorToast");
+
+    const errorToastText =
+        document.getElementById("adminErrorToastText");
+
+        // Notifikasi khusus server gagal
+const serverErrorToast =
+    document.getElementById("adminServerErrorToast");
+
+const serverErrorToastText =
+    document.getElementById("adminServerErrorToastText");
+
+    // Notifikasi internet terputus
+const offlineToast =
+    document.getElementById("adminOfflineToast");
+
+const offlineToastText =
+    document.getElementById("adminOfflineToastText");
+
     const passwordWrapper =
         passwordInput?.closest(".admin-password-wrapper");
 
@@ -66,8 +87,14 @@ document.addEventListener("DOMContentLoaded", () => {
         !loginSpinner ||
         !loginMessage ||
         !emailError ||
-        !passwordError
-    ) {
+        !passwordError ||
+        !errorToast ||
+        !errorToastText ||
+        !serverErrorToast ||
+        !serverErrorToastText ||
+        !offlineToast ||
+        !offlineToastText
+            ) {
         console.error(
             "Elemen Login Admin tidak lengkap. Periksa login-admin.html."
         );
@@ -83,25 +110,89 @@ document.addEventListener("DOMContentLoaded", () => {
     let isSubmitting = false;
     let isRedirecting = false;
 
+
+
     // ========================================================
-    // 3. NOTIFIKASI UMUM / BACKEND
+    // 3. NOTIFIKASI LOGIN ADMIN
     // ========================================================
 
+    // Menyembunyikan notifikasi
     function hideMessage() {
+
         loginMessage.hidden = true;
         loginMessage.textContent = "";
         loginMessage.classList.remove("is-success");
+
+        errorToast.hidden = true;
+        serverErrorToast.hidden = true;
+
+        // Jangan sembunyikan pesan offline
+        // selama koneksi masih terputus
+        if (navigator.onLine) {
+            offlineToast.hidden = true;
+        }
     }
 
-    function showMessage(message, type = "error") {
-        loginMessage.textContent = message;
-        loginMessage.hidden = false;
 
-        loginMessage.classList.toggle(
-            "is-success",
-            type === "success"
-        );
+    // 1. AUTENTIKASI GAGAL
+    function showMessage(message) {
+
+        hideMessage();
+
+        errorToastText.textContent =
+            message || "Email atau password salah.";
+
+        errorToast.hidden = false;
     }
+
+
+    // 2. SERVER BERMASALAH
+    function showServerError() {
+
+        hideMessage();
+
+        serverErrorToastText.textContent =
+            "Terjadi kesalahan pada sistem. Silakan coba lagi.";
+
+        serverErrorToast.hidden = false;
+    }
+
+
+    // 3. KONEKSI INTERNET TERPUTUS
+    function showOfflineMessage() {
+
+        loginMessage.hidden = true;
+        loginMessage.textContent = "";
+
+        errorToast.hidden = true;
+        serverErrorToast.hidden = true;
+
+        offlineToastText.textContent =
+            "Periksa koneksi internet Anda. Silakan coba lagi.";
+
+        offlineToast.hidden = false;
+    }
+
+// ========================================================
+// DETEKSI KONEKSI DARI OFFLINE SUPPORT
+// ========================================================
+
+// Ketika internet terputus
+window.addEventListener("fitk:offline", () => {
+    showOfflineMessage();
+});
+
+// Ketika internet kembali
+window.addEventListener("fitk:online", () => {
+    offlineToast.hidden = true;
+});
+
+// Periksa kondisi internet ketika halaman dibuka
+if (!navigator.onLine) {
+    showOfflineMessage();
+}
+
+
 
     // ========================================================
     // 4. VALIDASI INPUT SESUAI FIGMA
@@ -156,7 +247,8 @@ document.addEventListener("DOMContentLoaded", () => {
         clearValidation();
         hideMessage();
 
-        const email = emailInput.value.trim();
+        const rawEmail = emailInput.value;
+        const email = rawEmail.trim();
         const password = passwordInput.value;
 
         // Kedua field kosong
@@ -184,6 +276,13 @@ document.addEventListener("DOMContentLoaded", () => {
         // Panjang E-mail maksimal 254 byte
         if (new TextEncoder().encode(email).length > 254) {
             showEmailError("E-mail maksimal 254 karakter.");
+            emailInput.focus();
+            return false;
+        }
+
+        // Email tidak boleh mengandung spasi
+        if (/\s/.test(rawEmail)) {
+            showEmailError("E-mail tidak boleh mengandung spasi.");
             emailInput.focus();
             return false;
         }
@@ -334,6 +433,12 @@ function updatePasswordIcon() {
             return;
         }
 
+        // Periksa koneksi sebelum mengirim login
+        if (!navigator.onLine) {
+            showOfflineMessage();
+            return;
+        }
+
         const email = emailInput.value.trim();
         const password = passwordInput.value;
 
@@ -382,75 +487,87 @@ function updatePasswordIcon() {
                 return;
             }
 
-            // ================================================
-            // LOGIN DITOLAK / REQUEST GAGAL
-            // ================================================
+            
+// ================================================
+// LOGIN DITOLAK / REQUEST GAGAL
+// ================================================
 
-            if (result.ok === true) {
-                showMessage(
-                    "Respons autentikasi admin tidak valid."
-                );
-                return;
-            }
+// Respons autentikasi tidak sesuai
+if (result.ok === true) {
+    showServerError();
+    return;
+}
 
-            switch (result.httpStatus) {
-                case 400:
-                    showMessage(
-                        result.message ||
-                        "Data login tidak valid."
-                    );
-                    break;
 
-                case 401:
-                    showMessage(
-                        result.message ||
-                        "Email atau password salah."
-                    );
-                    break;
+// Periksa status server
+const status = Number(result.httpStatus);
 
-                case 403:
-                    showMessage(
-                        result.message ||
-                        "Akun ini tidak memiliki akses admin."
-                    );
-                    break;
+// Koneksi terputus atau request gagal
+if (status === 0) {
 
-                case 413:
-                    showMessage(
-                        "Data login terlalu besar."
-                    );
-                    break;
+    if (!navigator.onLine) {
+        showOfflineMessage();
+    } else {
+        showServerError();
+    }
 
-                case 500:
-                    showMessage(
-                        "Terjadi kesalahan pada server. " +
-                        "Silakan coba lagi."
-                    );
-                    break;
+    return;
+}
 
-                case 0:
-                    showMessage(
-                        "Tidak dapat terhubung ke server. " +
-                        "Periksa koneksi Anda."
-                    );
-                    break;
+// Server mengalami gangguan
+if (status >= 500) {
+    showServerError();
+    return;
+}
 
-                default:
-                    showMessage(
-                        result.message ||
-                        "Login gagal diproses. Silakan coba lagi."
-                    );
-            }
+
+// Penanganan respons lainnya
+switch (status) {
+    case 400:
+        showMessage(
+            result.message || "Data login tidak valid."
+        );
+        break;
+
+    case 401:
+        showMessage(
+            result.message || "Email atau password salah."
+        );
+        break;
+
+    case 403:
+        showMessage(
+            result.message ||
+            "Akun ini tidak memiliki akses admin."
+        );
+        break;
+
+    case 413:
+        showMessage(
+            "Data login terlalu besar."
+        );
+        break;
+
+    default:
+        showMessage(
+            result.message ||
+            "Login gagal diproses. Silakan coba lagi."
+        );
+}
+
 
         } catch (error) {
+
             console.error(
                 "Terjadi kesalahan saat login admin:",
                 error
             );
 
-            showMessage(
-                "Login gagal diproses. Silakan coba lagi."
-            );
+            if (!navigator.onLine) {
+                showOfflineMessage();
+            } else {
+                showServerError();
+            }
 
         } finally {
             if (!isRedirecting) {

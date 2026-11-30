@@ -1134,3 +1134,580 @@ body {
         gap: 60px;
     }
 }
+
+
+/* ============================================================
+   ERROR TOAST — LOGIN ADMIN
+   FIGMA DESKTOP 1440 x 1024
+   ============================================================ */
+
+.admin-error-toast {
+    box-sizing: border-box;
+
+    position: fixed;
+    top: 20px;
+    right: 57px;
+    left: auto;
+
+    z-index: 1000;
+
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+
+    width: 600px;
+    max-width: calc(100vw - 40px);
+    height: 72px;
+
+    margin: 0;
+    padding: 0;
+
+    background: #FFFFFF;
+
+    border: 1px solid #D9D9D9;
+    border-radius: 10px;
+}
+
+/* Sembunyikan notifikasi sebelum login gagal */
+.admin-error-toast[hidden] {
+    display: none !important;
+}
+
+/* FRAME ICON: 70 x 70 */
+.admin-error-icon-frame {
+    box-sizing: border-box;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    flex: 0 0 70px;
+
+    width: 70px;
+    height: 70px;
+
+    padding: 5px;
+}
+
+/* ICON SILANG: 40 x 40 */
+.admin-error-icon-frame svg {
+    display: block;
+
+    width: 40px;
+    height: 40px;
+
+    flex-shrink: 0;
+}
+
+/* FRAME TEKS */
+.admin-error-text {
+    box-sizing: border-box;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+
+    flex: 1;
+    min-width: 0;
+
+    padding: 0;
+    margin: 0;
+    gap: 0;
+}
+
+/* JUDUL LOGIN GAGAL */
+.admin-error-text h3 {
+    margin: 0;
+    padding: 0;
+
+    font-family: 'Poppins', sans-serif;
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: 24px;
+
+    color: #C41B1B;
+}
+
+/* DESKRIPSI ERROR */
+.admin-error-text p {
+    margin: 0;
+    padding: 0;
+
+    font-family: 'Poppins', sans-serif;
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 21px;
+
+    color: #C41B1B;
+}
+
+/* FALLBACK LAPTOP */
+@media (max-width: 1250px) {
+    .admin-error-toast {
+        right: 30px;
+        max-width: calc(100vw - 60px);
+    }
+}
+
+/* RESPONSIVE HP */
+@media (max-width: 760px) {
+    .admin-error-toast {
+        top: 20px;
+        right: 20px;
+
+        width: calc(100vw - 40px);
+        height: auto;
+        min-height: 72px;
+    }
+
+    .admin-error-text p {
+        font-size: 12px;
+    }
+}
+
+/* PENYESUAIAN POSISI DESKTOP */
+@media screen and (min-height: 900px) {
+    .admin-error-toast {
+        top: 57px;
+    }
+}
+
+
+/* ==========================================
+   NOTIFIKASI SERVER GAGAL — FIGMA
+   ========================================== */
+
+.admin-server-error-toast {
+    box-sizing: border-box;
+
+    position: fixed;
+    top: 57px;
+    right: 57px;
+    z-index: 1100;
+
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+
+    width: 600px;
+    max-width: calc(100vw - 40px);
+    height: 72px;
+
+    padding: 0;
+    margin: 0;
+
+    background: #FFFFFF;
+    border: 1px solid #D9D9D9;
+    border-radius: 10px;
+}
+
+.admin-server-error-toast[hidden] {
+    display: none !important;
+}
+
+/* FRAME ICON */
+.admin-server-error-icon-frame {
+    box-sizing: border-box;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex: 0 0 70px;
+    width: 70px;
+    height: 70px;
+    padding: 5px;
+}
+
+.admin-server-error-icon-frame svg {
+    display: block;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+}
+
+/* FRAME TEKS */
+.admin-server-error-text {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+
+    flex: 1;
+    min-width: 0;
+    gap: 0;
+}
+
+/* JUDUL */
+.admin-server-error-text h3 {
+    margin: 0;
+    padding: 0;
+
+    font-family: 'Poppins', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 24px;
+
+    color: #C41B1B;
+}
+
+/* DESKRIPSI */
+.admin-server-error-text p {
+    margin: 0;
+    padding: 0;
+
+    font-family: 'Poppins', sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 21px;
+
+    color: #C41B1B;
+}
+
+/* RESPONSIVE */
+@media (max-width: 760px) {
+    .admin-server-error-toast {
+        top: 20px;
+        right: 20px;
+        width: calc(100vw - 40px);
+        height: auto;
+        min-height: 72px;
+    }
+
+    .admin-server-error-text p {
+        font-size: 12px;
+    }
+}
+
+
+/* ============================================================
+   RESPONSIVE ALL NOTIFICATIONS — LOGIN ADMIN
+   Berlaku untuk semua ukuran layar
+   ============================================================ */
+
+/* Posisi dan ukuran seluruh notifikasi */
+.admin-success-toast,
+.admin-error-toast,
+.admin-server-error-toast,
+.admin-offline-toast {
+
+    box-sizing: border-box;
+
+    position: fixed;
+    top: 57px;
+    right: 57px;
+    left: auto;
+
+    z-index: 1200;
+
+    width: 600px;
+    max-width: calc(100vw - 40px);
+
+    height: auto;
+    min-height: 72px;
+
+    margin: 0;
+    padding: 0;
+
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+}
+
+/* Pastikan hidden benar-benar menyembunyikan notifikasi */
+.admin-success-toast[hidden],
+.admin-error-toast[hidden],
+.admin-server-error-toast[hidden],
+.admin-offline-toast[hidden] {
+    display: none !important;
+}
+
+
+/* ============================================================
+   OFFLINE TOAST — SESUAI FIGMA
+   ============================================================ */
+
+.admin-offline-toast {
+    background: #FFFFFF;
+    border: 1px solid #D9D9D9;
+    border-radius: 10px;
+}
+
+/* Frame icon */
+.admin-offline-icon-frame {
+    box-sizing: border-box;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    flex: 0 0 75px;
+    width: 75px;
+    min-height: 65px;
+
+    padding: 5px;
+}
+
+/* Icon WiFi */
+.admin-offline-icon-frame svg {
+    display: block;
+
+    width: 45px;
+    height: 35px;
+
+    flex-shrink: 0;
+}
+
+/* Frame teks */
+.admin-offline-text {
+    box-sizing: border-box;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+
+    flex: 1;
+    min-width: 0;
+
+    padding: 8px 12px 8px 0;
+    gap: 0;
+}
+
+/* Judul offline */
+.admin-offline-text h3 {
+    margin: 0;
+    padding: 0;
+
+    font-family: 'Poppins', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 24px;
+
+    color: #FEB807;
+
+    overflow-wrap: anywhere;
+}
+
+/* Deskripsi offline */
+.admin-offline-text p {
+    margin: 0;
+    padding: 0;
+
+    font-family: 'Poppins', sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 21px;
+
+    color: #FEB807;
+
+    overflow-wrap: anywhere;
+}
+
+
+/* ============================================================
+   RESPONSIVE LAPTOP — SEMUA NOTIFIKASI
+   ============================================================ */
+
+@media (max-width: 1250px) {
+
+    .admin-success-toast,
+    .admin-error-toast,
+    .admin-server-error-toast,
+    .admin-offline-toast {
+
+        position: fixed;
+
+        top: 30px;
+        right: clamp(16px, 3vw, 30px);
+        left: auto;
+
+        /* Lebar mengikuti setengah area layar */
+        width: min(600px, calc(50vw - 48px));
+
+        max-width: calc(100vw - 32px);
+
+        height: auto;
+        min-height: 72px;
+    }
+}
+
+/* ============================================================
+   RESPONSIVE LAPTOP
+   ============================================================ */
+
+@media (max-width: 1250px) {
+
+    .admin-success-toast,
+    .admin-error-toast,
+    .admin-server-error-toast,
+    .admin-offline-toast {
+
+        right: 30px;
+        max-width: calc(100vw - 60px);
+    }
+}
+
+/* ============================================================
+   RESPONSIVE TABLET DAN HP
+   ============================================================ */
+
+@media (max-width: 760px) {
+
+    .admin-success-toast,
+    .admin-error-toast,
+    .admin-server-error-toast,
+    .admin-offline-toast {
+
+        top: 16px;
+        left: 12px;
+        right: 12px;
+
+        width: auto;
+        max-width: none;
+
+        height: auto;
+        min-height: 72px;
+    }
+
+    .admin-success-text,
+    .admin-error-text,
+    .admin-server-error-text,
+    .admin-offline-text {
+
+        min-width: 0;
+        flex: 1;
+        padding-right: 10px;
+    }
+
+    .admin-offline-text h3 {
+        font-size: 14px;
+        line-height: 20px;
+    }
+
+    .admin-offline-text p {
+        font-size: 12px;
+        line-height: 18px;
+    }
+}
+
+/* ============================================================
+   RESPONSIVE HP KECIL
+   ============================================================ */
+
+@media (max-width: 420px) {
+
+    .admin-success-icon-frame,
+    .admin-error-icon-frame,
+    .admin-server-error-icon-frame,
+    .admin-offline-icon-frame {
+
+        flex: 0 0 58px;
+        width: 58px;
+        padding: 4px;
+    }
+
+    .admin-success-icon-frame svg,
+    .admin-error-icon-frame svg,
+    .admin-server-error-icon-frame svg {
+
+        width: 34px;
+        height: 34px;
+    }
+
+    .admin-offline-icon-frame svg {
+        width: 38px;
+        height: 30px;
+    }
+
+    .admin-success-text h3,
+    .admin-error-text h3,
+    .admin-server-error-text h3,
+    .admin-offline-text h3 {
+
+        font-size: 13px;
+        line-height: 18px;
+    }
+
+    .admin-success-text p,
+    .admin-error-text p,
+    .admin-server-error-text p,
+    .admin-offline-text p {
+
+        font-size: 11px;
+        line-height: 16px;
+    }
+}
+
+
+/* ============================================================
+   FINAL FIX — NOTIFIKASI MENGIKUTI AREA FORM LOGIN
+   ============================================================ */
+
+/* DESKTOP */
+@media (min-width: 1176px) {
+
+    .admin-success-toast,
+    .admin-error-toast,
+    .admin-server-error-toast,
+    .admin-offline-toast {
+
+        top: 57px;
+
+        /* Sejajar dengan awal konten Selamat Datang */
+        left: calc(75vw - 284px);
+        right: 24px;
+
+        width: auto;
+        max-width: 600px;
+    }
+}
+
+/* LAPTOP DAN SAAT DEVELOPER TOOLS TERBUKA */
+@media (min-width: 761px) and (max-width: 1175px) {
+
+    .admin-success-toast,
+    .admin-error-toast,
+    .admin-server-error-toast,
+    .admin-offline-toast {
+
+        top: 30px;
+
+        left: calc(50% + 10px);
+        right: 10px;
+
+        width: auto;
+        max-width: none;
+    }
+}
+
+/* TABLET DAN HP */
+@media (max-width: 760px) {
+
+    .admin-success-toast,
+    .admin-error-toast,
+    .admin-server-error-toast,
+    .admin-offline-toast {
+
+        top: 16px;
+
+        left: max(20px, calc((100vw - 568px) / 2));
+        right: max(20px, calc((100vw - 568px) / 2));
+
+        width: auto;
+        max-width: none;
+    }
+}
+
+/* POSISI NOTIFIKASI DESKTOP */
+@media (min-width: 761px) {
+    .admin-success-toast,
+    .admin-error-toast,
+    .admin-server-error-toast,
+    .admin-offline-toast {
+        top: 16px;
+    }
+}

@@ -1,0 +1,857 @@
+
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Dashboard Admin — FITK SIBER AHSAN</title>
+
+    <!-- FONT POPPINS -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
+        rel="stylesheet"
+    >
+
+    <!-- CSS KHUSUS DASHBOARD ADMIN -->
+    <link rel="stylesheet" href="css/dashboard-admin.css">
+</head>
+
+<body class="admin-dashboard-page">
+
+    <!-- =============================================
+         OVERLAY SIDEBAR UNTUK TAMPILAN MOBILE
+    ============================================== -->
+    <div
+        class="sidebar-overlay"
+        id="sidebarOverlay"
+        aria-hidden="true"
+    ></div>
+
+
+    <!-- =============================================
+         1. SIDEBAR ADMIN
+    ============================================== -->
+    <aside
+        class="admin-sidebar"
+        id="adminSidebar"
+        aria-label="Navigasi Admin"
+    >
+
+        <!-- LOGO DAN IDENTITAS -->
+        <div class="sidebar-brand">
+
+            <img
+                src="img/logo-fitk.png"
+                alt="Logo FITK Siber Ahsan"
+                class="sidebar-brand-logo"
+            >
+
+            <div class="sidebar-brand-copy">
+                <h2>FITK SIBER AHSAN</h2>
+                <p>Fakultas Ilmu Tarbiyah dan Keguruan</p>
+                <p class="brand-highlight">
+                    UIN Siber Syekh Nurjati Cirebon
+                </p>
+            </div>
+
+        </div>
+
+        <div class="sidebar-divider"></div>
+
+
+        <!-- MENU NAVIGASI -->
+        <nav class="sidebar-nav">
+
+            <!-- DASHBOARD -->
+            <a
+                href="dashboard-admin.html"
+                class="sidebar-link active"
+                aria-current="page"
+            >
+                
+<!-- ICON DASHBOARD — FIGMA 28 × 28 -->
+<svg
+    width="28"
+    height="28"
+    viewBox="0 0 28 28"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    aria-hidden="true"
+>
+    <path
+        d="M27.4194 13.7752L15.4856 1.14624L14.6857 0.299293C14.5034 0.107591 14.257 0 14.0001 0C13.7432 0 13.4967 0.107591 13.3144 0.299293L0.580756 13.7752C0.394001 13.9722 0.246405 14.2068 0.146681 14.4651C0.0469573 14.7235 -0.00287419 15.0004 0.000128015 15.2795C0.0124818 16.4305 0.917397 17.3494 2.00453 17.3494H3.31712V28H24.683V17.3494H26.0234C26.5515 17.3494 27.0487 17.1303 27.4224 16.7346C27.6065 16.5404 27.7522 16.3095 27.8514 16.0552C27.9505 15.8009 28.001 15.5284 28 15.2533C28 14.6974 27.7931 14.1709 27.4194 13.7752ZM15.7296 25.6456H12.2705V18.9746H15.7296V25.6456ZM22.4593 14.995V25.6456H17.7062V18.1898C17.7062 17.4671 17.1534 16.8818 16.4708 16.8818H11.5293C10.8468 16.8818 10.2939 17.4671 10.2939 18.1898V25.6456H5.5408V14.995H2.57589L14.0031 2.90553L14.7166 3.66092L25.4273 14.995H22.4593Z"
+        fill="#0B5E3B"
+    />
+</svg>
+
+
+                <span>Dashboard</span>
+            </a>
+
+
+            <!-- VERIFIKASI PENGADUAN -->
+            <a
+                href="verifikasi-pengaduan.html"
+                class="sidebar-link"
+                id="verificationNavLink"
+            >
+                
+<!-- ICON VERIFIKASI PENGADUAN — FIGMA 29 × 29 -->
+<svg
+    width="29"
+    height="29"
+    viewBox="0 0 29 29"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    aria-hidden="true"
+>
+    <!-- BENTUK PERISAI -->
+    <path
+        d="M8.87522 2.9827C6.97031 3.44175 5.07842 3.94123 3.20123 4.4807C3.02969 4.5291 2.87718 4.61878 2.76117 4.73948C2.64516 4.86018 2.57032 5.00702 2.54523 5.1632C1.43723 12.4379 3.99723 17.7457 7.05122 21.2422C8.34369 22.7378 9.88555 24.0551 11.6252 25.1499C12.3172 25.5769 12.9292 25.8849 13.4112 26.0827C13.6512 26.1819 13.8466 26.2507 13.9972 26.2892C14.0636 26.3068 14.1311 26.3214 14.1992 26.3329C14.2667 26.3214 14.3335 26.3068 14.3992 26.2892C14.5512 26.2495 14.7472 26.1807 14.9872 26.0827C15.4672 25.8849 16.0812 25.5752 16.7732 25.1499C18.5129 24.0551 20.0548 22.7378 21.3472 21.2422C24.4012 17.7474 26.9612 12.4379 25.8532 5.1632C25.8281 5.00702 25.7533 4.86018 25.6373 4.73948C25.5213 4.61878 25.3687 4.5291 25.1972 4.4807C23.8952 4.10795 21.6972 3.5007 19.5232 2.98445C17.3032 2.4577 15.2612 2.06745 14.1992 2.06745C13.1392 2.06745 11.0952 2.45595 8.87522 2.9827ZM8.34322 1.1802C10.5132 0.663945 12.8192 0.200195 14.1992 0.200195C15.5792 0.200195 17.8852 0.663945 20.0552 1.1802C22.2752 1.7052 24.5132 2.32645 25.8292 2.7027C26.3794 2.86168 26.8672 3.15326 27.2366 3.54392C27.6059 3.93459 27.8418 4.40849 27.9172 4.91119C29.1092 12.7459 26.3432 18.5524 22.9872 22.3937C21.5635 24.0365 19.8667 25.4834 17.9532 26.6864C17.2923 27.1037 16.5909 27.4697 15.8572 27.7802C15.2972 28.0112 14.6952 28.2002 14.1992 28.2002C13.7032 28.2002 13.1032 28.0112 12.5412 27.7802C11.8075 27.4697 11.1062 27.1037 10.4452 26.6864C8.53173 25.4834 6.83491 24.0365 5.41122 22.3937C2.05523 18.5524 -0.71077 12.7459 0.481229 4.91119C0.556604 4.40849 0.792515 3.93459 1.16186 3.54392C1.53121 3.15326 2.01901 2.86168 2.56923 2.7027C4.47974 2.15496 6.40495 1.64732 8.34322 1.1802Z"
+        fill="#0B5E3B"
+        stroke="#0B5E3B"
+        stroke-width="0.4"
+    />
+
+    <!-- TANDA CENTANG -->
+    <path
+        d="M19.9065 9.20531C19.9996 9.28659 20.0735 9.38314 20.1239 9.48945C20.1744 9.59575 20.2003 9.70971 20.2003 9.82481C20.2003 9.9399 20.1744 10.0539 20.1239 10.1602C20.0735 10.2665 19.9996 10.363 19.9065 10.4443L13.9065 15.6943C13.8136 15.7758 13.7033 15.8404 13.5818 15.8846C13.4603 15.9287 13.3301 15.9514 13.1985 15.9514C13.067 15.9514 12.9367 15.9287 12.8153 15.8846C12.6938 15.8404 12.5834 15.7758 12.4905 15.6943L9.49053 13.0693C9.39755 12.988 9.3238 12.8914 9.27348 12.7851C9.22316 12.6788 9.19727 12.5649 9.19727 12.4498C9.19727 12.3348 9.22316 12.2208 9.27348 12.1145C9.3238 12.0082 9.39755 11.9117 9.49053 11.8303C9.5835 11.749 9.69388 11.6844 9.81536 11.6404C9.93684 11.5964 10.067 11.5737 10.1985 11.5737C10.33 11.5737 10.4602 11.5964 10.5817 11.6404C10.7032 11.6844 10.8136 11.749 10.9065 11.8303L13.1985 13.8376L18.4905 9.20531C18.5834 9.12382 18.6938 9.05917 18.8153 9.01506C18.9367 8.97095 19.067 8.94824 19.1985 8.94824C19.3301 8.94824 19.4603 8.97095 19.5818 9.01506C19.7033 9.05917 19.8136 9.12382 19.9065 9.20531Z"
+        fill="#0B5E3B"
+        stroke="#0B5E3B"
+        stroke-width="0.4"
+    />
+</svg>
+
+
+                <span>Verifikasi Pengaduan</span>
+            </a>
+
+        </nav>
+
+
+        <!-- TOMBOL LOGOUT -->
+        <div class="sidebar-logout">
+
+            <div class="sidebar-divider"></div>
+
+            <button
+                type="button"
+                class="logout-button"
+                id="logoutBtn"
+            >
+                <svg width="34" height="34" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g clip-path="url(#clip0_3645_3058)">
+<use xlink:href="#stroke0_3645_3058" fill="#D02316"/>
+<mask id="stroke1_3645_3058" fill="white">
+<use xlink:href="#stroke0_3645_3058"/>
+</mask>
+<path d="M14.1659 4.60156C14.4477 4.60156 14.718 4.7135 14.9172 4.91276C15.1165 5.11202 15.2284 5.38227 15.2284 5.66406C15.2284 5.94586 15.1165 6.21611 14.9172 6.41536C14.718 6.61462 14.4477 6.72656 14.1659 6.72656H8.14453V27.2677H14.1659C14.4373 27.283 14.6926 27.4017 14.8793 27.5992C15.066 27.7968 15.17 28.0583 15.17 28.3302C15.17 28.602 15.066 28.8635 14.8793 29.0611C14.6926 29.2587 14.4373 29.3773 14.1659 29.3927H7.08203C6.80024 29.3927 6.52999 29.2807 6.33073 29.0815C6.13147 28.8822 6.01953 28.612 6.01953 28.3302V5.66406C6.01953 5.07756 6.49553 4.60156 7.08203 4.60156H14.1659Z" stroke-width="8" stroke="#D02316" mask="url(#stroke1_3645_3058)"/>
+<use xlink:href="#stroke2_3645_3058" fill="#D02316"/>
+<mask id="stroke3_3645_3058" fill="white">
+<use xlink:href="#stroke2_3645_3058"/>
+</mask>
+<path d="M29.041 15.9355C29.1805 15.9355 29.3187 15.963 29.4476 16.0164C29.5765 16.0698 29.6937 16.1481 29.7923 16.2467C29.891 16.3454 29.9692 16.4625 30.0226 16.5914C30.076 16.7204 30.1035 16.8585 30.1035 16.998C30.1035 17.1376 30.076 17.2757 30.0226 17.4046C29.9692 17.5336 29.891 17.6507 29.7923 17.7493C29.6937 17.848 29.5765 17.9263 29.4476 17.9797C29.3187 18.0331 29.1805 18.0605 29.041 18.0605H14.166C14.0265 18.0605 13.8883 18.0331 13.7594 17.9797C13.6305 17.9263 13.5134 17.848 13.4147 17.7493C13.3161 17.6507 13.2378 17.5336 13.1844 17.4046C13.131 17.2757 13.1035 17.1376 13.1035 16.998C13.1035 16.8585 13.131 16.7204 13.1844 16.5914C13.2378 16.4625 13.3161 16.3454 13.4147 16.2467C13.5134 16.1481 13.6305 16.0698 13.7594 16.0164C13.8883 15.963 14.0265 15.9355 14.166 15.9355H29.041Z" stroke-width="8" stroke="#D02316" mask="url(#stroke3_3645_3058)"/>
+<use xlink:href="#stroke4_3645_3058" fill="#D02316"/>
+<mask id="stroke5_3645_3058" fill="white">
+<use xlink:href="#stroke4_3645_3058"/>
+</mask>
+<path d="M22.622 10.579C22.8215 10.3796 23.0921 10.2676 23.3742 10.2676C23.6564 10.2676 23.9269 10.3796 24.1265 10.579L29.7926 16.2468C29.8913 16.3455 29.9696 16.4626 30.023 16.5916C30.0764 16.7205 30.1039 16.8587 30.1039 16.9982C30.1039 17.1378 30.0764 17.276 30.023 17.4049C29.9696 17.5338 29.8913 17.651 29.7926 17.7496L24.1265 23.4157C23.9245 23.6015 23.6585 23.702 23.3842 23.6963C23.1098 23.6907 22.8482 23.5792 22.6541 23.3853C22.4599 23.1914 22.3482 22.9299 22.3422 22.6556C22.3362 22.3812 22.4365 22.1151 22.622 21.9129L27.5384 16.9965L22.622 12.0835C22.4226 11.884 22.3105 11.6134 22.3105 11.3313C22.3105 11.0492 22.4226 10.7786 22.622 10.579Z" stroke-width="8" stroke="#D02316" mask="url(#stroke5_3645_3058)"/>
+</g>
+<defs>
+<clipPath id="clip0_3645_3058">
+<rect width="34" height="34" fill="white"/>
+</clipPath>
+<path id="stroke0_3645_3058" d="M14.1659 4.60156C14.4477 4.60156 14.718 4.7135 14.9172 4.91276C15.1165 5.11202 15.2284 5.38227 15.2284 5.66406C15.2284 5.94586 15.1165 6.21611 14.9172 6.41536C14.718 6.61462 14.4477 6.72656 14.1659 6.72656H8.14453V27.2677H14.1659C14.4373 27.283 14.6926 27.4017 14.8793 27.5992C15.066 27.7968 15.17 28.0583 15.17 28.3302C15.17 28.602 15.066 28.8635 14.8793 29.0611C14.6926 29.2587 14.4373 29.3773 14.1659 29.3927H7.08203C6.80024 29.3927 6.52999 29.2807 6.33073 29.0815C6.13147 28.8822 6.01953 28.612 6.01953 28.3302V5.66406C6.01953 5.07756 6.49553 4.60156 7.08203 4.60156H14.1659Z"/>
+<path id="stroke2_3645_3058" d="M29.041 15.9355C29.1805 15.9355 29.3187 15.963 29.4476 16.0164C29.5765 16.0698 29.6937 16.1481 29.7923 16.2467C29.891 16.3454 29.9692 16.4625 30.0226 16.5914C30.076 16.7204 30.1035 16.8585 30.1035 16.998C30.1035 17.1376 30.076 17.2757 30.0226 17.4046C29.9692 17.5336 29.891 17.6507 29.7923 17.7493C29.6937 17.848 29.5765 17.9263 29.4476 17.9797C29.3187 18.0331 29.1805 18.0605 29.041 18.0605H14.166C14.0265 18.0605 13.8883 18.0331 13.7594 17.9797C13.6305 17.9263 13.5134 17.848 13.4147 17.7493C13.3161 17.6507 13.2378 17.5336 13.1844 17.4046C13.131 17.2757 13.1035 17.1376 13.1035 16.998C13.1035 16.8585 13.131 16.7204 13.1844 16.5914C13.2378 16.4625 13.3161 16.3454 13.4147 16.2467C13.5134 16.1481 13.6305 16.0698 13.7594 16.0164C13.8883 15.963 14.0265 15.9355 14.166 15.9355H29.041Z"/>
+<path id="stroke4_3645_3058" d="M22.622 10.579C22.8215 10.3796 23.0921 10.2676 23.3742 10.2676C23.6564 10.2676 23.9269 10.3796 24.1265 10.579L29.7926 16.2468C29.8913 16.3455 29.9696 16.4626 30.023 16.5916C30.0764 16.7205 30.1039 16.8587 30.1039 16.9982C30.1039 17.1378 30.0764 17.276 30.023 17.4049C29.9696 17.5338 29.8913 17.651 29.7926 17.7496L24.1265 23.4157C23.9245 23.6015 23.6585 23.702 23.3842 23.6963C23.1098 23.6907 22.8482 23.5792 22.6541 23.3853C22.4599 23.1914 22.3482 22.9299 22.3422 22.6556C22.3362 22.3812 22.4365 22.1151 22.622 21.9129L27.5384 16.9965L22.622 12.0835C22.4226 11.884 22.3105 11.6134 22.3105 11.3313C22.3105 11.0492 22.4226 10.7786 22.622 10.579Z"/>
+</defs>
+</svg>
+
+
+                <span>Logout</span>
+            </button>
+
+        </div>
+
+    </aside>
+
+
+    <!-- =============================================
+         2. KONTEN UTAMA DASHBOARD ADMIN
+    ============================================== -->
+    <div class="admin-main">
+
+        <!-- HEADER -->
+        <header class="admin-topbar">
+
+            <div class="topbar-heading">
+
+                <!-- MENU MOBILE -->
+                <button
+                    type="button"
+                    class="menu-toggle"
+                    id="menuToggle"
+                    aria-label="Buka menu navigasi"
+                    aria-expanded="false"
+                >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path
+                            d="M3 6h18M3 12h18M3 18h18"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                        />
+                    </svg>
+                </button>
+
+                <div>
+                    <h1>Dashboard Admin</h1>
+                    <p>
+                        Pantau dan kelola pengaduan fasilitas
+                        dengan mudah
+                    </p>
+                </div>
+
+            </div>
+
+
+            <!-- PROFIL ADMIN -->
+            <div class="admin-profile">
+
+                <span
+                    class="admin-avatar"
+                    id="adminInitial"
+                >
+                    A
+                </span>
+
+                <span class="admin-profile-name">
+                    Admin
+                </span>
+
+            </div>
+
+        </header>
+
+
+        <!-- =========================================
+             3. ISI DASHBOARD
+        ========================================== -->
+        <main class="dashboard-content">
+
+            <!-- =====================================
+                 RINGKASAN JUMLAH PENGADUAN
+            ====================================== -->
+            <section
+                class="summary-grid"
+                aria-label="Ringkasan jumlah pengaduan"
+            >
+
+
+<!-- ==========================================
+     SUMMARY CARD — DIAJUKAN
+     SESUAI DESAIN FIGMA
+========================================== -->
+
+<button
+    type="button"
+    class="summary-card summary-submitted"
+    id="summaryDiajukan"
+>
+    <!-- FRAME ICON KUNING -->
+    <span class="summary-icon">
+
+        <!-- ICON DIAJUKAN ASLI FIGMA -->
+        <svg
+            width="22"
+            height="22"
+            viewBox="0 0 22 22"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+        >
+            <path
+                d="M1 3.22222C1 2.63285 1.23413 2.06762 1.65087 1.65087C2.06762 1.23413 2.63285 1 3.22222 1H18.7778C19.3671 1 19.9324 1.23413 20.3491 1.65087C20.7659 2.06762 21 2.63285 21 3.22222V18.7778C21 19.3671 20.7659 19.9324 20.3491 20.3491C19.9324 20.7659 19.3671 21 18.7778 21H3.22222C2.63285 21 2.06762 20.7659 1.65087 20.3491C1.23413 19.9324 1 19.3671 1 18.7778V3.22222Z"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke="white"
+            />
+
+            <path
+                d="M5.44531 5.44434H16.5564"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke="white"
+            />
+
+            <path
+                d="M5.44531 9.88867H16.5564"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke="white"
+            />
+
+            <path
+                d="M5.44531 15.4449L7.66753 17.6671L12.112 13.2227"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke="white"
+            />
+        </svg>
+
+    </span>
+
+    <!-- JUMLAH DAN STATUS PENGADUAN -->
+    <span class="summary-copy">
+
+        <!-- ANGKA DIAMBIL DARI BACKEND -->
+        <strong id="countDiajukan">—</strong>
+
+        <!-- LABEL STATUS -->
+        <span>Diajukan</span>
+
+    </span>
+</button>
+
+
+
+<!-- ==========================================
+     SUMMARY CARD — DALAM PERBAIKAN
+     SESUAI DESAIN FIGMA
+========================================== -->
+
+<button
+    type="button"
+    class="summary-card summary-repair"
+    data-summary-status="dalam_perbaikan"
+>
+    <!-- FRAME ICON BIRU -->
+    <span class="summary-icon">
+
+        <!-- ICON DALAM PERBAIKAN ASLI FIGMA -->
+        <svg
+            width="50"
+            height="50"
+            viewBox="0 0 50 50"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+        >
+            <path
+                d="M24.9999 0C38.7843 0 50 11.2157 50 24.9999C50 38.7842 38.7843 50 24.9999 50C11.2157 50 0 38.7843 0 24.9999C0 11.2157 11.2157 0 24.9999 0ZM25.107 13.5291C22.7359 11.7255 19.6363 11.1036 17.4149 11.606L21.261 15.4521L19.3379 19.2982L15.4918 21.2213L11.6456 17.3753C11.1432 19.5967 11.7651 22.6963 13.5687 25.0674C16.0275 26.9586 19.0523 27.5966 21.2608 26.9905L30.0347 35.3196C31.6984 36.7875 33.3622 36.6897 35.026 35.026C36.7938 33.2583 36.7938 31.4905 35.026 29.7227C29.6198 24.4186 26.9545 21.5848 27.0302 21.2213C27.6361 19.013 26.9981 15.988 25.1072 13.5292"
+                fill-rule="evenodd"
+                clip-rule="evenodd"
+                fill="#17A2B8"
+            />
+        </svg>
+
+    </span>
+
+    <!-- JUMLAH DAN STATUS PENGADUAN -->
+    <span class="summary-copy">
+
+        <!-- ANGKA DIAMBIL DARI BACKEND -->
+        <strong id="countDalamPerbaikan">—</strong>
+
+        <!-- LABEL STATUS -->
+        <span>Dalam Perbaikan</span>
+
+    </span>
+</button>
+
+
+
+<!-- ==========================================
+     SUMMARY CARD — SELESAI
+     SESUAI DESAIN FIGMA
+========================================== -->
+
+<button
+    type="button"
+    class="summary-card summary-complete"
+    data-summary-status="selesai"
+>
+    <!-- FRAME ICON HIJAU -->
+    <span class="summary-icon">
+
+        <!-- ICON SELESAI ASLI FIGMA -->
+        <svg
+            width="50"
+            height="50"
+            viewBox="0 0 50 50"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+        >
+            <path
+                d="M25 0C11.1932 0 0 11.1932 0 25C0 38.8068 11.1932 50 25 50C38.8068 50 50 38.8068 50 25C50 11.1932 38.8068 0 25 0ZM35.8364 20.7727C36.0359 20.5446 36.1878 20.279 36.2831 19.9913C36.3785 19.7036 36.4153 19.3998 36.3915 19.0977C36.3677 18.7956 36.2837 18.5013 36.1445 18.2321C36.0053 17.9629 35.8136 17.7243 35.5808 17.5303C35.348 17.3363 35.0787 17.1908 34.7889 17.1024C34.499 17.014 34.1944 16.9845 33.8929 17.0155C33.5915 17.0466 33.2993 17.1376 33.0335 17.2833C32.7678 17.4289 32.5338 17.6262 32.3455 17.8636L22.5727 29.5886L17.5159 24.5295C17.0873 24.1156 16.5132 23.8865 15.9173 23.8916C15.3214 23.8968 14.7513 24.1358 14.33 24.5572C13.9086 24.9786 13.6696 25.5486 13.6644 26.1445C13.6592 26.7404 13.8883 27.3145 14.3023 27.7432L21.1205 34.5614C21.3438 34.7845 21.6111 34.9587 21.9055 35.0729C22.1999 35.187 22.5148 35.2385 22.8302 35.2242C23.1455 35.2099 23.4545 35.13 23.7373 34.9897C24.0201 34.8493 24.2706 34.6516 24.4727 34.4091L35.8364 20.7727Z"
+                fill-rule="evenodd"
+                clip-rule="evenodd"
+                fill="#2E9368"
+            />
+        </svg>
+
+    </span>
+
+    <!-- JUMLAH DAN LABEL STATUS -->
+    <span class="summary-copy">
+
+        <!-- JUMLAH DIAMBIL DARI BACKEND -->
+        <strong id="countSelesai">—</strong>
+
+        <!-- LABEL STATUS -->
+        <span>Selesai</span>
+
+    </span>
+</button>
+
+
+<!-- ==========================================
+     SUMMARY CARD — DITOLAK
+     SESUAI DESAIN FIGMA
+========================================== -->
+
+<button
+    type="button"
+    class="summary-card summary-rejected"
+    data-summary-status="ditolak"
+>
+    <!-- FRAME ICON MERAH -->
+    <span class="summary-icon">
+
+        <!-- ICON DITOLAK ASLI FIGMA -->
+        <svg
+            width="50"
+            height="50"
+            viewBox="0 0 50 50"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+        >
+            <path
+                d="M25 0C27.2949 0 29.5085 0.292969 31.6406 0.878906C33.7728 1.46484 35.7585 2.3112 37.5977 3.41797C39.4368 4.52474 41.1214 5.82682 42.6514 7.32422C44.1813 8.82161 45.4915 10.5062 46.582 12.3779C47.6725 14.2497 48.5107 16.2435 49.0967 18.3594C49.6826 20.4753 49.9837 22.6888 50 25C50 27.2949 49.707 29.5085 49.1211 31.6406C48.5352 33.7728 47.6888 35.7585 46.582 37.5977C45.4753 39.4368 44.1732 41.1214 42.6758 42.6514C41.1784 44.1813 39.4938 45.4915 37.6221 46.582C35.7503 47.6725 33.7565 48.5107 31.6406 49.0967C29.5247 49.6826 27.3112 49.9837 25 50C22.7051 50 20.4915 49.707 18.3594 49.1211C16.2272 48.5352 14.2415 47.6888 12.4023 46.582C10.5632 45.4753 8.87858 44.1732 7.34863 42.6758C5.81869 41.1784 4.50846 39.4938 3.41797 37.6221C2.32747 35.7503 1.48926 33.7565 0.90332 31.6406C0.317383 29.5247 0.016276 27.3112 0 25C0 22.7051 0.292969 20.4915 0.878906 18.3594C1.46484 16.2272 2.3112 14.2415 3.41797 12.4023C4.52474 10.5632 5.82682 8.87858 7.32422 7.34863C8.82161 5.81869 10.5062 4.50846 12.3779 3.41797C14.2497 2.32747 16.2435 1.48926 18.3594 0.90332C20.4753 0.317383 22.6888 0.016276 25 0ZM27.7588 25L36.1084 16.6504L33.3496 13.8916L25 22.2412L16.6504 13.8916L13.8916 16.6504L22.2412 25L13.8916 33.3496L16.6504 36.1084L25 27.7588L33.3496 36.1084L36.1084 33.3496L27.7588 25Z"
+                fill="#C41B1B"
+            />
+        </svg>
+
+    </span>
+
+    <!-- JUMLAH DAN STATUS PENGADUAN -->
+    <span class="summary-copy">
+
+        <!-- JUMLAH DIAMBIL DARI BACKEND -->
+        <strong id="countDitolak">—</strong>
+
+        <!-- LABEL STATUS -->
+        <span>Ditolak</span>
+
+    </span>
+
+</button>
+
+
+            </section>
+
+
+            <!-- =====================================
+                 4. DAFTAR PENGADUAN BERDASARKAN STATUS
+            ====================================== -->
+            <section
+                class="report-section"
+                aria-label="Daftar Pengaduan"
+            >
+
+                <!-- TIGA TAB STATUS -->
+                <div
+                    class="status-tabs"
+                    role="tablist"
+                    aria-label="Filter status pengaduan"
+                >
+
+                    <button
+                        type="button"
+                        class="status-tab active"
+                        role="tab"
+                        aria-selected="true"
+                        data-status="dalam_perbaikan"
+                        id="tabDalamPerbaikan"
+                    >
+                        Dalam Perbaikan
+                    </button>
+
+                    <button
+                        type="button"
+                        class="status-tab"
+                        role="tab"
+                        aria-selected="false"
+                        data-status="selesai"
+                        id="tabSelesai"
+                    >
+                        Selesai
+                    </button>
+
+                    <button
+                        type="button"
+                        class="status-tab"
+                        role="tab"
+                        aria-selected="false"
+                        data-status="ditolak"
+                        id="tabDitolak"
+                    >
+                        Ditolak
+                    </button>
+
+                </div>
+
+
+                <!-- PANEL DAFTAR -->
+                <div class="report-panel">
+
+                    <!-- PENCARIAN DAN URUTAN -->
+                    <div class="report-toolbar">
+
+                        <label
+                            class="search-control"
+                            for="adminSearch"
+                        >
+                            <svg
+                                viewBox="0 0 20 20"
+                                aria-hidden="true"
+                            >
+                                <circle
+                                    cx="8.7"
+                                    cy="8.7"
+                                    r="5.8"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.7"
+                                />
+                                <path
+                                    d="m13 13 4.2 4.2"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.7"
+                                />
+                            </svg>
+
+                            <input
+                                type="search"
+                                id="adminSearch"
+                                maxlength="100"
+                                placeholder="Cari Pengaduan"
+                                autocomplete="off"
+                            >
+
+                            <button
+                                type="button"
+                                id="clearSearch"
+                                class="clear-search"
+                                aria-label="Hapus pencarian"
+                                hidden
+                            >
+                                &times;
+                            </button>
+
+                        </label>
+
+
+                        <!-- SORTING -->
+                        <label class="sort-control">
+
+                            <span class="sr-only">
+                                Urutkan pengaduan
+                            </span>
+
+                            <select id="adminSort">
+                                <option value="terbaru">
+                                    Terbaru
+                                </option>
+
+                                <option value="terlama">
+                                    Terlama
+                                </option>
+                            </select>
+
+                            <svg
+                                viewBox="0 0 16 16"
+                                aria-hidden="true"
+                            >
+                                <path
+                                    d="m4 6 4 4 4-4"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.5"
+                                />
+                            </svg>
+
+                        </label>
+
+                    </div>
+
+
+                    <!-- =================================
+                         KONDISI LOADING
+                    ================================== -->
+                    <div
+                        class="dashboard-state loading-state"
+                        id="adminLoadingState"
+                        role="status"
+                        aria-live="polite"
+                        hidden
+                    >
+                        <span
+                            class="loading-spinner"
+                            aria-hidden="true"
+                        ></span>
+
+                        <h2>Memuat Dashboard</h2>
+
+                        <p>
+                            Mohon tunggu, data pengaduan
+                            sedang diambil dari server.
+                        </p>
+
+                        <div
+                            class="skeleton-list"
+                            aria-hidden="true"
+                        >
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                        </div>
+                    </div>
+
+
+                    <!-- =================================
+                         KONDISI GAGAL MEMUAT
+                    ================================== -->
+                    <div
+                        class="dashboard-state error-state"
+                        id="adminErrorState"
+                        role="alert"
+                        hidden
+                    >
+                        <span class="state-icon state-icon-error">
+                            !
+                        </span>
+
+                        <h2 id="adminErrorTitle">
+                            Gagal Memuat Dashboard
+                        </h2>
+
+                        <p id="adminErrorMessage">
+                            Data dashboard belum dapat dimuat.
+                            Silakan coba lagi.
+                        </p>
+
+                        <button
+                            type="button"
+                            class="retry-button"
+                            id="adminRetryButton"
+                        >
+                            Coba Lagi
+                        </button>
+                    </div>
+
+
+                    <!-- =================================
+                         KONDISI DATA KOSONG
+                    ================================== -->
+                    <div
+                        class="dashboard-state empty-state"
+                        id="adminEmptyState"
+                        hidden
+                    >
+                        <span class="state-icon state-icon-empty">
+                            ○
+                        </span>
+
+                        <h2>Belum Ada Pengaduan</h2>
+
+                        <p>
+                            Belum terdapat pengaduan
+                            pada kategori status ini.
+                        </p>
+                    </div>
+
+
+                    <!-- =================================
+                         HASIL PENCARIAN TIDAK DITEMUKAN
+                    ================================== -->
+                    <div
+                        class="dashboard-state not-found-state"
+                        id="adminNotFoundState"
+                        hidden
+                    >
+                        <span class="state-icon state-icon-empty">
+                            <svg viewBox="0 0 32 32">
+                                <circle
+                                    cx="13.5"
+                                    cy="13.5"
+                                    r="8.5"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2"
+                                />
+                                <path
+                                    d="m20 20 8 8"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2"
+                                />
+                            </svg>
+                        </span>
+
+                        <h2>Pengaduan Tidak Ditemukan</h2>
+
+                        <p>
+                            Pengaduan yang kamu cari tidak tersedia
+                            pada tab status ini.
+                            Coba kata kunci lain.
+                        </p>
+                    </div>
+
+
+                    <!-- =================================
+                         LIST DATA DARI BACKEND
+                         Diisi oleh dashboard-admin.js
+                    ================================== -->
+                    <div
+                        class="reports-list"
+                        id="adminReportsList"
+                        aria-live="polite"
+                        aria-busy="false"
+                    ></div>
+
+
+                    <!-- =================================
+                         PAGINATION
+                    ================================== -->
+                    <footer
+                        class="report-footer"
+                        id="adminReportFooter"
+                        hidden
+                    >
+                        <p id="adminResultSummary">
+                            Menampilkan 0 dari 0
+                        </p>
+
+                        <nav
+                            class="pagination"
+                            id="adminPagination"
+                            aria-label="Navigasi halaman pengaduan"
+                        ></nav>
+                    </footer>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+
+    <!-- =============================================
+         5. MODAL KONFIRMASI LOGOUT
+    ============================================== -->
+    <div
+        class="logout-overlay"
+        id="logoutModalOverlay"
+        hidden
+    >
+        <section
+            class="logout-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="logoutDialogTitle"
+        >
+            <span
+                class="logout-dialog-icon"
+                aria-hidden="true"
+            >
+                <svg viewBox="0 0 24 24">
+                    <path
+                        d="M10 4H5v16h5M11 12h10m-4-4 4 4-4 4"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                    />
+                </svg>
+            </span>
+
+            <h2 id="logoutDialogTitle">
+                Konfirmasi Logout
+            </h2>
+
+            <p id="logoutDialogMessage">
+                Apakah kamu yakin ingin keluar dari akun admin?
+            </p>
+
+            <p
+                class="logout-error-message"
+                id="logoutErrorMessage"
+                hidden
+            >
+                Logout gagal. Silakan coba lagi.
+            </p>
+
+            <div class="logout-dialog-actions">
+
+                <button
+                    type="button"
+                    class="logout-cancel-button"
+                    id="btnCancelLogout"
+                >
+                    Batal
+                </button>
+
+                <button
+                    type="button"
+                    class="logout-confirm-button"
+                    id="btnConfirmLogout"
+                >
+                    Ya, Logout
+                </button>
+
+                <button
+                    type="button"
+                    class="logout-confirm-button"
+                    id="btnRetryLogout"
+                    hidden
+                >
+                    Coba Lagi
+                </button>
+
+            </div>
+
+        </section>
+    </div>
+
+
+    <!-- =============================================
+         6. FILE JAVASCRIPT
+    ============================================== -->
+
+    <!-- Integrasi API frontend dan backend -->
+    <script src="javascript/api.js"></script>
+
+    <!-- Pendeteksi koneksi internet -->
+    <script src="javascript/offline-support.js"></script>
+
+    <!-- Fungsi khusus Dashboard Admin -->
+    <script src="javascript/dashboard-admin.js"></script>
+
+</body>
+</html>

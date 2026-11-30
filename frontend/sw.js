@@ -4,7 +4,7 @@
  * Offline support untuk halaman frontend
  */
 
-const CACHE_VERSION = "fitk-static-v6-20261126";
+const CACHE_VERSION = "fitk-static-v7-20261128";
 const SCOPE = new URL(self.registration.scope);
 
 // ==================================================
@@ -16,12 +16,14 @@ const CORE_FILES = [
     "buat-pengaduan.html",
     "detail-pengaduan.html",
     "riwayat-pengaduan.html",
+    "login-admin.html",
 
     "css/dashboard.css",
     "css/buat-pengaduan.css",
     "css/detail-pengaduan.css",
     "css/riwayat-pengaduan.css",
     "css/skeleton.css",
+    "css/login-admin.css",
 
     "javascript/api.js",
     "javascript/dashboard.js",
@@ -33,6 +35,7 @@ const CORE_FILES = [
 
     "javascript/riwayat-pengaduan.js",
     "javascript/logout.js",
+    "javascript/login-admin.js",
     "javascript/offline-support.js",
 
     "img/logo-fitk.png"
