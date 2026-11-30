@@ -241,6 +241,68 @@ class Pengaduan
         return $pengaduan ?: null;
     }
 
+    /**
+     * Mengambil informasi utama pengaduan untuk kebutuhan Admin.
+     * Tidak mengambil data vote atau pilihan vote pengguna.
+     */
+    public function getDetailPengaduanAdmin($id_pengaduan)
+    {
+        $query = "
+            SELECT
+                p.id_pengaduan,
+                p.judul,
+                f.nama_fasilitas,
+                p.lokasi,
+                p.deskripsi,
+                p.foto,
+                p.status,
+                p.created_at
+            FROM pengaduan p
+            LEFT JOIN fasilitas f
+                ON p.id_fasilitas = f.id_fasilitas
+            WHERE p.id_pengaduan = ?
+        ";
+
+        $stmt = mysqli_prepare($this->conn, $query);
+
+        if (!$stmt) {
+            error_log(
+                'Gagal menyiapkan detail pengaduan Admin: ' .
+                mysqli_error($this->conn)
+            );
+            return false;
+        }
+
+        mysqli_stmt_bind_param($stmt, 'i', $id_pengaduan);
+
+        if (!mysqli_stmt_execute($stmt)) {
+            error_log(
+                'Gagal mengambil detail pengaduan Admin: ' .
+                mysqli_stmt_error($stmt)
+            );
+            mysqli_stmt_close($stmt);
+            return false;
+        }
+
+        $result = mysqli_stmt_get_result($stmt);
+
+        if ($result === false) {
+            error_log(
+                'Gagal membaca detail pengaduan Admin: ' .
+                mysqli_stmt_error($stmt)
+            );
+            mysqli_stmt_close($stmt);
+            return false;
+        }
+
+        $pengaduan = mysqli_fetch_assoc($result);
+
+        mysqli_free_result($result);
+        mysqli_stmt_close($stmt);
+
+        return $pengaduan ?: null;
+    }
+
     public function acquirePengaduanLock($id_user)
     {
         $lockName = 'pengaduan_' . (int) $id_user;
