@@ -1711,3 +1711,1072 @@ body {
         top: 16px;
     }
 }
+
+
+
+/* ============================================================
+   LOGIN ADMIN — REFINEMENT FIGMA + SQA
+
+   Figma: 1440 x 1024
+   Browser pengujian: 1536 x 730
+
+   Prinsip:
+   - Lebar komponen tetap mendekati Figma
+   - Tinggi, font, dan jarak menyesuaikan layar laptop
+   - Tidak menggunakan transform: scale()
+   - Tidak mengubah HTML, SVG, atau JavaScript
+   ============================================================ */
+
+@media (min-width: 761px) and (max-height: 850px) {
+
+    /* ========================================================
+       1. LAYOUT UTAMA
+       ======================================================== */
+
+    .admin-login-page {
+        display: grid;
+        grid-template-columns:
+            minmax(0, 1fr)
+            minmax(0, 1fr);
+
+        width: 100%;
+        min-height: 100dvh;
+    }
+
+    .admin-brand-panel,
+    .admin-form-panel {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+
+        min-width: 0;
+        min-height: 100dvh;
+
+        padding: 20px 24px;
+    }
+
+    .admin-brand-panel {
+        background: #E6F4EA;
+    }
+
+    .admin-form-panel {
+        background: #FFFFFF;
+    }
+
+    /* ========================================================
+       2. BRANDING PANEL KIRI
+       ======================================================== */
+
+    .admin-brand-content {
+        width: 529px;
+        max-width: 100%;
+
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+
+        gap: 24px;
+    }
+
+    /* Logo: Figma 269 x 237 */
+    .admin-brand-logo {
+        width: 250px;
+        height: 220px;
+        flex-shrink: 0;
+    }
+
+    .admin-brand-logo img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+
+    /* ========================================================
+       3. TULISAN FAKULTAS
+       ======================================================== */
+
+    .admin-brand-text {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+
+        width: 100%;
+        height: auto;
+
+        gap: 4px;
+    }
+
+    .admin-brand-text h2,
+    .admin-brand-text p {
+        width: 100%;
+        height: auto;
+
+        margin: 0;
+        padding: 6px 0;
+
+        font-family: 'Poppins', sans-serif;
+        font-size: 22px;
+        font-weight: 700;
+        line-height: 1.45;
+
+        text-align: center;
+        white-space: normal;
+    }
+
+    .admin-brand-text h2 {
+        color: #0B5E3B;
+    }
+
+    .admin-brand-text p {
+        color: #D59A29;
+    }
+
+    /* ========================================================
+       4. KONTAINER FORM KANAN
+
+       Figma area isi form: 568px
+       Pertahankan lebar agar proporsinya tetap sama.
+       ======================================================== */
+
+    .admin-form-container {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+
+        width: 568px;
+        max-width: 100%;
+
+        padding: 0;
+        margin: 0;
+
+        gap: 38px;
+    }
+
+    /* ========================================================
+       5. HEADER LOGIN
+       ======================================================== */
+
+    .admin-login-header {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+
+        width: 100%;
+        min-height: 0;
+
+        gap: 6px;
+    }
+
+    .admin-login-header h1 {
+        margin: 0;
+
+        font-family: 'Poppins', sans-serif;
+        font-size: 32px;
+        font-weight: 700;
+        line-height: 45px;
+
+        color: #0B5E3B;
+        white-space: normal;
+    }
+
+    .admin-login-header p {
+        margin: 0;
+
+        font-family: 'Poppins', sans-serif;
+        font-size: 18px;
+        font-weight: 400;
+        line-height: 27px;
+
+        color: #000000;
+    }
+
+    /* ========================================================
+       6. FORM LOGIN DAN JARAK ANTAR FIELD
+       ======================================================== */
+
+    .admin-login-form,
+    .admin-login-form:has(
+        .admin-field-error:not([hidden])
+    ) {
+        display: flex;
+        flex-direction: column;
+
+        width: 100%;
+        gap: 38px;
+    }
+
+    .admin-fields,
+    .admin-fields:has(
+        .admin-field-error:not([hidden])
+    ) {
+        display: flex;
+        flex-direction: column;
+
+        width: 100%;
+        gap: 32px;
+    }
+
+    .admin-form-group {
+        position: relative;
+        width: 100%;
+    }
+
+    /* ========================================================
+       7. LABEL EMAIL DAN PASSWORD
+       ======================================================== */
+
+    .admin-form-group label {
+        display: flex;
+        align-items: center;
+
+        width: max-content;
+        height: 34px;
+
+        padding: 5px 8px;
+
+        font-family: 'Poppins', sans-serif;
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 24px;
+
+        color: #000000;
+    }
+
+    /* ========================================================
+       8. INPUT EMAIL DAN PASSWORD
+       ======================================================== */
+
+    .admin-form-group > input,
+    .admin-password-wrapper {
+        box-sizing: border-box;
+
+        width: 100%;
+        height: 48px;
+        min-height: 48px;
+
+        background: #FFFFFF;
+        border: 1px solid #D9D9D9;
+        border-radius: 10px;
+    }
+
+    .admin-form-group > input {
+        padding: 0 12px;
+    }
+
+    .admin-password-wrapper {
+        display: flex;
+        align-items: center;
+
+        padding: 0 10px 0 12px;
+        gap: 8px;
+    }
+
+    .admin-password-wrapper input {
+        flex: 1;
+        min-width: 0;
+        height: 100%;
+
+        padding: 0;
+        border: none;
+        outline: none;
+        background: transparent;
+    }
+
+    .admin-form-group input,
+    .admin-form-group input::placeholder {
+        font-family: 'Poppins', sans-serif;
+        font-size: 12px;
+        font-weight: 400;
+        line-height: 18px;
+    }
+
+    /* ========================================================
+       9. IKON MATA PASSWORD
+       ======================================================== */
+
+    .admin-password-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        width: 35px;
+        height: 35px;
+        flex: 0 0 35px;
+
+        padding: 0;
+        background: transparent;
+        border: none;
+        box-shadow: none;
+
+        cursor: pointer;
+    }
+
+    /* Jangan ubah bentuk SVG aslinya */
+    .admin-password-toggle svg[hidden] {
+        display: none !important;
+    }
+
+    /* ========================================================
+       10. TOMBOL LOGIN
+       ======================================================== */
+
+    .admin-login-button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        width: 100%;
+        height: 48px;
+        min-height: 48px;
+
+        padding: 8px 12px;
+
+        background: #0B5E3B;
+        border: none;
+        border-radius: 10px;
+
+        font-family: 'Poppins', sans-serif;
+        font-size: 18px;
+        font-weight: 700;
+        line-height: 27px;
+
+        color: #FFFFFF;
+    }
+
+    /* Teks loading mengikuti ukuran tombol */
+    #adminLoginButton.is-loading
+    #adminLoginButtonText {
+        font-size: 18px;
+        line-height: 27px;
+    }
+
+    /* ========================================================
+       11. VALIDASI EMAIL DAN PASSWORD
+       ======================================================== */
+
+    .admin-field-error {
+        position: absolute;
+        top: 100%;
+        left: 0;
+
+        display: flex;
+        align-items: center;
+
+        width: 100%;
+        min-height: 18px;
+
+        margin-top: 4px;
+        padding: 0 4px;
+
+        gap: 6px;
+
+        font-family: 'Poppins', sans-serif;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 18px;
+
+        color: #D02316;
+    }
+
+    .admin-field-error svg {
+        width: 16px;
+        height: 16px;
+        min-width: 16px;
+        min-height: 16px;
+        flex: 0 0 16px;
+    }
+}
+
+
+    /* ========================================================
+       10. NOTIFIKASI LOGIN
+       Mengikuti lebar konten form
+       ======================================================== */
+
+    .admin-success-toast,
+    .admin-error-toast,
+    .admin-server-error-toast,
+    .admin-offline-toast {
+        position: fixed;
+
+        top: 16px;
+        left: auto;
+        right: max(16px, calc(25vw - 240px));
+
+        width: min(480px, calc(50vw - 32px));
+        max-width: calc(100vw - 32px);
+
+        height: auto;
+        min-height: 64px;
+    }
+
+    .admin-success-icon-frame,
+    .admin-error-icon-frame,
+    .admin-server-error-icon-frame,
+    .admin-offline-icon-frame {
+        width: 56px;
+        flex: 0 0 56px;
+    }
+
+    .admin-success-icon-frame svg,
+    .admin-error-icon-frame svg,
+    .admin-server-error-icon-frame svg {
+        width: 32px;
+        height: 32px;
+    }
+
+    .admin-success-text h3,
+    .admin-error-text h3,
+    .admin-server-error-text h3,
+    .admin-offline-text h3 {
+        font-size: 13px;
+        line-height: 20px;
+    }
+
+    .admin-success-text p,
+    .admin-error-text p,
+    .admin-server-error-text p,
+    .admin-offline-text p {
+        font-size: 12px;
+        line-height: 18px;
+    }
+
+
+/* ============================================================
+   FINAL — NOTIFIKASI LOGIN BERHASIL
+   SESUAI FIGMA FRAME 202
+
+   Figma       : 1440 x 1024
+   Viewport uji: 1536 x 730
+
+   Ukuran notifikasi tetap mengikuti Figma.
+   Posisi mengikuti area form pada panel kanan.
+   ============================================================ */
+
+/* ============================================================
+   1. NOTIFIKASI UTAMA — 600 x 72px
+   ============================================================ */
+
+@media (min-width: 1200px) {
+
+    .admin-success-toast {
+        box-sizing: border-box;
+
+        position: fixed;
+
+        /* Posisi atas sesuai Figma */
+        top: 57px;
+
+        /*
+           Figma:
+           left = 50% - 300px + 363px
+
+           Disesuaikan agar tetap sejajar
+           dengan form pada panel kanan.
+        */
+        left: calc(75vw - 297px);
+        right: auto;
+
+        z-index: 1200;
+
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+
+        width: 600px;
+        max-width: calc(50vw - 24px);
+
+        height: 72px;
+        min-height: 72px;
+
+        padding: 0;
+        margin: 0;
+
+        background: #FFFFFF;
+
+        border: 1px solid #D9D9D9;
+        border-radius: 10px;
+
+        transform: none;
+    }
+
+    /* ========================================================
+       2. FRAME IKON — 70 x 70px
+       ======================================================== */
+
+    .admin-success-icon-frame {
+        box-sizing: border-box;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        width: 70px;
+        height: 70px;
+
+        flex: 0 0 70px;
+
+        padding: 5px;
+        margin: 0;
+    }
+
+    /* ========================================================
+       3. IKON CENTANG — 40 x 40px
+       ======================================================== */
+
+    .admin-success-icon-frame svg {
+        display: block;
+
+        width: 40px;
+        height: 40px;
+
+        flex-shrink: 0;
+    }
+
+    /* ========================================================
+       4. FRAME TEKS
+       ======================================================== */
+
+    .admin-success-text {
+        box-sizing: border-box;
+
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: flex-start;
+
+        flex: 1;
+        min-width: 0;
+
+        padding: 0;
+        margin: 0;
+        gap: 0;
+
+        text-align: left;
+    }
+
+    /* ========================================================
+       5. JUDUL LOGIN BERHASIL
+       Figma: Poppins Bold 16px
+       ======================================================== */
+
+    .admin-success-text h3 {
+        margin: 0;
+        padding: 0;
+
+        font-family: 'Poppins', sans-serif;
+        font-size: 16px;
+        font-style: normal;
+        font-weight: 700;
+        line-height: 24px;
+
+        text-align: left;
+        color: #15A367;
+    }
+
+    /* ========================================================
+       6. DESKRIPSI LOGIN BERHASIL
+       Figma: Poppins Regular 14px
+       ======================================================== */
+
+    .admin-success-text p {
+        margin: 0;
+        padding: 0;
+
+        font-family: 'Poppins', sans-serif;
+        font-size: 14px;
+        font-style: normal;
+        font-weight: 400;
+        line-height: 21px;
+
+        text-align: left;
+        color: #15A367;
+    }
+}
+
+/* ============================================================
+   RESPONSIVE LAPTOP LEBAR MENENGAH
+   ============================================================ */
+
+@media (min-width: 761px) and (max-width: 1199px) {
+
+    .admin-success-toast {
+        position: fixed;
+
+        top: 24px;
+        left: calc(50% + 16px);
+        right: 16px;
+
+        width: auto;
+        max-width: none;
+
+        height: auto;
+        min-height: 72px;
+
+        transform: none;
+    }
+
+    .admin-success-icon-frame {
+        width: 60px;
+        height: 60px;
+        flex: 0 0 60px;
+    }
+
+    .admin-success-icon-frame svg {
+        width: 36px;
+        height: 36px;
+    }
+
+    .admin-success-text h3 {
+        font-size: 14px;
+        line-height: 21px;
+    }
+
+    .admin-success-text p {
+        font-size: 12px;
+        line-height: 18px;
+    }
+}
+
+/* ============================================================
+   PASTIKAN NOTIFIKASI TERSEMBUNYI SEBELUM LOGIN
+   ============================================================ */
+
+.admin-success-toast[hidden] {
+    display: none !important;
+}
+
+
+/* ============================================================
+   FINAL — SEMUA NOTIFIKASI LOGIN ADMIN
+   FITK SIBER AHSAN — US-11B-FE
+
+   Referensi Figma: 1440 x 1024
+   Browser laptop : 1536 x 730
+
+   Notifikasi:
+   1. Login Berhasil
+   2. Gagal Autentikasi
+   3. Server Bermasalah
+   4. Koneksi Internet Terputus
+   ============================================================ */
+
+
+/* ============================================================
+   1. KONTENER SEMUA NOTIFIKASI
+   Figma Frame 202: 600 x 72px
+   ============================================================ */
+
+.admin-success-toast,
+.admin-error-toast,
+.admin-server-error-toast,
+.admin-offline-toast {
+    box-sizing: border-box;
+
+    position: fixed;
+
+    /* Tengah horizontal panel kanan */
+    left: 75%;
+    right: auto;
+
+    /* Posisi vertikal mengikuti Figma */
+    top: 57px;
+
+    transform: translateX(-50%);
+
+    z-index: 1200;
+
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: center;
+
+    width: 600px;
+    max-width: calc(50vw - 32px);
+
+    height: 72px;
+    min-height: 72px;
+
+    padding: 0;
+    margin: 0;
+    gap: 0;
+
+    background: #FFFFFF;
+
+    border: 1px solid #D9D9D9;
+    border-radius: 10px;
+}
+
+
+/* ============================================================
+   2. FRAME IKON SEMUA NOTIFIKASI
+   Figma: 70 x 70px
+   ============================================================ */
+
+.admin-success-icon-frame,
+.admin-error-icon-frame,
+.admin-server-error-icon-frame,
+.admin-offline-icon-frame {
+    box-sizing: border-box;
+
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+
+    width: 70px;
+    height: 70px;
+
+    flex: 0 0 70px;
+
+    padding: 5px;
+    margin: 0;
+    gap: 0;
+}
+
+
+/* ============================================================
+   3. IKON NOTIFIKASI
+   SVG ASLI DARI HTML TETAP DIGUNAKAN
+   ============================================================ */
+
+/* Ikon berhasil: hijau */
+.admin-success-icon-frame svg {
+    display: block;
+
+    width: 40px;
+    height: 40px;
+
+    flex-shrink: 0;
+}
+
+/* Ikon autentikasi gagal: merah */
+.admin-error-icon-frame svg {
+    display: block;
+
+    width: 40px;
+    height: 40px;
+
+    flex-shrink: 0;
+}
+
+/* Ikon server gagal: merah */
+.admin-server-error-icon-frame svg {
+    display: block;
+
+    width: 40px;
+    height: 40px;
+
+    flex-shrink: 0;
+}
+
+/* Ikon koneksi terputus: kuning */
+.admin-offline-icon-frame svg {
+    display: block;
+
+    width: 45px;
+    height: 35px;
+
+    flex-shrink: 0;
+}
+
+
+/* ============================================================
+   4. FRAME TEKS SEMUA NOTIFIKASI
+   ============================================================ */
+
+.admin-success-text,
+.admin-error-text,
+.admin-server-error-text,
+.admin-offline-text {
+    box-sizing: border-box;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+
+    flex: 1;
+    min-width: 0;
+
+    padding: 0 12px 0 0;
+    margin: 0;
+    gap: 0;
+
+    text-align: left;
+}
+
+
+/* ============================================================
+   5. TYPOGRAPHY JUDUL NOTIFIKASI
+   Poppins Bold — 16px / 24px
+   ============================================================ */
+
+.admin-success-text h3,
+.admin-error-text h3,
+.admin-server-error-text h3,
+.admin-offline-text h3 {
+    margin: 0;
+    padding: 0;
+
+    font-family: 'Poppins', sans-serif;
+    font-style: normal;
+    font-weight: 700;
+
+    font-size: 16px;
+    line-height: 24px;
+
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+
+/* ============================================================
+   6. TYPOGRAPHY DESKRIPSI NOTIFIKASI
+   Poppins Regular — 14px / 21px
+   ============================================================ */
+
+.admin-success-text p,
+.admin-error-text p,
+.admin-server-error-text p,
+.admin-offline-text p {
+    margin: 0;
+    padding: 0;
+
+    font-family: 'Poppins', sans-serif;
+    font-style: normal;
+    font-weight: 400;
+
+    font-size: 14px;
+    line-height: 21px;
+
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+
+/* ============================================================
+   7. WARNA NOTIFIKASI LOGIN BERHASIL
+   ============================================================ */
+
+.admin-success-text h3,
+.admin-success-text p {
+    color: #15A367;
+}
+
+
+/* ============================================================
+   8. WARNA NOTIFIKASI AUTENTIKASI GAGAL
+   ============================================================ */
+
+.admin-error-text h3,
+.admin-error-text p {
+    color: #D02316;
+}
+
+
+/* ============================================================
+   9. WARNA NOTIFIKASI SERVER BERMASALAH
+   ============================================================ */
+
+.admin-server-error-text h3,
+.admin-server-error-text p {
+    color: #C41B1B;
+}
+
+
+/* ============================================================
+   10. WARNA NOTIFIKASI KONEKSI TERPUTUS
+   ============================================================ */
+
+.admin-offline-text h3,
+.admin-offline-text p {
+    color: #FEB807;
+}
+
+
+/* ============================================================
+   11. MENYEMBUNYIKAN NOTIFIKASI
+
+   Semua notifikasi hanya muncul ketika diperlukan.
+   ============================================================ */
+
+.admin-success-toast[hidden],
+.admin-error-toast[hidden],
+.admin-server-error-toast[hidden],
+.admin-offline-toast[hidden] {
+    display: none !important;
+}
+
+
+/* ============================================================
+   12. ADAPTASI LAPTOP DENGAN VIEWPORT PENDEK
+
+   Tinggi viewport 730px:
+   posisi notifikasi sedikit lebih dekat bagian atas.
+   Ukuran komponen tetap sama dengan Figma.
+   ============================================================ */
+
+@media (min-width: 1200px) and (max-height: 850px) {
+
+    .admin-success-toast,
+    .admin-error-toast,
+    .admin-server-error-toast,
+    .admin-offline-toast {
+        top: 20px;
+    }
+}
+
+
+/* ============================================================
+   13. RESPONSIVE LAPTOP LEBAR MENENGAH
+   ============================================================ */
+
+@media (min-width: 761px) and (max-width: 1199px) {
+
+    .admin-success-toast,
+    .admin-error-toast,
+    .admin-server-error-toast,
+    .admin-offline-toast {
+        top: 20px;
+
+        left: 75%;
+        right: auto;
+
+        width: calc(50vw - 32px);
+        max-width: none;
+
+        height: auto;
+        min-height: 72px;
+
+        transform: translateX(-50%);
+    }
+
+    .admin-success-icon-frame,
+    .admin-error-icon-frame,
+    .admin-server-error-icon-frame,
+    .admin-offline-icon-frame {
+        width: 60px;
+        height: 60px;
+        flex: 0 0 60px;
+    }
+
+    .admin-success-icon-frame svg,
+    .admin-error-icon-frame svg,
+    .admin-server-error-icon-frame svg {
+        width: 36px;
+        height: 36px;
+    }
+
+    .admin-success-text h3,
+    .admin-error-text h3,
+    .admin-server-error-text h3,
+    .admin-offline-text h3 {
+        font-size: 14px;
+        line-height: 21px;
+    }
+
+    .admin-success-text p,
+    .admin-error-text p,
+    .admin-server-error-text p,
+    .admin-offline-text p {
+        font-size: 12px;
+        line-height: 18px;
+    }
+}
+
+
+/* ============================================================
+   14. RESPONSIVE MOBILE
+   ============================================================ */
+
+@media (max-width: 760px) {
+
+    .admin-success-toast,
+    .admin-error-toast,
+    .admin-server-error-toast,
+    .admin-offline-toast {
+        top: 16px;
+
+        left: 50%;
+        right: auto;
+
+        width: calc(100vw - 32px);
+        max-width: none;
+
+        height: auto;
+        min-height: 72px;
+
+        transform: translateX(-50%);
+    }
+
+    .admin-success-icon-frame,
+    .admin-error-icon-frame,
+    .admin-server-error-icon-frame,
+    .admin-offline-icon-frame {
+        width: 56px;
+        height: 56px;
+        flex: 0 0 56px;
+
+        padding: 4px;
+    }
+
+    .admin-success-icon-frame svg,
+    .admin-error-icon-frame svg,
+    .admin-server-error-icon-frame svg {
+        width: 34px;
+        height: 34px;
+    }
+
+    .admin-offline-icon-frame svg {
+        width: 38px;
+        height: 30px;
+    }
+
+    .admin-success-text h3,
+    .admin-error-text h3,
+    .admin-server-error-text h3,
+    .admin-offline-text h3 {
+        font-size: 13px;
+        line-height: 19px;
+    }
+
+    .admin-success-text p,
+    .admin-error-text p,
+    .admin-server-error-text p,
+    .admin-offline-text p {
+        font-size: 11px;
+        line-height: 17px;
+    }
+}
+
+
+/* ============================================================
+   LOGIN ADMIN — BUTTON DISABLED SESUAI FIGMA
+   ============================================================ */
+
+/* Saat ada error atau proses loading */
+#adminLoginButton:disabled,
+#adminLoginButton.is-loading {
+    background: #D9D9D9 !important;
+    color: #FFFFFF !important;
+
+    border: none;
+    opacity: 1 !important;
+
+    cursor: not-allowed;
+}
+
+/* Saat semua validasi benar */
+#adminLoginButton:not(:disabled):not(.is-loading) {
+    background: #0B5E3B;
+    color: #FFFFFF;
+
+    cursor: pointer;
+}
+
+/* Hover hanya saat tombol aktif */
+#adminLoginButton:not(:disabled):hover {
+    background: #08492E;
+}

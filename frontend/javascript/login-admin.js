@@ -130,6 +130,32 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     // ========================================================
+    // STATUS TOMBOL LOGIN BERDASARKAN VALIDASI
+    // ========================================================
+
+    function syncLoginButton() {
+
+        // Periksa apakah ada pesan error yang terlihat.
+        const hasEmailError = !emailError.hidden;
+        const hasPasswordError = !passwordError.hidden;
+
+        const hasFieldError =
+            hasEmailError || hasPasswordError;
+
+        // Tombol dinonaktifkan jika:
+        // 1. E-mail salah
+        // 2. Password salah
+        // 3. Login sedang diproses
+        // 4. Halaman sedang redirect
+        loginButton.disabled =
+            hasFieldError ||
+            isSubmitting ||
+            isRedirecting;
+    }
+
+
+
+    // ========================================================
     // 3. NOTIFIKASI LOGIN ADMIN
     // ========================================================
 
@@ -211,19 +237,27 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
+
     // ========================================================
-    // 7. MENAMPILKAN DAN MENGHAPUS ERROR EMAIL
+    // VALIDASI E-MAIL
     // ========================================================
 
     function clearEmailError() {
+
         emailInput.classList.remove("is-invalid");
 
         emailInput.removeAttribute("aria-invalid");
 
         emailError.hidden = true;
+
+        // Periksa ulang status tombol Login.
+        syncLoginButton();
     }
 
-    function showEmailError(message = "E-mail wajib diisi.") {
+    function showEmailError(
+        message = "E-mail wajib diisi."
+    ) {
+
         emailInput.classList.add("is-invalid");
 
         emailInput.setAttribute(
@@ -231,32 +265,39 @@ document.addEventListener("DOMContentLoaded", () => {
             "true"
         );
 
-        // Menampilkan pesan di bawah kolom email.
-        const errorText = emailError.querySelector("span");
+        const errorText =
+            emailError.querySelector("span");
 
         if (errorText) {
             errorText.textContent = message;
         }
 
         emailError.hidden = false;
+
+        // Ada error: tombol Login menjadi disabled.
+        syncLoginButton();
     }
 
 
     // ========================================================
-    // 8. MENAMPILKAN DAN MENGHAPUS ERROR PASSWORD
+    // VALIDASI PASSWORD
     // ========================================================
 
     function clearPasswordError() {
+
         passwordWrapper.classList.remove("is-invalid");
 
         passwordInput.removeAttribute("aria-invalid");
 
         passwordError.hidden = true;
+
+        syncLoginButton();
     }
 
     function showPasswordError(
         message = "Password wajib diisi."
     ) {
+
         passwordWrapper.classList.add("is-invalid");
 
         passwordInput.setAttribute(
@@ -264,14 +305,18 @@ document.addEventListener("DOMContentLoaded", () => {
             "true"
         );
 
-        const errorText = passwordError.querySelector("span");
+        const errorText =
+            passwordError.querySelector("span");
 
         if (errorText) {
             errorText.textContent = message;
         }
 
         passwordError.hidden = false;
+
+        syncLoginButton();
     }
+
 
     // Menghapus seluruh pesan kesalahan input.
     function clearValidation() {
@@ -370,52 +415,71 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
+
     // ========================================================
-    // 12. VALIDASI SELURUH FORM SEBELUM SUBMIT
+    // VALIDASI PASSWORD REAL-TIME
     // ========================================================
 
-    function validateForm() {
-        hideMessage();
-
-        // Periksa email dengan aturan yang sama
-        // seperti validasi real-time.
-        const emailValid = validateEmailRealtime(true);
+    function validatePasswordRealtime(required = false) {
 
         const password = passwordInput.value;
 
-        let passwordValid = true;
-
-        // Password wajib diisi.
         if (!password) {
-            showPasswordError(
-                "Password wajib diisi."
-            );
 
-            passwordValid = false;
+            if (required) {
+                showPasswordError(
+                    "Password wajib diisi."
+                );
+                return false;
+            }
+
+            clearPasswordError();
+            return true;
+        }
 
         // Password maksimal 100 byte.
-        } else if (
+        if (
             new TextEncoder().encode(password).length > 100
         ) {
             showPasswordError(
                 "Password maksimal 100 karakter."
             );
 
-            passwordValid = false;
+            return false;
+        }
 
-        // Password tidak boleh berisi karakter kontrol.
-        } else if (/[\x00-\x1F\x7F]/.test(password)) {
+        // Tidak boleh mengandung karakter kontrol.
+        if (/[\x00-\x1F\x7F]/.test(password)) {
+
             showPasswordError(
                 "Password mengandung karakter tidak valid."
             );
 
-            passwordValid = false;
-
-        } else {
-            clearPasswordError();
+            return false;
         }
 
-        // Arahkan fokus ke kolom yang bermasalah.
+        // Password sesuai aturan input.
+        clearPasswordError();
+        return true;
+    }
+
+
+    // ========================================================
+    // VALIDASI FORM SEBELUM LOGIN
+    // ========================================================
+
+    function validateForm() {
+
+        hideMessage();
+
+        // Keduanya wajib diisi dan memiliki format valid.
+        const emailValid =
+            validateEmailRealtime(true);
+
+        const passwordValid =
+            validatePasswordRealtime(true);
+
+        // Fokus ke input yang bermasalah.
         if (!emailValid) {
             emailInput.focus();
 
@@ -423,9 +487,9 @@ document.addEventListener("DOMContentLoaded", () => {
             passwordInput.focus();
         }
 
-        // Login dilanjutkan jika kedua input valid.
         return emailValid && passwordValid;
     }
+
 
 
     // ========================================================
@@ -474,11 +538,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Saat pengguna mengetik email.
     emailInput.addEventListener("input", () => {
-
-        validateEmailRealtime();
-
-        hideMessage();
-    });
+    validateEmailRealtime(true);
+    hideMessage();
+});
 
     // Saat nilai email berubah.
     emailInput.addEventListener("change", () => {
@@ -497,41 +559,42 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Menghapus error password ketika pengguna memperbaikinya.
     passwordInput.addEventListener("input", () => {
+    validatePasswordRealtime(true);
+    hideMessage();
+});
 
-        clearPasswordError();
-
-        hideMessage();
-    });
 
 
     // ========================================================
-    // 15. SHOW / HIDE PASSWORD
+    // SHOW / HIDE PASSWORD — SESUAI FIGMA
     // ========================================================
 
     function updatePasswordIcon() {
 
+        // true jika password masih tersembunyi.
         const isHidden =
             passwordInput.type === "password";
 
-        // Jika password tersembunyi, tampilkan mata tertutup.
-        eyeClosed.hidden = !isHidden;
+        // Saat password tersembunyi:
+        // tampilkan ikon mata terbuka.
+        eyeOpen.hidden = !isHidden;
 
-        eyeClosed.style.setProperty(
+        eyeOpen.style.setProperty(
             "display",
             isHidden ? "block" : "none",
             "important"
         );
 
-        // Jika password terlihat, tampilkan mata terbuka.
-        eyeOpen.hidden = isHidden;
+        // Saat password terlihat:
+        // tampilkan ikon mata tertutup.
+        eyeClosed.hidden = isHidden;
 
-        eyeOpen.style.setProperty(
+        eyeClosed.style.setProperty(
             "display",
             isHidden ? "none" : "block",
             "important"
         );
 
-        // Accessibility untuk tombol mata.
         togglePassword.setAttribute(
             "aria-label",
             isHidden
@@ -544,6 +607,7 @@ document.addEventListener("DOMContentLoaded", () => {
             String(!isHidden)
         );
     }
+
 
     // Event klik ikon mata.
     togglePassword.addEventListener("click", () => {
@@ -569,7 +633,12 @@ document.addEventListener("DOMContentLoaded", () => {
     function setLoading(loading) {
 
         // Tombol dinonaktifkan selama request diproses.
-        loginButton.disabled = loading;
+        loginButton.disabled =
+            loading ||
+            isSubmitting ||
+            isRedirecting ||
+            !emailError.hidden ||
+            !passwordError.hidden;
 
         loginButton.classList.toggle(
             "is-loading",
