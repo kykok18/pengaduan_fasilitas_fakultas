@@ -664,26 +664,148 @@
                     </div>
 
 
-                    <!-- =================================
-                         KONDISI DATA KOSONG
-                    ================================== -->
-                    <div
-                        class="dashboard-state empty-state"
-                        id="adminEmptyState"
-                        hidden
-                    >
-                        <span class="state-icon state-icon-empty">
-                            ○
-                        </span>
+                    
+<!-- =====================================================
+     KONDISI BELUM ADA PENGADUAN — SESUAI FIGMA
+     Ditampilkan ketika Backend mengembalikan data kosong
+===================================================== -->
 
-                        <h2>Belum Ada Pengaduan</h2>
+<div
+    class="dashboard-state empty-state"
+    id="adminEmptyState"
+    role="status"
+    aria-live="polite"
+    hidden
+>
+    <!-- ICON EMPTY STATE ASLI FIGMA -->
+    <span class="state-icon empty-state-icon">
 
-                        <p>
-                            Belum terdapat pengaduan
-                            pada kategori status ini.
-                        </p>
-                    </div>
+        <svg
+            width="91"
+            height="94"
+            viewBox="0 0 91 94"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+        >
+            <mask
+                id="stroke0_3429_5691"
+                fill="white"
+            >
+                <path
+                    d="M91 47C91 72.9574 70.629 94 45.5 94C20.371 94 0 72.9574 0 47C0 21.0426 20.371 0 45.5 0C70.629 0 91 21.0426 91 47Z"
+                />
+            </mask>
 
+            <!-- GARIS LINGKARAN -->
+            <ellipse
+                cx="45.5"
+                cy="47"
+                rx="45.5"
+                ry="47"
+                stroke-width="2"
+                stroke="#0B5E3B"
+                mask="url(#stroke0_3429_5691)"
+            />
+
+            <!-- BENTUK DOKUMEN -->
+            <path
+                d="M27 28.2V65.8C27 67.0465 27.4873 68.242 28.3546 69.1234C29.222 70.0048 30.3984 70.5 31.625 70.5H59.375C60.6016 70.5 61.778 70.0048 62.6454 69.1234C63.5127 68.242 64 67.0465 64 65.8V38.4037C63.9999 37.7776 63.8767 37.1578 63.6377 36.5807C63.3986 36.0036 63.0485 35.4809 62.6079 35.0432L52.3404 24.8395C51.4763 23.9809 50.3159 23.5002 49.1075 23.5H31.625C30.3984 23.5 29.222 23.9952 28.3546 24.8766C27.4873 25.758 27 26.9535 27 28.2Z"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke="#0B5E3B"
+            />
+
+            <!-- SIMBOL PENA -->
+            <path
+                d="M37.0556 63.387C36.9512 63.3882 36.8477 63.3659 36.7509 63.3213C36.6542 63.2767 36.5661 63.2107 36.4917 63.1271C36.4065 63.031 36.3409 62.9146 36.2997 62.7863C36.2585 62.6579 36.2426 62.5208 36.2532 62.3846L36.5893 57.6328C36.6037 57.4121 36.6886 57.2051 36.8279 57.0511L48.8203 43.3648C49.4891 42.6519 50.3777 42.2694 51.2925 42.3006C52.2015 42.3087 53.0738 42.7113 53.7322 43.4267C54.3636 44.1667 54.7268 45.1517 54.7489 46.1843C54.771 47.2169 54.4505 48.2209 53.8515 48.9953L41.8482 62.7435C41.7139 62.8962 41.538 62.9923 41.3494 63.0157L37.1315 63.4488L37.0556 63.387ZM38.1399 58.1154L37.9122 61.506L40.8832 61.1966L52.7021 47.6836C52.9325 47.3723 53.0798 46.9921 53.1265 46.5881C53.1732 46.1841 53.1173 45.7734 52.9654 45.4046C52.8135 45.0358 52.5721 44.7245 52.2698 44.5077C51.9675 44.2909 51.617 44.1777 51.26 44.1815C51.0253 44.1638 50.7898 44.2008 50.568 44.2901C50.3462 44.3794 50.1426 44.5193 49.9697 44.7013L38.1399 58.1154Z"
+                fill="#0B5E3B"
+                stroke="#0B5E3B"
+            />
+
+            <!-- LIPATAN DOKUMEN -->
+            <path
+                d="M50.125 23.5V32.9C50.125 34.1465 50.6123 35.342 51.4796 36.2234C52.347 37.1048 53.5234 37.6 54.75 37.6H64"
+                stroke-width="2"
+                stroke-linejoin="round"
+                stroke="#0B5E3B"
+            />
+        </svg>
+
+    </span>
+
+    <!-- JUDUL EMPTY STATE -->
+    <h2>Belum Ada Pengaduan</h2>
+
+    <!-- PENJELASAN -->
+    <p>
+        Saat ini belum terdapat pengaduan dengan status ini.
+    </p>
+
+</div>
+
+<!-- STATE: BELUM ADA PENGADUAN -->
+<div id="adminEmptyState" class="admin-state" hidden>
+    <div class="admin-state__content admin-state__content--empty">
+        <div class="admin-state__icon">
+            <!-- SVG kosong / belum ada pengaduan yang sebelumnya -->
+            <!-- biarkan SVG lama kamu di sini -->
+        </div>
+
+        <div class="admin-state__text">
+            <h3>Belum Ada Pengaduan</h3>
+            <p>Saat ini belum terdapat pengaduan dengan status ini.</p>
+        </div>
+    </div>
+</div>
+
+<!-- STATE: PENGADUAN TIDAK DITEMUKAN -->
+<div id="adminNotFoundState" class="admin-state" hidden>
+    <div class="admin-state__content admin-state__content--notfound">
+        <div class="admin-state__icon">
+            <svg width="91" height="94" viewBox="0 0 91 94" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <mask id="stroke0_3496_4498" fill="white">
+                    <path d="M91 47C91 72.9574 70.629 94 45.5 94C20.371 94 0 72.9574 0 47C0 21.0426 20.371 0 45.5 0C70.629 0 91 21.0426 91 47Z"/>
+                </mask>
+                <ellipse cx="45.5" cy="47" rx="45.5" ry="47" stroke-width="2" stroke="#0B5E3B" mask="url(#stroke0_3496_4498)"/>
+                <path d="M62.6311 60.6089L52.3106 51.4654C54.3734 49.2824 55.5016 46.5253 55.4969 43.6785C55.4969 36.9619 49.3276 31.5 41.7485 31.5C34.1693 31.5 28 36.9619 28 43.6785C28 50.3951 34.1693 55.857 41.7485 55.857C44.9631 55.8589 48.076 54.8593 50.5425 53.0331L60.8647 62.1766C61.0998 62.3837 61.4179 62.5 61.7496 62.5C62.0812 62.5 62.3993 62.3837 62.6345 62.1766C62.8685 61.969 63 61.6876 63 61.3942C63 61.1008 62.8685 60.8194 62.6345 60.6118L62.6311 60.6089ZM41.7485 53.6428C38.7665 53.6388 35.9079 52.5878 33.7993 50.72C31.6907 48.8522 30.5041 46.32 30.4997 43.6785C30.5041 41.037 31.6907 38.5049 33.7993 36.637C35.9079 34.7692 38.7665 33.7182 41.7485 33.7143C44.7305 33.7182 47.5891 34.7692 49.6977 36.637C51.8063 38.5049 52.9928 41.037 52.9972 43.6785C52.9928 46.32 51.8063 48.8522 49.6977 50.72C47.5891 52.5878 44.7305 53.6388 41.7485 53.6428Z" fill="#0B5E3B"/>
+            </svg>
+        </div>
+
+        <div class="admin-state__text">
+            <h3>Pengaduan Tidak Ditemukan</h3>
+            <p>
+                Maaf, pengaduan yang Anda cari tidak ditemukan.
+                Silakan coba kata kunci lain atau periksa kembali pencarian Anda.
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- STATE: GAGAL MEMUAT PENGADUAN -->
+<div id="adminErrorState" class="admin-state" hidden>
+    <div class="admin-state__content admin-state__content--error">
+        <div class="admin-state__icon">
+            <svg width="91" height="94" viewBox="0 0 91 94" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <ellipse cx="45.5" cy="47" rx="45" ry="46.5" stroke="#0B5E3B" stroke-width="1"/>
+                <path d="M45.5 28C36.3873 28 29 35.3873 29 44.5C29 53.6127 36.3873 61 45.5 61C54.6127 61 62 53.6127 62 44.5C62 35.3873 54.6127 28 45.5 28ZM45.5 57.5C38.3213 57.5 32.5 51.6787 32.5 44.5C32.5 37.3213 38.3213 31.5 45.5 31.5C52.6787 31.5 58.5 37.3213 58.5 44.5C58.5 51.6787 52.6787 57.5 45.5 57.5ZM43.75 38H47.25V47H43.75V38ZM43.75 50.5H47.25V54H43.75V50.5Z" fill="#0B5E3B"/>
+            </svg>
+        </div>
+
+        <div class="admin-state__text">
+            <h3>Gagal Memuat Pengaduan</h3>
+            <p>
+                Terjadi kesalahan saat memuat data pengaduan.
+                Silakan coba lagi beberapa saat.
+            </p>
+        </div>
+
+        <button type="button" id="btnRetryAdminList" class="admin-state__retry">
+            Coba Lagi
+        </button>
+    </div>
+</div>
 
                     <!-- =================================
                          HASIL PENCARIAN TIDAK DITEMUKAN

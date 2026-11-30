@@ -206,10 +206,6 @@ button {
     border-radius: 8px;
 }
 
-.sidebar-link:hover,
-.sidebar-link:focus-visible {
-    background: #E6F4EA;
-}
 
 
 /* ============================================================
@@ -446,7 +442,7 @@ button {
    ============================================================ */
 
 .dashboard-content {
-    padding: 45px 40px 36px;
+    padding: 42px 40px 36px;
 }
 
 .summary-grid {
@@ -532,33 +528,163 @@ button {
     margin-top: 45px;
 }
 
+
+/* ============================================================
+   TAB STATUS DASHBOARD ADMIN — SESUAI FIGMA
+   ============================================================ */
+
+/* Frame 1040: pembungkus ketiga tab */
 .status-tabs {
+    box-sizing: border-box;
+
     display: flex;
-    align-items: end;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+
+    width: max-content;
+    max-width: 100%;
+    height: 46px;
+
+    padding: 0 6px;
     gap: 6px;
-    padding-left: 6px;
+    margin: 0;
+
+    position: relative;
+    z-index: 2;
+
+    /* Tetap bisa digeser jika layar kecil */
     overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
 }
+
+.status-tabs::-webkit-scrollbar {
+    display: none;
+}
+
+/* ============================================================
+   TAMPILAN DASAR SEMUA TAB
+   ============================================================ */
 
 .status-tab {
-    border: 1px solid var(--border);
-    border-radius: 10px 10px 0 0;
+    box-sizing: border-box;
+
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+
+    flex: 0 0 auto;
+
     height: 46px;
-    padding: 0 12px;
+    padding: 10px;
+    margin: 0;
+    gap: 10px;
+
     background: #FFFFFF;
-    color: var(--green);
-    white-space: nowrap;
+
+    /* Border default abu-abu */
+    border: 1px solid #D9D9D9;
+    border-radius: 10px 10px 0 0;
+
+    font-family: 'Poppins', sans-serif;
+    font-style: normal;
+    font-weight: 400;
     font-size: 16px;
+    line-height: 24px;
+
+    color: #0B5E3B;
+
+    text-align: center;
+    white-space: nowrap;
+
+    cursor: pointer;
+
+    transition:
+        border-color 0.15s ease,
+        background-color 0.15s ease;
 }
 
-.status-tab.active {
-    border-color: var(--green);
-    border-bottom-color: #FFFFFF;
+/* ============================================================
+   UKURAN MASING-MASING TAB SESUAI FIGMA
+   ============================================================ */
+
+/* Frame 1031: Dalam Perbaikan */
+.status-tab[data-status="dalam_perbaikan"] {
+    width: 160px;
 }
 
-.status-tab:hover {
-    background: #F8FFFA;
+/* Frame 1032: Selesai */
+.status-tab[data-status="selesai"] {
+    width: 79px;
 }
+
+/* Frame 1034: Ditolak */
+.status-tab[data-status="ditolak"] {
+    width: 77px;
+}
+
+/* ============================================================
+   TAB AKTIF — BORDER HIJAU
+   ============================================================ */
+
+/* Ketika tab dipilih, border menjadi hijau */
+.status-tab.active,
+.status-tab[aria-selected="true"] {
+    background: #FFFFFF;
+
+    border: 1px solid #0B5E3B;
+    border-bottom-color: #0B5E3B;
+
+    color: #0B5E3B;
+}
+
+/* Hover hanya untuk tab yang belum aktif */
+.status-tab:not(.active):hover {
+    background: #F7FBF8;
+    border-color: #A0C8B3;
+}
+
+/* Navigasi keyboard */
+.status-tab:focus-visible {
+    outline: 2px solid #0B5E3B;
+    outline-offset: -3px;
+}
+
+/* ============================================================
+   RESPONSIVE MOBILE
+   ============================================================ */
+
+@media (max-width: 580px) {
+
+    .status-tabs {
+        height: 42px;
+        gap: 6px;
+        padding: 0 6px;
+    }
+
+    .status-tab {
+        height: 42px;
+        padding: 8px;
+
+        font-size: 12px;
+        line-height: 18px;
+    }
+
+    .status-tab[data-status="dalam_perbaikan"] {
+        width: 132px;
+    }
+
+    .status-tab[data-status="selesai"] {
+        width: 67px;
+    }
+
+    .status-tab[data-status="ditolak"] {
+        width: 67px;
+    }
+}
+
 
 .report-panel {
     background: #FFFFFF;
@@ -1797,5 +1923,1172 @@ button {
     .summary-rejected .summary-copy > span {
         font-size: 10px;
         padding-inline: 0;
+    }
+}
+
+
+/* ============================================================
+   FINAL — KEEMPAT SUMMARY CARD SESUAI FIGMA
+   US-12B-FE DASHBOARD ADMIN
+   ============================================================ */
+
+
+/* ============================================================
+   STATISTIK STATUS — MENGIKUTI LEBAR PANEL DI BAWAH
+   ============================================================ */
+
+.summary-grid {
+    box-sizing: border-box;
+
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+
+    /* Mengikuti lebar konten Dashboard */
+    width: 100%;
+    max-width: none;
+
+    /* Jarak antarkartu sesuai Figma */
+    gap: 20px;
+
+    margin: 0;
+    padding: 0;
+
+    align-items: stretch;
+}
+
+
+
+/* ============================================================
+   KEEMPAT KARTU MENGISI GRID SECARA MERATA
+   ============================================================ */
+
+.summary-grid .summary-card {
+    box-sizing: border-box;
+
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+
+    /* Setiap kartu mengisi kolom masing-masing */
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+
+    height: 80px;
+
+    padding: 10px;
+    gap: 20px;
+
+    background: #FFFFFF;
+    border: 1px solid #D9D9D9;
+    border-radius: 10px;
+
+    text-align: left;
+}
+
+
+/* ============================================================
+   3. FRAME ICON
+   Semua ikon memiliki ukuran 50 × 50 px
+   ============================================================ */
+
+.summary-grid .summary-icon {
+    box-sizing: border-box;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    width: 50px;
+    height: 50px;
+
+    padding: 0;
+    border-radius: 50%;
+
+    flex: 0 0 50px;
+}
+
+/* ============================================================
+   4. WARNA ICON SESUAI FIGMA
+   ============================================================ */
+
+/* DIAJUKAN — KUNING */
+.summary-grid .summary-submitted .summary-icon {
+    background: #FFC107;
+}
+
+/* DALAM PERBAIKAN — BIRU */
+.summary-grid .summary-repair .summary-icon {
+    background: transparent;
+}
+
+/* SELESAI — HIJAU */
+.summary-grid .summary-complete .summary-icon {
+    background: transparent;
+}
+
+/* DITOLAK — MERAH */
+.summary-grid .summary-rejected .summary-icon {
+    background: transparent;
+}
+
+/* ============================================================
+   5. UKURAN SVG ICON
+   ============================================================ */
+
+/* Default: SVG asli 50 × 50 px */
+.summary-grid .summary-icon svg {
+    display: block;
+
+    width: 50px;
+    height: 50px;
+
+    flex-shrink: 0;
+    padding: 0;
+    fill: none;
+}
+
+/* Hanya ikon Diajukan: 22 × 22 px */
+.summary-grid .summary-submitted .summary-icon svg {
+    width: 22px;
+    height: 22px;
+}
+
+/* ============================================================
+   6. FRAME ANGKA DAN LABEL
+   Figma: tinggi 52 px, gap 6 px
+   ============================================================ */
+
+.summary-grid .summary-copy {
+    box-sizing: border-box;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+
+    flex: 1;
+    min-width: 0;
+
+    width: auto;
+    max-width: none;
+    height: 52px;
+
+    margin: 0;
+    padding: 0;
+    gap: 6px;
+}
+
+/* ============================================================
+   7. ANGKA JUMLAH PENGADUAN
+   Poppins Bold 26 px
+   ============================================================ */
+
+.summary-grid .summary-copy strong {
+    box-sizing: border-box;
+
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+
+    height: 30px;
+    min-width: 32px;
+
+    margin: 0;
+    padding: 0 10px;
+
+    font-family: 'Poppins', sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 39px;
+
+    color: #000000;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ============================================================
+   8. LABEL STATUS
+   Poppins SemiBold 12 px
+   ============================================================ */
+
+.summary-grid .summary-copy > span {
+    box-sizing: border-box;
+
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+
+    width: auto;
+    max-width: 100%;
+    min-height: 16px;
+
+    margin: 0;
+    padding: 0 10px;
+
+    font-family: 'Poppins', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 16px;
+
+    color: #000000;
+    white-space: nowrap;
+}
+
+
+/* ============================================================
+   RESPONSIVE — SUMMARY CARD
+   ============================================================ */
+
+/* Laptop lebih kecil dan tablet */
+@media (max-width: 1250px) {
+
+    .summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 15px;
+    }
+
+    .summary-grid .summary-card {
+        width: 100%;
+        max-width: none;
+    }
+}
+
+/* HP */
+@media (max-width: 580px) {
+
+    .summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+}
+
+/* HP sangat kecil */
+@media (max-width: 360px) {
+
+    .summary-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+
+/* ============================================================
+   10. RESPONSIVE MOBILE
+   ============================================================ */
+
+@media (max-width: 580px) {
+
+    .summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .summary-grid .summary-card {
+        width: 100%;
+        max-width: none;
+        min-height: 75px;
+        height: auto;
+
+        padding: 8px;
+        gap: 9px;
+    }
+
+    /* Icon mobile */
+    .summary-grid .summary-icon {
+        width: 40px;
+        height: 40px;
+        flex: 0 0 40px;
+    }
+
+    .summary-grid .summary-icon svg {
+        width: 40px;
+        height: 40px;
+    }
+
+    .summary-grid .summary-submitted .summary-icon svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    /* Angka dan label */
+    .summary-grid .summary-copy {
+        width: auto;
+        max-width: none;
+        height: auto;
+        gap: 4px;
+    }
+
+    .summary-grid .summary-copy strong {
+        font-size: 22px;
+        line-height: 28px;
+        height: 28px;
+        padding: 0;
+    }
+
+    .summary-grid .summary-copy > span {
+        font-size: 10px;
+        line-height: 14px;
+        padding: 0;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+}
+
+/* ============================================================
+   11. RESPONSIVE HP KECIL
+   ============================================================ */
+
+@media (max-width: 360px) {
+
+    .summary-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .summary-grid .summary-card {
+        max-width: none;
+    }
+}
+
+
+/* ============================================================
+   FINAL HEADER DASHBOARD ADMIN — SESUAI FIGMA
+   ============================================================ */
+
+/* ============================================================
+   1. HEADER UTAMA
+   ============================================================ */
+
+.admin-topbar {
+    box-sizing: border-box;
+
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+
+    width: 100%;
+    height: 100px;
+
+    padding: 14px 40px;
+    gap: 20px;
+
+    background: #FFFFFF;
+}
+
+/* ============================================================
+   2. FRAME JUDUL DAN SUBJUDUL
+   Frame 967: 569 × 69 px
+   ============================================================ */
+
+.admin-topbar .topbar-heading {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+
+    flex: 1;
+    min-width: 0;
+
+    padding: 0;
+    margin: 0;
+    gap: 14px;
+}
+
+/* Pembungkus judul dan subjudul */
+.admin-topbar .topbar-heading > div {
+    box-sizing: border-box;
+
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+
+    width: 569px;
+    max-width: 100%;
+    min-width: 0;
+
+    padding: 0;
+    margin: 0;
+    gap: 0;
+}
+
+/* ============================================================
+   3. JUDUL DASHBOARD ADMIN
+   Frame 965: 26px / 39px
+   ============================================================ */
+
+.admin-topbar .topbar-heading h1 {
+    margin: 0;
+    padding: 0;
+
+    font-family: 'Poppins', sans-serif;
+    font-style: normal;
+    font-weight: 600;
+    font-size: 26px;
+    line-height: 39px;
+
+    color: #0B5E3B;
+}
+
+/* ============================================================
+   4. SUBJUDUL DASHBOARD ADMIN
+   Frame 966: 20px / 30px
+   ============================================================ */
+
+.admin-topbar .topbar-heading p {
+    margin: 0;
+    padding: 0;
+
+    font-family: 'Poppins', sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 20px;
+    line-height: 30px;
+
+    color: #0B5E3B;
+}
+
+/* ============================================================
+   5. PROFIL ADMIN
+   Frame 1074: 147 × 50 px
+   ============================================================ */
+
+.admin-topbar .admin-profile {
+    box-sizing: border-box;
+
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+
+    width: 147px;
+    height: 50px;
+
+    padding: 0;
+    margin: 0;
+    gap: 9px;
+
+    flex: 0 0 147px;
+}
+
+/* ============================================================
+   6. AVATAR ADMIN
+   Frame 1068: 50 × 50 px
+   ============================================================ */
+
+.admin-topbar .admin-avatar {
+    box-sizing: border-box;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    width: 50px;
+    height: 50px;
+
+    padding: 10px;
+
+    background: #E6F4EA;
+    border: 1px solid #D9D9D9;
+    border-radius: 30px;
+
+    font-family: 'Poppins', sans-serif;
+    font-style: normal;
+    font-weight: 600;
+    font-size: 22px;
+    line-height: 33px;
+
+    color: #0B5E3B;
+
+    flex: 0 0 50px;
+}
+
+/* ============================================================
+   7. TULISAN ADMIN
+   Frame 1069: 88 × 50 px
+   ============================================================ */
+
+.admin-topbar .admin-profile-name {
+    box-sizing: border-box;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    width: 88px;
+    height: 50px;
+
+    padding: 10px;
+
+    font-family: 'Poppins', sans-serif;
+    font-style: normal;
+    font-weight: 600;
+    font-size: 20px;
+    line-height: 30px;
+
+    color: #0B5E3B;
+    white-space: nowrap;
+
+    flex: 0 0 88px;
+}
+
+/* ============================================================
+   8. RESPONSIVE LAPTOP
+   ============================================================ */
+
+@media (max-width: 1250px) {
+
+    .admin-topbar {
+        padding: 14px 25px;
+    }
+
+    .admin-topbar .topbar-heading h1 {
+        font-size: 24px;
+        line-height: 36px;
+    }
+
+    .admin-topbar .topbar-heading p {
+        font-size: 16px;
+        line-height: 24px;
+    }
+}
+
+/* ============================================================
+   9. RESPONSIVE TABLET
+   ============================================================ */
+
+@media (max-width: 800px) {
+
+    .admin-topbar {
+        height: auto;
+        min-height: 90px;
+    }
+
+    .admin-topbar .topbar-heading > div {
+        width: auto;
+    }
+}
+
+/* ============================================================
+   10. RESPONSIVE MOBILE
+   ============================================================ */
+
+@media (max-width: 580px) {
+
+    .admin-topbar {
+        padding: 14px;
+        gap: 10px;
+    }
+
+    .admin-topbar .topbar-heading {
+        gap: 8px;
+    }
+
+    .admin-topbar .topbar-heading h1 {
+        font-size: 19px;
+        line-height: 28px;
+    }
+
+    .admin-topbar .topbar-heading p {
+        font-size: 11px;
+        line-height: 17px;
+    }
+
+    .admin-topbar .admin-profile {
+        width: 40px;
+        height: 40px;
+        flex: 0 0 40px;
+    }
+
+    .admin-topbar .admin-avatar {
+        width: 40px;
+        height: 40px;
+        flex: 0 0 40px;
+
+        font-size: 18px;
+    }
+
+    /* Pada HP cukup tampilkan avatar */
+    .admin-topbar .admin-profile-name {
+        display: none;
+    }
+}
+
+
+/* ============================================================
+   KONDISI BELUM ADA PENGADUAN — SESUAI FIGMA
+   ============================================================ */
+
+/* ============================================================
+   1. PANEL UTAMA
+   Frame 1092 — 1060 × 679 px
+   ============================================================ */
+
+.report-panel {
+    box-sizing: border-box;
+
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+
+    /* Mengikuti lebar konten Dashboard */
+    width: 100%;
+    max-width: none;
+
+    min-height: 679px;
+    height: auto;
+
+    padding: 10px 0 0;
+    margin: 0;
+    gap: 10px;
+
+    background: #FFFFFF;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+/* ============================================================
+   2. TOOLBAR PENCARIAN DAN SORTING
+   Frame 1016 — tinggi 30 px
+   ============================================================ */
+
+.report-panel .report-toolbar {
+    box-sizing: border-box;
+
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-end;
+    align-items: center;
+
+    width: 100%;
+    height: 30px;
+    min-height: 30px;
+
+    padding: 0 10px 0 0;
+    margin: 0;
+    gap: 10px;
+}
+
+/* ============================================================
+   3. SEARCH
+   Figma: 258 × 30 px
+   ============================================================ */
+
+.report-panel .search-control {
+    box-sizing: border-box;
+
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+
+    width: 258px;
+    height: 30px;
+
+    padding: 0 10px;
+    gap: 8px;
+
+    background: #FFFFFF;
+    border: 1px solid #D9D9D9;
+    border-radius: 10px;
+}
+
+/* Icon pencarian */
+.report-panel .search-control svg {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+}
+
+/* Tulisan Cari Pengaduan */
+.report-panel .search-control input {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+
+    padding: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+
+    font-family: 'Poppins', sans-serif;
+    font-size: 10px;
+    font-weight: 400;
+    line-height: 15px;
+
+    color: #000000;
+}
+
+.report-panel .search-control input::placeholder {
+    color: #757575;
+}
+
+/* ============================================================
+   4. SORTING
+   Figma: 102 × 30 px
+   ============================================================ */
+
+.report-panel .sort-control {
+    box-sizing: border-box;
+
+    position: relative;
+    display: flex;
+    align-items: center;
+
+    width: 102px;
+    height: 30px;
+    flex: 0 0 102px;
+
+    padding: 0;
+    margin: 0;
+
+    background: #FFFFFF;
+    border: 1px solid #D9D9D9;
+    border-radius: 10px;
+}
+
+/* Tulisan Terbaru atau Terlama */
+.report-panel .sort-control select {
+    width: 100%;
+    height: 100%;
+
+    padding: 0 25px 0 10px;
+
+    appearance: none;
+    border: 0;
+    outline: 0;
+    background: transparent;
+
+    font-family: 'Poppins', sans-serif;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 16px;
+
+    color: #000000;
+    cursor: pointer;
+}
+
+/* Icon dropdown */
+.report-panel .sort-control svg {
+    position: absolute;
+
+    right: 10px;
+    width: 12px;
+    height: 12px;
+
+    pointer-events: none;
+}
+
+/* ============================================================
+   5. AREA KONTEN KOSONG
+   Rectangle 244 — tinggi 629 px
+   ============================================================ */
+
+.report-panel .empty-state {
+    box-sizing: border-box;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    flex: 1;
+
+    width: 100%;
+    min-height: 629px;
+
+    padding: 30px 20px;
+    gap: 12px;
+    margin: 0;
+
+    /* Garis pemisah di bawah toolbar */
+    border-top: 1px solid #D9D9D9;
+
+    background: #FFFFFF;
+
+    text-align: center;
+}
+
+/* ============================================================
+   6. ICON EMPTY STATE
+   Figma: 91 × 94 px
+   ============================================================ */
+
+.report-panel .empty-state .empty-state-icon {
+    box-sizing: border-box;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    width: 91px;
+    height: 94px;
+
+    padding: 0;
+    margin: 0;
+
+    /* Hapus lingkaran hijau dari CSS lama */
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+
+    flex: 0 0 91px;
+}
+
+/* Ukuran SVG asli Figma */
+.report-panel .empty-state .empty-state-icon svg {
+    display: block;
+
+    width: 91px;
+    height: 94px;
+
+    flex-shrink: 0;
+}
+
+/* ============================================================
+   7. JUDUL EMPTY STATE
+   ============================================================ */
+
+.report-panel .empty-state h2 {
+    margin: 8px 0 0;
+    padding: 0;
+
+    font-family: 'Poppins', sans-serif;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 30px;
+
+    color: #0B5E3B;
+}
+
+/* ============================================================
+   8. KETERANGAN EMPTY STATE
+   ============================================================ */
+
+.report-panel .empty-state p {
+    margin: 0;
+    padding: 0;
+
+    font-family: 'Poppins', sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 21px;
+
+    color: #666666;
+}
+
+/* ============================================================
+   9. RESPONSIVE TABLET DAN MOBILE
+   ============================================================ */
+
+@media (max-width: 580px) {
+
+    .report-panel {
+        min-height: 450px;
+        padding-top: 10px;
+    }
+
+    .report-panel .report-toolbar {
+        padding-right: 10px;
+        padding-left: 10px;
+    }
+
+    .report-panel .search-control {
+        width: auto;
+        min-width: 0;
+        flex: 1;
+    }
+
+    .report-panel .sort-control {
+        width: 95px;
+        flex-basis: 95px;
+    }
+
+    .report-panel .empty-state {
+        min-height: 390px;
+        padding: 25px 15px;
+    }
+
+    .report-panel .empty-state h2 {
+        font-size: 17px;
+        line-height: 26px;
+    }
+
+    .report-panel .empty-state p {
+        font-size: 12px;
+        line-height: 19px;
+    }
+}
+
+
+/* ============================================================
+   FINAL — KONDISI BELUM ADA PENGADUAN
+   SESUAI FIGMA FRAME 779
+   ============================================================ */
+
+/* Area kosong pada panel daftar pengaduan */
+.report-panel .empty-state {
+    box-sizing: border-box;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    width: 100%;
+    min-height: 629px;
+
+    padding: 30px 20px;
+    margin: 0;
+    gap: 0;
+
+    background: #FFFFFF;
+    border-top: 1px solid #D9D9D9;
+
+    text-align: center;
+}
+
+/* ============================================================
+   ICON PENGADUAN — 91 × 94 px
+   ============================================================ */
+
+.report-panel .empty-state .empty-state-icon {
+    box-sizing: border-box;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    width: 91px;
+    height: 94px;
+
+    padding: 0;
+    margin: 0 0 15px;
+
+    background: transparent;
+    border: none;
+    border-radius: 0;
+
+    flex: 0 0 94px;
+}
+
+/* SVG asli Figma */
+.report-panel .empty-state .empty-state-icon svg {
+    display: block;
+
+    width: 91px;
+    height: 94px;
+
+    flex-shrink: 0;
+}
+
+/* ============================================================
+   JUDUL — BELUM ADA PENGADUAN
+   ============================================================ */
+
+.report-panel .empty-state h2 {
+    box-sizing: border-box;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    width: 242px;
+    max-width: 100%;
+    min-height: 30px;
+
+    padding: 0;
+    margin: 0 0 5px;
+
+    font-family: 'Poppins', sans-serif;
+    font-style: normal;
+    font-weight: 700;
+    font-size: 20px;
+    line-height: 30px;
+
+    text-align: center;
+    color: #000000;
+}
+
+/* ============================================================
+   KETERANGAN — SESUAI FIGMA
+   ============================================================ */
+
+.report-panel .empty-state p {
+    box-sizing: border-box;
+
+    width: 222px;
+    max-width: 100%;
+    min-height: 42px;
+
+    padding: 0;
+    margin: 0;
+
+    font-family: 'Poppins', sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 21px;
+
+    text-align: center;
+    color: #000000;
+}
+
+/* ============================================================
+   RESPONSIVE MOBILE
+   ============================================================ */
+
+@media (max-width: 580px) {
+
+    .report-panel .empty-state {
+        min-height: 390px;
+        padding: 24px 12px;
+    }
+
+    .report-panel .empty-state h2 {
+        font-size: 18px;
+        line-height: 27px;
+    }
+
+    .report-panel .empty-state p {
+        font-size: 12px;
+        line-height: 19px;
+        min-height: auto;
+    }
+}
+
+/* ============================================================
+   STATE UMUM PANEL DAFTAR
+   ============================================================ */
+
+.admin-state[hidden] {
+    display: none !important;
+}
+
+.admin-state {
+    width: 100%;
+    min-height: 629px;
+    border-top: 1px solid #D9D9D9;
+    border-radius: 0 0 10px 10px;
+    background: #FFFFFF;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.admin-state__content {
+    width: 321px;
+    min-height: 228px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+
+    text-align: center;
+}
+
+.admin-state__icon {
+    width: 91px;
+    height: 94px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.admin-state__icon svg {
+    display: block;
+    width: 91px;
+    height: 94px;
+}
+
+.admin-state__text {
+    width: 321px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+}
+
+.admin-state__text h3 {
+    margin: 0;
+    width: 100%;
+
+    font-family: 'Poppins', sans-serif;
+    font-style: normal;
+    font-weight: 700;
+    font-size: 20px;
+    line-height: 30px;
+    color: #000000;
+    text-align: center;
+}
+
+.admin-state__text p {
+    margin: 0;
+    width: 276px;
+
+    font-family: 'Poppins', sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 21px;
+    color: #000000;
+    text-align: center;
+}
+
+/* ============================================================
+   RETRY BUTTON UNTUK ERROR
+   ============================================================ */
+
+.admin-state__retry {
+    margin-top: 4px;
+    min-width: 120px;
+    height: 38px;
+    padding: 0 18px;
+
+    border: 1px solid #0B5E3B;
+    border-radius: 10px;
+    background: #FFFFFF;
+
+    font-family: 'Poppins', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    color: #0B5E3B;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.admin-state__retry:hover {
+    background: #0B5E3B;
+    color: #FFFFFF;
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+
+@media (max-width: 768px) {
+    .admin-state {
+        min-height: 420px;
+        padding: 20px 12px;
+    }
+
+    .admin-state__content {
+        width: 100%;
+        max-width: 321px;
+    }
+
+    .admin-state__text {
+        width: 100%;
+    }
+
+    .admin-state__text p {
+        width: 100%;
+        max-width: 276px;
     }
 }

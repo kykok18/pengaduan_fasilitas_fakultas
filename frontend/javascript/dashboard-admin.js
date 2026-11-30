@@ -1,15 +1,22 @@
 
-/* ==========================================================
-   DASHBOARD ADMIN — US-12B-FE
-   FITK SIBER AHSAN
-   ========================================================== */
+/* ============================================================
+   FITK SIBER AHSAN — DASHBOARD ADMIN (US-12B-FE)
+   
+   Fitur:
+   1. Ringkasan jumlah pengaduan
+   2. Tab status pengaduan
+   3. Pencarian dan sorting
+   4. Daftar pengaduan dan pagination
+   5. Loading, empty, not found, dan error
+   6. Sidebar responsif dan logout
+   ============================================================ */
 
 document.addEventListener("DOMContentLoaded", () => {
     "use strict";
 
-    // ======================================================
+    // ========================================================
     // 1. MENGAMBIL ELEMEN HTML
-    // ======================================================
+    // ========================================================
 
     const $ = (id) => document.getElementById(id);
 
@@ -21,7 +28,7 @@ document.addEventListener("DOMContentLoaded", () => {
         tabs: [...document.querySelectorAll(".status-tab")],
 
         search: $("adminSearch"),
-        clear: $("clearSearch"),
+        clearSearch: $("clearSearch"),
         sort: $("adminSort"),
 
         counts: {
@@ -36,6 +43,7 @@ document.addEventListener("DOMContentLoaded", () => {
         errorTitle: $("adminErrorTitle"),
         errorMessage: $("adminErrorMessage"),
         retry: $("adminRetryButton"),
+
         empty: $("adminEmptyState"),
         notFound: $("adminNotFoundState"),
 
@@ -44,8 +52,8 @@ document.addEventListener("DOMContentLoaded", () => {
         result: $("adminResultSummary"),
         pagination: $("adminPagination"),
 
-        initial: $("adminInitial"),
-        diajukan: $("summaryDiajukan"),
+        avatar: $("adminInitial"),
+        submitted: $("summaryDiajukan"),
 
         logout: $("logoutBtn"),
         logoutModal: $("logoutModalOverlay"),
@@ -55,52 +63,129 @@ document.addEventListener("DOMContentLoaded", () => {
         logoutError: $("logoutErrorMessage")
     };
 
-    // Pastikan elemen penting tersedia.
+    // Pastikan elemen utama tersedia.
     if (
-        !el.list ||
-        !el.search ||
-        !el.pagination ||
-        !el.loading ||
-        !el.error
+        [
+            el.search,
+            el.sort,
+            el.list,
+            el.pagination,
+            el.loading,
+            el.error,
+            el.empty,
+            el.notFound,
+            el.footer
+        ].some((node) => !node)
     ) {
         console.error(
-            "HTML Dashboard Admin belum lengkap."
+            "Elemen Dashboard Admin belum lengkap. Cek ID pada HTML."
         );
+
         return;
     }
 
-    // ======================================================
-    // 2. MENYIMPAN KONDISI DASHBOARD (STATE)
-    // ======================================================
+    // ========================================================
+    // 2. STATE DASHBOARD ADMIN
+    // ========================================================
+
+    // State adalah data sementara yang berubah ketika
+    // admin memilih tab, mencari, atau mengganti halaman.
 
     const state = {
         status: "dalam_perbaikan",
         search: "",
         sort: "terbaru",
+
         page: 1,
         limit: 5,
-
         totalPages: 0,
-        totalData: 0,
 
-        requestVersion: 0,
+        requestId: 0,
         searchTimer: null,
         loggingOut: false
     };
 
-    // ======================================================
+    // ========================================================
     // 3. FUNGSI BANTUAN
-    // ======================================================
+    // ========================================================
 
-    // Menampilkan atau menyembunyikan elemen.
-    const show = (element, visible) => {
-        if (element) {
-            element.hidden = !visible;
+    // Menyembunyikan atau menampilkan elemen.
+    const hide = (node, isHidden) => {
+        if (node) {
+            node.hidden = isHidden;
         }
     };
 
-    // Mengubah tanggal backend menjadi format Indonesia.
-    function formatTanggal(value) {
+    // Menyamakan penulisan status Backend.
+    // Contoh: dalam_perbaikan menjadi dalam perbaikan.
+    const normalStatus = (value) =>
+        String(value ?? "")
+            .toLowerCase()
+            .trim()
+            .replace(/_/g, " ")
+            .replace(/\s+/g, " ");
+
+    // ========================================================
+    // 4. MENGATUR KONDISI PANEL
+    // ========================================================
+
+    function showPanel(type) {
+
+        // Hanya satu kondisi yang terlihat dalam satu waktu.
+        hide(el.loading, type !== "loading");
+        hide(el.error, type !== "error");
+        hide(el.empty, type !== "empty");
+        hide(el.notFound, type !== "notfound");
+        hide(el.list, type !== "list");
+        hide(el.footer, type !== "list");
+
+        el.list.setAttribute(
+            "aria-busy",
+            String(type === "loading")
+        );
+    }
+
+    // Menampilkan pesan jika request Backend gagal.
+    function showError(message) {
+
+        if (el.errorTitle) {
+            el.errorTitle.textContent =
+                "Gagal Memuat Pengaduan";
+        }
+
+        if (el.errorMessage) {
+            el.errorMessage.textContent = message;
+        }
+
+        showPanel("error");
+    }
+
+    // ========================================================
+    // 5. MENAMPILKAN EMPAT RINGKASAN PENGADUAN
+    // ========================================================
+
+    function renderCounts(summary) {
+
+        // Mengisi jumlah berdasarkan data dari Backend.
+        Object.entries(el.counts).forEach(([key, node]) => {
+
+            const count = Number(summary?.[key]);
+
+            if (node) {
+                node.textContent =
+                    Number.isSafeInteger(count) && count >= 0
+                        ? String(count)
+                        : "0";
+            }
+        });
+    }
+
+    // ========================================================
+    // 6. FORMAT TANGGAL
+    // ========================================================
+
+    function formatDate(value) {
+
         if (!value) return "-";
 
         const date = new Date(
@@ -118,184 +203,227 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // Mengubah path foto backend menjadi URL gambar.
-    function fotoURL(path) {
-        const fallback = "img/foto-placeholder.png";
+    // ========================================================
+    // 7. MENENTUKAN URL FOTO PENGADUAN
+    // ========================================================
 
-        if (!path) return fallback;
+    function photoURL(value) {
 
-        const value = String(path).trim();
+        const fallback = new URL(
+            "img/foto-placeholder.png",
+            document.baseURI
+        ).href;
 
-        // Backend mungkin mengirim URL lengkap Cloudinary.
-        if (/^https?:\/\//i.test(value)) {
-            return value;
+        if (!value) return fallback;
+
+        const path = String(value).trim();
+
+        // Foto yang tersimpan di Cloudinary.
+        if (/^https?:\/\//i.test(path)) {
+            return path;
         }
 
-        // Tolak path yang tidak sesuai format.
-        if (!/^\/?[\w.\-/]+$/.test(value)) {
+        // Validasi sederhana untuk path lokal.
+        if (
+            !/^[a-zA-Z0-9_./-]+$/.test(path) ||
+            path.includes("..")
+        ) {
             return fallback;
-        }
-
-        if (value.startsWith("/")) {
-            return new URL(
-                value,
-                location.origin
-            ).href;
         }
 
         if (typeof API_BASE_URL !== "string") {
             return fallback;
         }
 
-        // API berada di backend/api.
-        // Foto berada di backend/uploads.
-        const backendRoot = API_BASE_URL.replace(
+        // Mengambil alamat folder Backend.
+        const backendBase = API_BASE_URL.replace(
             /\/api\/?$/,
             "/"
         );
 
-        const cleanPath = value.replace(
-            /^backend\//,
-            ""
+        const clean = path.replace(/^\/+/, "");
+
+        // Jika path sudah berisi folder proyek.
+        if (
+            clean.startsWith(
+                "pengaduan_fasilitas_fakultas/"
+            )
+        ) {
+            return new URL(
+                "/" + clean,
+                location.origin
+            ).href;
+        }
+
+        // Contoh: backend/uploads/pengaduan/foto.jpg
+        if (clean.startsWith("backend/")) {
+            return new URL(
+                clean.substring(8),
+                backendBase
+            ).href;
+        }
+
+        // Contoh: uploads/pengaduan/foto.jpg
+        if (clean.startsWith("uploads/")) {
+            return new URL(
+                clean,
+                backendBase
+            ).href;
+        }
+
+        // Contoh: pengaduan/foto.jpg
+        if (clean.startsWith("pengaduan/")) {
+            return new URL(
+                "uploads/" + clean,
+                backendBase
+            ).href;
+        }
+
+        // Jika Backend hanya mengirim nama file.
+        if (!clean.includes("/")) {
+            return new URL(
+                "uploads/pengaduan/" + clean,
+                backendBase
+            ).href;
+        }
+
+        return new URL(clean, backendBase).href;
+    }
+
+    // ========================================================
+    // 8. MEMBUAT IKON PADA KARTU PENGADUAN
+    // ========================================================
+
+    function svgIcon(name) {
+
+        const paths = {
+            pin: `
+                <path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11Z"/>
+                <circle cx="12" cy="10" r="2.4"/>
+            `,
+
+            calendar: `
+                <rect x="3" y="5" width="18" height="16" rx="2"/>
+                <path d="M7 3v4M17 3v4M3 10h18M8 14h2M13 14h2M8 17h2M13 17h2"/>
+            `,
+
+            arrow: `
+                <path d="m9 4 8 8-8 8"/>
+            `
+        };
+
+        const svg = document.createElementNS(
+            "http://www.w3.org/2000/svg",
+            "svg"
         );
 
-        return new URL(
-            cleanPath,
-            backendRoot
-        ).href;
+        svg.setAttribute("viewBox", "0 0 24 24");
+        svg.setAttribute("width", "20");
+        svg.setAttribute("height", "20");
+        svg.setAttribute("fill", "none");
+        svg.setAttribute("stroke", "currentColor");
+        svg.setAttribute("stroke-width", "2");
+        svg.setAttribute("stroke-linecap", "round");
+        svg.setAttribute("stroke-linejoin", "round");
+        svg.setAttribute("aria-hidden", "true");
+
+        // Path SVG statis, bukan berasal dari input pengguna.
+        svg.innerHTML = paths[name];
+
+        return svg;
     }
 
-    // Menentukan tulisan dan warna status.
-    function labelStatus(value) {
-        const status = String(value || "")
-            .toLowerCase()
-            .replace(/_/g, " ")
-            .trim();
+    // Menampilkan ikon beserta teks lokasi atau tanggal.
+    function metaItem(iconName, content) {
 
-        if (status === "selesai") {
-            return ["Selesai", "status-complete"];
-        }
+        const span = document.createElement("span");
 
-        if (status === "ditolak") {
-            return ["Ditolak", "status-rejected"];
-        }
+        span.style.display = "inline-flex";
+        span.style.alignItems = "center";
+        span.style.gap = "6px";
 
-        return [
-            "Dalam Perbaikan",
-            "status-repair"
-        ];
-    }
-
-    // ======================================================
-    // 4. KONDISI LOADING, ERROR, DAN KOSONG
-    // ======================================================
-
-    function panel(mode) {
-        show(el.loading, mode === "loading");
-        show(el.error, mode === "error");
-        show(el.empty, mode === "empty");
-        show(el.notFound, mode === "not-found");
-        show(el.list, mode === "list");
-        show(el.footer, mode === "list");
-
-        el.list.setAttribute(
-            "aria-busy",
-            String(mode === "loading")
+        span.append(
+            svgIcon(iconName),
+            document.createTextNode(content)
         );
+
+        return span;
     }
 
-    function gagal(message) {
-        if (el.errorTitle) {
-            el.errorTitle.textContent =
-                "Gagal Memuat Dashboard";
-        }
+    // ========================================================
+    // 9. MEMBUAT SATU BARIS KARTU PENGADUAN
+    // ========================================================
 
-        if (el.errorMessage) {
-            el.errorMessage.textContent = message;
-        }
+    function makeRow(item) {
 
-        panel("error");
-    }
-
-    // ======================================================
-    // 5. MENAMPILKAN EMPAT ANGKA RINGKASAN
-    // ======================================================
-
-    function angkaRingkasan(ringkasan) {
-        Object.entries(el.counts).forEach(
-            ([key, node]) => {
-                const n = Number(ringkasan?.[key]);
-
-                if (node) {
-                    node.textContent =
-                        Number.isFinite(n) && n >= 0
-                            ? String(n)
-                            : "0";
-                }
-            }
-        );
-    }
-
-    // ======================================================
-    // 6. MEMBUAT SATU BARIS PENGADUAN
-    // ======================================================
-
-    function buatBaris(item) {
         const id = Number(item.id_pengaduan);
 
-        // ID harus benar-benar valid.
         if (
             !Number.isSafeInteger(id) ||
-            id <= 0
+            id < 1
         ) {
             return null;
         }
 
-        // Kartu menjadi link ke Detail Pengaduan.
-        const link = document.createElement("a");
+        // Membuka halaman Detail Pengaduan saat diklik.
+        const row = document.createElement("a");
 
-        link.className = "admin-report-row";
+        row.className = "admin-report-row";
 
-        link.href =
+        row.href =
             `detail-pengaduan.html?id_pengaduan=${encodeURIComponent(id)}`;
 
-        link.setAttribute(
+        row.setAttribute(
             "aria-label",
-            `Lihat detail: ${item.judul || "Pengaduan"}`
+            `Lihat detail ${item.judul || "pengaduan"}`
         );
 
-        // FOTO PENGADUAN
+        // ----------------------------------------------------
+        // FOTO
+        // ----------------------------------------------------
+
         const picture = document.createElement("div");
         picture.className = "admin-report-image";
 
         const img = document.createElement("img");
 
-        img.alt = "Foto pengaduan";
+        img.alt = item.judul
+            ? `Foto ${item.judul}`
+            : "Foto pengaduan";
+
         img.loading = "lazy";
 
-        // Jika foto gagal dimuat, gunakan placeholder.
+        const placeholder = new URL(
+            "img/foto-placeholder.png",
+            document.baseURI
+        ).href;
+
+        // Tampilkan placeholder jika gambar tidak ditemukan.
         img.addEventListener("error", () => {
-            if (
-                !img.src.endsWith(
-                    "/img/foto-placeholder.png"
-                )
-            ) {
-                img.src = "img/foto-placeholder.png";
+            if (img.src !== placeholder) {
+                img.src = placeholder;
             }
         });
 
-        img.src = fotoURL(item.foto);
+        img.src = photoURL(item.foto);
 
+        // ----------------------------------------------------
         // BADGE KATEGORI
+        // ----------------------------------------------------
+
         const category = document.createElement("span");
 
         category.className = "admin-category-badge";
+
         category.textContent =
             item.nama_fasilitas || "Fasilitas";
 
         picture.append(img, category);
 
-        // INFORMASI PENGADUAN
+        // ----------------------------------------------------
+        // JUDUL, LOKASI, DAN TANGGAL
+        // ----------------------------------------------------
+
         const info = document.createElement("div");
         info.className = "admin-report-info";
 
@@ -305,228 +433,296 @@ document.addEventListener("DOMContentLoaded", () => {
         title.textContent =
             item.judul || "Pengaduan tanpa judul";
 
-        // LOKASI DAN TANGGAL
-        const meta = document.createElement("div");
-        meta.className = "admin-report-meta";
+        const metadata = document.createElement("div");
+        metadata.className = "admin-report-meta";
 
-        const lokasi = document.createElement("span");
-        lokasi.textContent =
-            `📍 ${item.lokasi || "Lokasi tidak tersedia"}`;
+        metadata.append(
+            metaItem(
+                "pin",
+                item.lokasi || "Lokasi tidak tersedia"
+            ),
 
-        const tanggal = document.createElement("span");
-        tanggal.textContent =
-            `▦ ${formatTanggal(item.created_at)}`;
-
-        meta.append(lokasi, tanggal);
-        info.append(title, meta);
-
-        // BADGE STATUS
-        const [statusLabel, statusClass] =
-            labelStatus(item.status);
-
-        const badge = document.createElement("span");
-
-        badge.className =
-            `admin-status-badge ${statusClass}`;
-
-        badge.textContent = statusLabel;
-
-        // PANAH MENUJU DETAIL
-        const arrow = document.createElement("span");
-
-        arrow.className = "admin-report-arrow";
-        arrow.textContent = "›";
-
-        arrow.setAttribute(
-            "aria-hidden",
-            "true"
+            metaItem(
+                "calendar",
+                formatDate(item.created_at)
+            )
         );
 
-        link.append(
+        info.append(title, metadata);
+
+        // ----------------------------------------------------
+        // BADGE STATUS
+        // ----------------------------------------------------
+
+        const label = document.createElement("span");
+
+        const status = normalStatus(item.status);
+
+        const details = {
+            "dalam perbaikan": [
+                "Dalam Perbaikan",
+                "status-repair"
+            ],
+
+            "selesai": [
+                "Selesai",
+                "status-complete"
+            ],
+
+            "ditolak": [
+                "Ditolak",
+                "status-rejected"
+            ]
+        }[status] || [
+            "Tidak diketahui",
+            "status-repair"
+        ];
+
+        label.className =
+            `admin-status-badge ${details[1]}`;
+
+        label.textContent = details[0];
+
+        // ----------------------------------------------------
+        // PANAH KE HALAMAN DETAIL
+        // ----------------------------------------------------
+
+        const arrow = document.createElement("span");
+        arrow.className = "admin-report-arrow";
+
+        arrow.append(svgIcon("arrow"));
+
+        // Gabungkan seluruh elemen kartu.
+        row.append(
             picture,
             info,
-            badge,
+            label,
             arrow
         );
 
-        return link;
+        return row;
     }
 
-    // ======================================================
-    // 7. MENAMPILKAN DAFTAR PENGADUAN
-    // ======================================================
+    // ========================================================
+    // 10. MEMBUAT TOMBOL PAGINATION
+    // ========================================================
 
-    function tampilkanDaftar(items) {
-        el.list.replaceChildren();
-
-        // Jika tidak ada hasil.
-        if (!items.length) {
-            panel(
-                state.search
-                    ? "not-found"
-                    : "empty"
-            );
-
-            return;
-        }
-
-        // Membuat baris berdasarkan respons backend.
-        items.forEach((item) => {
-            const row = buatBaris(item);
-
-            if (row) {
-                el.list.append(row);
-            }
-        });
-
-        panel(
-            el.list.childElementCount
-                ? "list"
-                : "empty"
-        );
-    }
-
-    // ======================================================
-    // 8. MEMBUAT TOMBOL PAGINATION
-    // ======================================================
-
-    function buatTombolHalaman(
+    function pageButton(
         text,
         page,
         disabled = false,
-        selected = false
+        active = false
     ) {
-        const btn = document.createElement("button");
 
-        btn.type = "button";
-        btn.className = "admin-page-button";
-        btn.textContent = text;
-        btn.disabled = disabled;
+        const button = document.createElement("button");
 
-        if (selected) {
-            btn.classList.add("active");
+        button.type = "button";
+        button.className = "admin-page-button";
+        button.textContent = text;
+        button.disabled = disabled;
 
-            btn.setAttribute(
+        if (active) {
+            button.classList.add("active");
+
+            button.setAttribute(
                 "aria-current",
                 "page"
             );
         }
 
-        btn.addEventListener("click", () => {
-            if (page === state.page) return;
+        button.addEventListener("click", () => {
+
+            if (
+                disabled ||
+                page === state.page
+            ) {
+                return;
+            }
 
             state.page = page;
-            muatDashboard();
+
+            loadDashboard();
         });
 
-        return btn;
+        return button;
     }
 
-    // ======================================================
-    // 9. MENAMPILKAN PAGINATION
-    // ======================================================
+    // ========================================================
+    // 11. MENAMPILKAN PAGINATION
+    // ========================================================
 
-    function pagination(data, jumlahSaatIni) {
-        const total = Number(data?.total_data);
-        const pages = Number(data?.total_pages);
+    function renderPagination(pagination, itemCount) {
 
-        state.totalData = Number.isFinite(total)
-            ? total
-            : jumlahSaatIni;
+        const total = Math.max(
+            0,
+            Number(pagination.total_data) || 0
+        );
 
-        state.totalPages = Number.isFinite(pages)
-            ? pages
-            : 1;
+        const totalPages = Math.max(
+            0,
+            Number(pagination.total_pages) || 0
+        );
 
-        state.page =
-            Number(data?.current_page) || state.page;
+        const current = Math.max(
+            1,
+            Number(pagination.current_page) || state.page
+        );
+
+        const limit = Math.max(
+            1,
+            Number(pagination.per_page) || state.limit
+        );
+
+        state.totalPages = totalPages;
+        state.page = current;
+
+        // Hitung posisi data yang sedang ditampilkan.
+        const first = (current - 1) * limit + 1;
+
+        const last = Math.min(
+            total,
+            first + itemCount - 1
+        );
+
+        if (el.result) {
+            el.result.textContent =
+                `Menampilkan ${last} dari ${total}`;
+        }
 
         el.pagination.replaceChildren();
 
-        // Informasi jumlah pengaduan yang ditampilkan.
-        if (el.result) {
-            const awal =
-                state.totalData === 0
-                    ? 0
-                    : (state.page - 1) * state.limit + 1;
-
-            const akhir = Math.min(
-                (state.page - 1) * state.limit +
-                    jumlahSaatIni,
-                state.totalData
-            );
-
-            el.result.textContent =
-                `Menampilkan ${awal}–${akhir} dari ${state.totalData}`;
+        // Tidak memerlukan pagination jika hanya satu halaman.
+        if (totalPages <= 1) {
+            return;
         }
 
-        // Sembunyikan tombol jika hanya 1 halaman.
-        if (state.totalPages <= 1) return;
-
-        // TOMBOL PREV
+        // Tombol Previous.
         el.pagination.append(
-            buatTombolHalaman(
+            pageButton(
                 "‹ Prev",
-                state.page - 1,
-                state.page === 1
+                current - 1,
+                current <= 1
             )
         );
 
-        // MAKSIMAL EMPAT TOMBOL NOMOR
+        // Maksimal empat nomor halaman.
         const start = Math.max(
             1,
-            Math.min(
-                state.page - 1,
-                state.totalPages - 3
-            )
+            Math.min(current - 1, totalPages - 3)
+        );
+
+        const end = Math.min(
+            totalPages,
+            start + 3
         );
 
         for (
             let page = start;
-            page <= Math.min(
-                state.totalPages,
-                start + 3
-            );
+            page <= end;
             page++
         ) {
             el.pagination.append(
-                buatTombolHalaman(
+                pageButton(
                     String(page),
                     page,
                     false,
-                    page === state.page
+                    page === current
                 )
             );
         }
 
-        // TOMBOL NEXT
+        // Tombol Next.
         el.pagination.append(
-            buatTombolHalaman(
+            pageButton(
                 "Next ›",
-                state.page + 1,
-                state.page >= state.totalPages
+                current + 1,
+                current >= totalPages
             )
         );
     }
 
-    // ======================================================
-    // 10. MENGAMBIL DATA DASHBOARD DARI BACKEND
-    // ======================================================
+    // ========================================================
+    // 12. MENAMPILKAN DAFTAR PENGADUAN
+    // ========================================================
 
-    async function muatDashboard() {
-        const versi = ++state.requestVersion;
+    function renderReports(items, pagination) {
 
-        panel("loading");
+        // Bersihkan daftar sebelumnya.
+        el.list.replaceChildren();
+
+        // ----------------------------------------------------
+        // KONDISI DATA KOSONG
+        // ----------------------------------------------------
+
+        if (items.length === 0) {
+
+            if (state.search) {
+
+                // Ada kata kunci tetapi tidak ada hasil.
+                showPanel("notfound");
+
+            } else {
+
+                // Belum ada pengaduan pada status tersebut.
+                showPanel("empty");
+            }
+
+            return;
+        }
+
+        // ----------------------------------------------------
+        // KONDISI DATA TERSEDIA
+        // ----------------------------------------------------
+
+        for (const item of items) {
+
+            const row = makeRow(item);
+
+            if (row) {
+                el.list.append(row);
+            }
+        }
+
+        if (!el.list.childElementCount) {
+
+            showError(
+                "Data pengaduan dari server tidak valid."
+            );
+
+            return;
+        }
+
+        // Tampilkan pagination dan daftar.
+        renderPagination(
+            pagination,
+            el.list.childElementCount
+        );
+
+        showPanel("list");
+    }
+
+    // ========================================================
+    // 13. MENGAMBIL DATA DARI BACKEND
+    // ========================================================
+
+    async function loadDashboard() {
+
+        // Nomor request mencegah respons lama menimpa yang baru.
+        const requestId = ++state.requestId;
+
+        // Tampilkan loading.
+        showPanel("loading");
 
         try {
+
             if (typeof apiRequest !== "function") {
                 throw new Error(
-                    "api.js belum dimuat. Periksa urutan script."
+                    "api.js belum dimuat."
                 );
             }
 
-            // Mengirim status, pencarian, halaman, dan sort.
-            const query = new URLSearchParams({
+            // Menyusun parameter untuk Backend.
+            const params = new URLSearchParams({
                 status: state.status,
                 page: String(state.page),
                 limit: String(state.limit),
@@ -534,88 +730,100 @@ document.addEventListener("DOMContentLoaded", () => {
                 sort: state.sort
             });
 
-            // Endpoint khusus Dashboard Admin.
-            const res = await apiRequest(
-                `dashboard_admin.php?${query}`,
+            // ------------------------------------------------
+            // REQUEST GET KE DASHBOARD ADMIN
+            // ------------------------------------------------
+
+            const response = await apiRequest(
+                `dashboard_admin.php?${params}`,
                 null,
                 "GET"
             );
 
-            // Abaikan respons request yang sudah tidak aktif.
-            if (versi !== state.requestVersion) {
+            // Abaikan respons dari request sebelumnya.
+            if (requestId !== state.requestId) {
                 return;
             }
 
-            // Jika PHP Session tidak valid.
+            // ------------------------------------------------
+            // SESSION ADMIN TIDAK VALID
+            // ------------------------------------------------
+
             if (
-                res.httpStatus === 401 ||
-                res.httpStatus === 403
+                response.httpStatus === 401 ||
+                response.httpStatus === 403
             ) {
+
                 if (
                     typeof clearUserSession === "function"
                 ) {
                     clearUserSession();
                 }
 
-                location.replace(
-                    "login-admin.html"
-                );
+                location.replace("login-admin.html");
 
                 return;
             }
 
-            // Respons backend harus valid.
+            // ------------------------------------------------
+            // VALIDASI RESPONS API
+            // ------------------------------------------------
+
             if (
-                !res.ok ||
-                !res.data ||
-                !Array.isArray(res.data.pengaduan)
+                !response.ok ||
+                !response.data ||
+                !Array.isArray(response.data.pengaduan) ||
+                !response.data.ringkasan ||
+                !response.data.pagination
             ) {
                 throw new Error(
-                    res.message ||
-                    "Data dashboard gagal dimuat."
+                    response.message ||
+                    "Respons dashboard tidak valid."
                 );
             }
 
-            // Mengisi empat jumlah pengaduan.
-            angkaRingkasan(
-                res.data.ringkasan
-            );
+            const data = response.data;
 
-            // Inisial admin dari respons backend.
+            // ------------------------------------------------
+            // TAMPILKAN RINGKASAN
+            // ------------------------------------------------
+
+            renderCounts(data.ringkasan);
+
+            // Inisial admin berdasarkan respons Backend.
             if (
-                el.initial &&
-                res.data.user?.nama
+                el.avatar &&
+                data.user?.nama
             ) {
-                el.initial.textContent =
-                    String(res.data.user.nama)
+                el.avatar.textContent =
+                    String(data.user.nama)
                         .charAt(0)
                         .toUpperCase();
             }
 
-            // Pastikan pengaduan sesuai status tab aktif.
-            const sesuaiStatus =
-                res.data.pengaduan.filter((item) =>
-                    String(item.status)
-                        .toLowerCase()
-                        .replace(/_/g, " ")
-                        .trim() ===
-                    state.status.replace(/_/g, " ")
-                );
+            // ------------------------------------------------
+            // PASTIKAN DATA SESUAI TAB AKTIF
+            // ------------------------------------------------
 
-            // Tampilkan daftar.
-            tampilkanDaftar(sesuaiStatus);
+            const filtered = data.pengaduan.filter(
+                (item) =>
+                    normalStatus(item.status) ===
+                    normalStatus(state.status)
+            );
 
-            // Tampilkan pagination.
-            if (sesuaiStatus.length > 0) {
-                pagination(
-                    res.data.pagination,
-                    sesuaiStatus.length
-                );
-            }
+            // ------------------------------------------------
+            // TAMPILKAN DAFTAR ATAU EMPTY STATE
+            // ------------------------------------------------
+
+            renderReports(
+                filtered,
+                data.pagination
+            );
 
         } catch (error) {
-            // Abaikan error dari request lama.
-            if (versi !== state.requestVersion) {
+
+            // Abaikan error dari request yang sudah tidak aktif.
+            if (requestId !== state.requestId) {
                 return;
             }
 
@@ -624,45 +832,50 @@ document.addEventListener("DOMContentLoaded", () => {
                 error
             );
 
+            // Koneksi internet dan error server dibedakan.
             if (!navigator.onLine) {
-                gagal(
-                    "Koneksi internet terputus. Periksa koneksi lalu coba lagi."
+
+                showError(
+                    "Koneksi internet terputus. " +
+                    "Periksa koneksi lalu coba lagi."
                 );
+
             } else {
-                gagal(
-                    "Data dashboard gagal dimuat. Silakan coba lagi."
+
+                showError(
+                    "Terjadi kesalahan saat memuat data " +
+                    "pengaduan. Silakan coba lagi."
                 );
             }
         }
     }
 
-    // ======================================================
-    // 11. PERGANTIAN TAB STATUS
-    // ======================================================
+    // ========================================================
+    // 14. PERGANTIAN TAB STATUS
+    // ========================================================
 
-    function pilihStatus(status) {
-        const statusValid = [
+    function selectStatus(status) {
+
+        const validStatus = [
             "dalam_perbaikan",
             "selesai",
             "ditolak"
         ];
 
-        if (!statusValid.includes(status)) {
+        if (!validStatus.includes(status)) {
             return;
         }
 
         state.status = status;
         state.page = 1;
 
-        // Ubah tampilan tab aktif.
+        // Pindahkan garis hijau ke tab yang aktif.
         el.tabs.forEach((tab) => {
+
             const active =
                 tab.dataset.status === status;
 
-            tab.classList.toggle(
-                "active",
-                active
-            );
+            tab.classList.toggle("active", active);
 
             tab.setAttribute(
                 "aria-selected",
@@ -670,89 +883,129 @@ document.addEventListener("DOMContentLoaded", () => {
             );
         });
 
-        // Meminta data berdasarkan tab baru.
-        muatDashboard();
+        // Ambil data sesuai tab yang dipilih.
+        loadDashboard();
     }
 
     // Event klik pada tiga tab.
     el.tabs.forEach((tab) => {
+
         tab.addEventListener("click", () => {
-            pilihStatus(tab.dataset.status);
+
+            selectStatus(
+                tab.dataset.status
+            );
         });
     });
 
-    // Event klik pada summary card.
+    // Event klik Summary Card:
+    // Dalam Perbaikan, Selesai, dan Ditolak.
     document
         .querySelectorAll("[data-summary-status]")
         .forEach((card) => {
+
             card.addEventListener("click", () => {
-                pilihStatus(card.dataset.summaryStatus);
+
+                selectStatus(
+                    card.dataset.summaryStatus
+                );
             });
         });
 
-    // Klik Diajukan menuju Verifikasi Pengaduan.
-    el.diajukan?.addEventListener("click", () => {
+    // Klik Summary Card Diajukan menuju US-13.
+    el.submitted?.addEventListener("click", () => {
+
         location.href = "verifikasi-pengaduan.html";
     });
 
-    // Coba memuat ulang data ketika gagal.
-    el.retry?.addEventListener(
-        "click",
-        muatDashboard
-    );
-
-    // ======================================================
-    // 12. PENCARIAN PENGADUAN
-    // ======================================================
+    // ========================================================
+    // 15. FITUR PENCARIAN
+    // ========================================================
 
     el.search.addEventListener("input", () => {
+
+        // Batalkan penundaan pencarian sebelumnya.
         clearTimeout(state.searchTimer);
 
-        show(
-            el.clear,
-            el.search.value.length > 0
+        // Tampilkan tombol X jika ada teks.
+        hide(
+            el.clearSearch,
+            !el.search.value
         );
 
-        // Menunggu 350 ms agar tidak terlalu banyak request.
+        // Abaikan request lama.
+        ++state.requestId;
+
+        showPanel("loading");
+
+        // Tunggu 350 ms sebelum mengirim request.
         state.searchTimer = setTimeout(() => {
+
             state.search = el.search.value.trim();
+
+            // Pencarian selalu mulai dari halaman pertama.
             state.page = 1;
 
-            muatDashboard();
+            loadDashboard();
+
         }, 350);
     });
 
-    // Menghapus pencarian.
-    el.clear?.addEventListener("click", () => {
-        el.search.value = "";
-
-        show(el.clear, false);
+    // Menghapus kata kunci pencarian.
+    el.clearSearch?.addEventListener("click", () => {
 
         clearTimeout(state.searchTimer);
+
+        el.search.value = "";
+
+        hide(el.clearSearch, true);
 
         state.search = "";
         state.page = 1;
 
-        muatDashboard();
+        loadDashboard();
+
         el.search.focus();
     });
 
-    // ======================================================
-    // 13. URUTKAN PENGADUAN
-    // ======================================================
+    // ========================================================
+    // 16. FITUR SORTING
+    // ========================================================
 
-    el.sort?.addEventListener("change", () => {
-        state.sort = el.sort.value;
+    el.sort.addEventListener("change", () => {
+
+        state.sort =
+            el.sort.value === "terlama"
+                ? "terlama"
+                : "terbaru";
+
         state.page = 1;
 
-        muatDashboard();
+        loadDashboard();
     });
 
-    // ======================================================
-    // 14. SIDEBAR MOBILE
-    // ======================================================
+    // ========================================================
+    // 17. TOMBOL COBA LAGI
+    // ========================================================
 
-    function tutupMenu() {
+    // Tombol retry dari HTML awal.
+    el.retry?.addEventListener(
+        "click",
+        loadDashboard
+    );
+
+    // Mendukung tombol retry jika menggunakan HTML terbaru.
+    $("btnRetryAdminList")?.addEventListener(
+        "click",
+        loadDashboard
+    );
+
+    // ========================================================
+    // 18. SIDEBAR MOBILE
+    // ========================================================
+
+    function closeSidebar() {
+
         el.sidebar?.classList.remove("open");
         el.overlay?.classList.remove("visible");
 
@@ -762,69 +1015,77 @@ document.addEventListener("DOMContentLoaded", () => {
         );
     }
 
+    // Buka/tutup sidebar menggunakan menu hamburger.
     el.menu?.addEventListener("click", () => {
-        const isOpen =
-            el.sidebar?.classList.toggle("open");
+
+        const open =
+            el.sidebar?.classList.toggle("open") || false;
 
         el.overlay?.classList.toggle(
             "visible",
-            Boolean(isOpen)
+            open
         );
 
         el.menu.setAttribute(
             "aria-expanded",
-            String(Boolean(isOpen))
+            String(open)
         );
     });
 
+    // Klik area luar sidebar untuk menutup menu.
     el.overlay?.addEventListener(
         "click",
-        tutupMenu
+        closeSidebar
     );
 
-    document.addEventListener("keydown", (event) => {
-        if (event.key === "Escape") {
-            tutupMenu();
-        }
-    });
+    // ========================================================
+    // 19. MODAL LOGOUT ADMIN
+    // ========================================================
 
-    // ======================================================
-    // 15. MODAL DAN PROSES LOGOUT ADMIN
-    // ======================================================
+    function closeLogout() {
 
-    function tutupLogout() {
         if (!state.loggingOut) {
-            show(el.logoutModal, false);
+            hide(el.logoutModal, true);
         }
     }
 
-    // Membuka modal logout.
+    // Membuka modal konfirmasi logout.
     el.logout?.addEventListener("click", () => {
-        show(el.logoutError, false);
-        show(el.logoutRetry, false);
-        show(el.logoutConfirm, true);
-        show(el.logoutModal, true);
+
+        hide(el.logoutError, true);
+        hide(el.logoutRetry, true);
+        hide(el.logoutConfirm, false);
+        hide(el.logoutModal, false);
     });
 
+    // Membatalkan logout.
     el.logoutCancel?.addEventListener(
         "click",
-        tutupLogout
+        closeLogout
     );
 
-    // Klik area luar modal untuk menutupnya.
+    // Klik di luar modal untuk menutupnya.
     el.logoutModal?.addEventListener(
         "click",
         (event) => {
+
             if (
                 event.target === el.logoutModal
             ) {
-                tutupLogout();
+                closeLogout();
             }
         }
     );
 
-    async function prosesLogout() {
-        if (state.loggingOut) return;
+    // ========================================================
+    // 20. PROSES LOGOUT KE BACKEND
+    // ========================================================
+
+    async function logoutAdmin() {
+
+        if (state.loggingOut) {
+            return;
+        }
 
         state.loggingOut = true;
 
@@ -837,14 +1098,23 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         try {
-            // Meminta backend mengakhiri PHP Session.
-            const res = await apiLogout();
+
+            if (typeof apiLogout !== "function") {
+                throw new Error(
+                    "apiLogout tidak tersedia."
+                );
+            }
+
+            // Meminta Backend mengakhiri PHP Session.
+            const response = await apiLogout();
 
             if (
-                !res.ok &&
-                res.httpStatus !== 401
+                !response.ok &&
+                response.httpStatus !== 401
             ) {
-                throw new Error(res.message);
+                throw new Error(
+                    response.message || "Logout gagal."
+                );
             }
 
             // Hapus informasi user dari browser.
@@ -854,20 +1124,23 @@ document.addEventListener("DOMContentLoaded", () => {
                 clearUserSession();
             }
 
-            // Kembali ke halaman Login Admin.
+            // Kembali ke Login Admin.
             location.replace("login-admin.html");
 
         } catch (error) {
+
             console.error(
                 "Logout admin gagal:",
                 error
             );
 
-            show(el.logoutError, true);
-            show(el.logoutConfirm, false);
-            show(el.logoutRetry, true);
+            // Tampilkan pesan gagal dan tombol ulangi.
+            hide(el.logoutError, false);
+            hide(el.logoutConfirm, true);
+            hide(el.logoutRetry, false);
 
         } finally {
+
             state.loggingOut = false;
 
             if (el.logoutConfirm) {
@@ -880,19 +1153,31 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
+    // Tombol konfirmasi dan coba lagi logout.
     el.logoutConfirm?.addEventListener(
         "click",
-        prosesLogout
+        logoutAdmin
     );
 
     el.logoutRetry?.addEventListener(
         "click",
-        prosesLogout
+        logoutAdmin
     );
 
-    // ======================================================
-    // 16. MEMUAT DATA SAAT DASHBOARD DIBUKA
-    // ======================================================
+    // Tombol Escape menutup sidebar atau modal.
+    document.addEventListener("keydown", (event) => {
 
-    muatDashboard();
+        if (event.key === "Escape") {
+
+            closeSidebar();
+            closeLogout();
+        }
+    });
+
+    // ========================================================
+    // 21. MEMUAT DASHBOARD PERTAMA KALI
+    // ========================================================
+
+    loadDashboard();
+
 });

@@ -2,13 +2,23 @@
 /* ============================================================
    LOGIN ADMIN — US-11B-FE
    FITK SIBER AHSAN
+
+   Fitur:
+   1. Validasi email real-time (D-03 dan D-06)
+   2. Validasi password
+   3. Show / hide password
+   4. Notifikasi login berhasil dan gagal
+   5. Notifikasi server bermasalah
+   6. Notifikasi koneksi internet terputus
+   7. Loading saat proses login
+   8. Integrasi API login admin
    ============================================================ */
 
 document.addEventListener("DOMContentLoaded", () => {
     "use strict";
 
     // ========================================================
-    // 1. ELEMENT HTML
+    // 1. MENGAMBIL ELEMEN HTML
     // ========================================================
 
     const loginForm =
@@ -50,30 +60,31 @@ document.addEventListener("DOMContentLoaded", () => {
     const successToast =
         document.getElementById("adminSuccessToast");
 
-            // Notifikasi Login Gagal
+    // Notifikasi autentikasi gagal
     const errorToast =
         document.getElementById("adminErrorToast");
 
     const errorToastText =
         document.getElementById("adminErrorToastText");
 
-        // Notifikasi khusus server gagal
-const serverErrorToast =
-    document.getElementById("adminServerErrorToast");
+    // Notifikasi server bermasalah
+    const serverErrorToast =
+        document.getElementById("adminServerErrorToast");
 
-const serverErrorToastText =
-    document.getElementById("adminServerErrorToastText");
+    const serverErrorToastText =
+        document.getElementById("adminServerErrorToastText");
 
-    // Notifikasi internet terputus
-const offlineToast =
-    document.getElementById("adminOfflineToast");
+    // Notifikasi koneksi internet terputus
+    const offlineToast =
+        document.getElementById("adminOfflineToast");
 
-const offlineToastText =
-    document.getElementById("adminOfflineToastText");
+    const offlineToastText =
+        document.getElementById("adminOfflineToastText");
 
     const passwordWrapper =
         passwordInput?.closest(".admin-password-wrapper");
 
+    // Pastikan seluruh elemen penting tersedia.
     if (
         !loginForm ||
         !emailInput ||
@@ -94,7 +105,7 @@ const offlineToastText =
         !serverErrorToastText ||
         !offlineToast ||
         !offlineToastText
-            ) {
+    ) {
         console.error(
             "Elemen Login Admin tidak lengkap. Periksa login-admin.html."
         );
@@ -102,23 +113,28 @@ const offlineToastText =
     }
 
     // ========================================================
-    // 2. KONFIGURASI
+    // 2. KONFIGURASI LOGIN ADMIN
     // ========================================================
 
+    // Halaman tujuan setelah login berhasil.
     const ADMIN_REDIRECT = "dashboard-admin.html";
 
+    // Mencegah request login dikirim berulang.
     let isSubmitting = false;
+
+    // Mencegah submit ketika proses redirect berlangsung.
     let isRedirecting = false;
 
+    // Gunakan validasi aplikasi, bukan popup bawaan browser.
+    loginForm.noValidate = true;
 
 
     // ========================================================
     // 3. NOTIFIKASI LOGIN ADMIN
     // ========================================================
 
-    // Menyembunyikan notifikasi
+    // Menyembunyikan notifikasi sebelumnya.
     function hideMessage() {
-
         loginMessage.hidden = true;
         loginMessage.textContent = "";
         loginMessage.classList.remove("is-success");
@@ -126,17 +142,19 @@ const offlineToastText =
         errorToast.hidden = true;
         serverErrorToast.hidden = true;
 
-        // Jangan sembunyikan pesan offline
-        // selama koneksi masih terputus
+        // Notifikasi offline tidak dihilangkan
+        // jika koneksi masih terputus.
         if (navigator.onLine) {
             offlineToast.hidden = true;
         }
     }
 
 
-    // 1. AUTENTIKASI GAGAL
-    function showMessage(message) {
+    // ========================================================
+    // 4. NOTIFIKASI AUTENTIKASI GAGAL
+    // ========================================================
 
+    function showMessage(message) {
         hideMessage();
 
         errorToastText.textContent =
@@ -146,9 +164,11 @@ const offlineToastText =
     }
 
 
-    // 2. SERVER BERMASALAH
-    function showServerError() {
+    // ========================================================
+    // 5. NOTIFIKASI SERVER BERMASALAH
+    // ========================================================
 
+    function showServerError() {
         hideMessage();
 
         serverErrorToastText.textContent =
@@ -158,9 +178,11 @@ const offlineToastText =
     }
 
 
-    // 3. KONEKSI INTERNET TERPUTUS
-    function showOfflineMessage() {
+    // ========================================================
+    // 6. NOTIFIKASI KONEKSI INTERNET TERPUTUS
+    // ========================================================
 
+    function showOfflineMessage() {
         loginMessage.hidden = true;
         loginMessage.textContent = "";
 
@@ -173,52 +195,43 @@ const offlineToastText =
         offlineToast.hidden = false;
     }
 
-// ========================================================
-// DETEKSI KONEKSI DARI OFFLINE SUPPORT
-// ========================================================
+    // Mendengarkan perubahan koneksi dari offline-support.js.
+    window.addEventListener("fitk:offline", () => {
+        showOfflineMessage();
+    });
 
-// Ketika internet terputus
-window.addEventListener("fitk:offline", () => {
-    showOfflineMessage();
-});
+    // Ketika koneksi kembali, sembunyikan notifikasi offline.
+    window.addEventListener("fitk:online", () => {
+        offlineToast.hidden = true;
+    });
 
-// Ketika internet kembali
-window.addEventListener("fitk:online", () => {
-    offlineToast.hidden = true;
-});
-
-// Periksa kondisi internet ketika halaman dibuka
-if (!navigator.onLine) {
-    showOfflineMessage();
-}
-
+    // Periksa kondisi koneksi ketika halaman dibuka.
+    if (!navigator.onLine) {
+        showOfflineMessage();
+    }
 
 
     // ========================================================
-    // 4. VALIDASI INPUT SESUAI FIGMA
+    // 7. MENAMPILKAN DAN MENGHAPUS ERROR EMAIL
     // ========================================================
 
     function clearEmailError() {
         emailInput.classList.remove("is-invalid");
+
         emailInput.removeAttribute("aria-invalid");
+
         emailError.hidden = true;
-    }
-
-    function clearPasswordError() {
-        passwordWrapper.classList.remove("is-invalid");
-        passwordInput.removeAttribute("aria-invalid");
-        passwordError.hidden = true;
-    }
-
-    function clearValidation() {
-        clearEmailError();
-        clearPasswordError();
     }
 
     function showEmailError(message = "E-mail wajib diisi.") {
         emailInput.classList.add("is-invalid");
-        emailInput.setAttribute("aria-invalid", "true");
 
+        emailInput.setAttribute(
+            "aria-invalid",
+            "true"
+        );
+
+        // Menampilkan pesan di bawah kolom email.
         const errorText = emailError.querySelector("span");
 
         if (errorText) {
@@ -228,11 +241,28 @@ if (!navigator.onLine) {
         emailError.hidden = false;
     }
 
+
+    // ========================================================
+    // 8. MENAMPILKAN DAN MENGHAPUS ERROR PASSWORD
+    // ========================================================
+
+    function clearPasswordError() {
+        passwordWrapper.classList.remove("is-invalid");
+
+        passwordInput.removeAttribute("aria-invalid");
+
+        passwordError.hidden = true;
+    }
+
     function showPasswordError(
         message = "Password wajib diisi."
     ) {
         passwordWrapper.classList.add("is-invalid");
-        passwordInput.setAttribute("aria-invalid", "true");
+
+        passwordInput.setAttribute(
+            "aria-invalid",
+            "true"
+        );
 
         const errorText = passwordError.querySelector("span");
 
@@ -243,161 +273,302 @@ if (!navigator.onLine) {
         passwordError.hidden = false;
     }
 
+    // Menghapus seluruh pesan kesalahan input.
+    function clearValidation() {
+        clearEmailError();
+        clearPasswordError();
+    }
+
+
+    // ========================================================
+    // 9. ATURAN VALIDASI EMAIL — D-03 DAN D-06
+    // ========================================================
+
+    /*
+       Aturan email mengikuti halaman Login pengguna:
+
+       Domain yang diizinkan:
+       - .com
+       - .id
+       - .ac.id
+       - .org
+
+       Ketentuan tambahan:
+       - Tidak boleh mengandung spasi
+       - Tidak boleh mengandung dua titik berurutan
+       - Tidak boleh diawali titik
+       - Bagian sebelum @ tidak boleh diakhiri titik
+       - Panjang maksimal 254 byte
+    */
+
+    const emailPattern =
+        /^[A-Za-z0-9._%+-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.(?:com|id|ac\.id|org)$/i;
+
+
+    // ========================================================
+    // 10. MEMERIKSA FORMAT EMAIL
+    // ========================================================
+
+    function getEmailError(required = false) {
+
+        // Mengambil email asli tanpa menggunakan trim().
+        // Tujuannya agar spasi dapat dideteksi.
+        const email = emailInput.value;
+
+        // Email kosong.
+        if (!email) {
+            return required
+                ? "E-mail wajib diisi."
+                : "";
+        }
+
+        // D-06: Email tidak boleh mengandung spasi.
+        if (/\s/.test(email)) {
+            return "E-mail tidak boleh mengandung spasi.";
+        }
+
+        // Panjang email maksimal 254 byte.
+        if (
+            new TextEncoder().encode(email).length > 254
+        ) {
+            return "E-mail maksimal 254 karakter.";
+        }
+
+        // Memeriksa domain dan format email.
+        if (
+            !emailPattern.test(email) ||
+            email.includes("..") ||
+            email.startsWith(".") ||
+            email.split("@")[0].endsWith(".")
+        ) {
+            return "Format E-mail tidak sesuai.";
+        }
+
+        // Tidak ditemukan kesalahan.
+        return "";
+    }
+
+
+    // ========================================================
+    // 11. VALIDASI EMAIL SECARA REAL-TIME
+    // ========================================================
+
+    function validateEmailRealtime(required = false) {
+
+        // Mengambil hasil validasi email.
+        const error = getEmailError(required);
+
+        // Jika salah, tampilkan border dan pesan merah.
+        if (error) {
+            showEmailError(error);
+        } else {
+            // Jika sudah benar, hilangkan pesan error.
+            clearEmailError();
+        }
+
+        return !error;
+    }
+
+
+    // ========================================================
+    // 12. VALIDASI SELURUH FORM SEBELUM SUBMIT
+    // ========================================================
+
     function validateForm() {
-        clearValidation();
         hideMessage();
 
-        const rawEmail = emailInput.value;
-        const email = rawEmail.trim();
+        // Periksa email dengan aturan yang sama
+        // seperti validasi real-time.
+        const emailValid = validateEmailRealtime(true);
+
         const password = passwordInput.value;
 
-        // Kedua field kosong
-        if (!email && !password) {
-            showEmailError();
-            showPasswordError();
-            emailInput.focus();
-            return false;
-        }
+        let passwordValid = true;
 
-        // E-mail kosong
-        if (!email) {
-            showEmailError();
-            emailInput.focus();
-            return false;
-        }
-
-        // Password kosong
+        // Password wajib diisi.
         if (!password) {
-            showPasswordError();
-            passwordInput.focus();
-            return false;
-        }
+            showPasswordError(
+                "Password wajib diisi."
+            );
 
-        // Panjang E-mail maksimal 254 byte
-        if (new TextEncoder().encode(email).length > 254) {
-            showEmailError("E-mail maksimal 254 karakter.");
-            emailInput.focus();
-            return false;
-        }
+            passwordValid = false;
 
-        // Email tidak boleh mengandung spasi
-        if (/\s/.test(rawEmail)) {
-            showEmailError("E-mail tidak boleh mengandung spasi.");
-            emailInput.focus();
-            return false;
-        }
+        // Password maksimal 100 byte.
+        } else if (
+            new TextEncoder().encode(password).length > 100
+        ) {
+            showPasswordError(
+                "Password maksimal 100 karakter."
+            );
 
-        
+            passwordValid = false;
 
-/* ================================================
-   VALIDASI FORMAT E-MAIL — SESUAI FIGMA
-   ================================================ */
-
-const emailPattern = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/;
-
-if (
-    !emailInput.checkValidity() ||
-    !emailPattern.test(email)
-) {
-    hideMessage();
-
-    showEmailError("Format E-mail tidak sesuai.");
-
-    emailInput.focus();
-    return false;
-}
-
-
-
-        // Panjang Password maksimal 100 byte
-        if (new TextEncoder().encode(password).length > 100) {
-            showPasswordError("Password maksimal 100 karakter.");
-            passwordInput.focus();
-            return false;
-        }
-
-        // Password mengandung karakter kontrol
-        if (/[\x00-\x1F\x7F]/.test(password)) {
+        // Password tidak boleh berisi karakter kontrol.
+        } else if (/[\x00-\x1F\x7F]/.test(password)) {
             showPasswordError(
                 "Password mengandung karakter tidak valid."
             );
-            passwordInput.focus();
-            return false;
+
+            passwordValid = false;
+
+        } else {
+            clearPasswordError();
         }
 
-        return true;
+        // Arahkan fokus ke kolom yang bermasalah.
+        if (!emailValid) {
+            emailInput.focus();
+
+        } else if (!passwordValid) {
+            passwordInput.focus();
+        }
+
+        // Login dilanjutkan jika kedua input valid.
+        return emailValid && passwordValid;
     }
 
+
     // ========================================================
-    // 5. HAPUS ERROR SAAT INPUT BERUBAH
+    // 13. MENCEGAH SPASI PADA INPUT EMAIL — D-06
     // ========================================================
 
+    // Mencegah spasi sebelum karakter dimasukkan.
+    // Tidak mengubah value, sehingga kursor tetap stabil.
+    emailInput.addEventListener("beforeinput", (event) => {
+
+        if (
+            typeof event.data === "string" &&
+            /\s/.test(event.data) &&
+            event.cancelable
+        ) {
+            event.preventDefault();
+        }
+    });
+
+    // Mencegah tombol Spacebar.
+    emailInput.addEventListener("keydown", (event) => {
+
+        if (
+            event.key === " " ||
+            event.key === "Spacebar"
+        ) {
+            event.preventDefault();
+        }
+    });
+
+    // Menolak paste yang mengandung spasi.
+    emailInput.addEventListener("paste", (event) => {
+
+        const pastedText =
+            event.clipboardData?.getData("text") || "";
+
+        if (/\s/.test(pastedText)) {
+            event.preventDefault();
+        }
+    });
+
+
+    // ========================================================
+    // 14. EVENT VALIDASI EMAIL REAL-TIME
+    // ========================================================
+
+    // Saat pengguna mengetik email.
     emailInput.addEventListener("input", () => {
-        clearEmailError();
+
+        validateEmailRealtime();
+
         hideMessage();
     });
 
+    // Saat nilai email berubah.
+    emailInput.addEventListener("change", () => {
+        validateEmailRealtime();
+    });
+
+    // Saat pengguna keluar dari kolom email.
+    emailInput.addEventListener("blur", () => {
+        validateEmailRealtime();
+    });
+
+    // Memeriksa email yang sudah terisi saat halaman dibuka.
+    window.addEventListener("load", () => {
+        validateEmailRealtime();
+    });
+
+    // Menghapus error password ketika pengguna memperbaikinya.
     passwordInput.addEventListener("input", () => {
+
         clearPasswordError();
+
         hideMessage();
     });
 
+
     // ========================================================
-    // 6. SHOW / HIDE PASSWORD — FIGMA
+    // 15. SHOW / HIDE PASSWORD
     // ========================================================
 
+    function updatePasswordIcon() {
 
-function updatePasswordIcon() {
-    const isHidden = passwordInput.type === "password";
+        const isHidden =
+            passwordInput.type === "password";
 
-    // Password disembunyikan: mata tertutup muncul
-    eyeClosed.hidden = !isHidden;
-    eyeClosed.style.setProperty(
-        "display",
-        isHidden ? "block" : "none",
-        "important"
-    );
+        // Jika password tersembunyi, tampilkan mata tertutup.
+        eyeClosed.hidden = !isHidden;
 
-    // Password terlihat: mata terbuka muncul
-    eyeOpen.hidden = isHidden;
-    eyeOpen.style.setProperty(
-        "display",
-        isHidden ? "none" : "block",
-        "important"
-    );
+        eyeClosed.style.setProperty(
+            "display",
+            isHidden ? "block" : "none",
+            "important"
+        );
 
-    togglePassword.setAttribute(
-        "aria-label",
-        isHidden
-            ? "Tampilkan password"
-            : "Sembunyikan password"
-    );
+        // Jika password terlihat, tampilkan mata terbuka.
+        eyeOpen.hidden = isHidden;
 
-    togglePassword.setAttribute(
-        "aria-pressed",
-        String(!isHidden)
-    );
-}
+        eyeOpen.style.setProperty(
+            "display",
+            isHidden ? "none" : "block",
+            "important"
+        );
 
+        // Accessibility untuk tombol mata.
+        togglePassword.setAttribute(
+            "aria-label",
+            isHidden
+                ? "Tampilkan password"
+                : "Sembunyikan password"
+        );
 
+        togglePassword.setAttribute(
+            "aria-pressed",
+            String(!isHidden)
+        );
+    }
+
+    // Event klik ikon mata.
     togglePassword.addEventListener("click", () => {
+
         passwordInput.type =
             passwordInput.type === "password"
                 ? "text"
                 : "password";
 
         updatePasswordIcon();
+
         passwordInput.focus();
     });
 
-    // Mengatur ikon ketika halaman pertama dibuka
+    // Kondisi awal ikon mata.
     updatePasswordIcon();
 
+
     // ========================================================
-    // 7. LOADING LOGIN — FIGMA
+    // 16. LOADING SAAT LOGIN
     // ========================================================
 
     function setLoading(loading) {
+
+        // Tombol dinonaktifkan selama request diproses.
         loginButton.disabled = loading;
 
         loginButton.classList.toggle(
@@ -408,7 +579,7 @@ function updatePasswordIcon() {
         loginButtonText.textContent =
             loading ? "Loading..." : "Login";
 
-        // Figma tidak menggunakan spinner
+        // Desain Figma tidak memakai spinner.
         loginSpinner.hidden = true;
 
         loginButton.setAttribute(
@@ -417,50 +588,72 @@ function updatePasswordIcon() {
         );
     }
 
+
     // ========================================================
-    // 8. PROSES LOGIN ADMIN
+    // 17. PROSES LOGIN ADMIN
     // ========================================================
 
     loginForm.addEventListener("submit", async (event) => {
+
+        // Mencegah form berpindah halaman secara default.
         event.preventDefault();
 
+        // Mencegah submit berulang.
         if (isSubmitting || isRedirecting) {
             return;
         }
 
-        // Validasi sebelum request API
+        // Periksa input sebelum request dikirim.
         if (!validateForm()) {
             return;
         }
 
-        // Periksa koneksi sebelum mengirim login
+        // Periksa koneksi internet.
         if (!navigator.onLine) {
             showOfflineMessage();
             return;
         }
 
-        const email = emailInput.value.trim();
+        // Ambil email tanpa mengubahnya.
+        const email = emailInput.value;
+
+        // Ambil password.
         const password = passwordInput.value;
 
+        // Aktifkan loading.
         isSubmitting = true;
         setLoading(true);
 
         try {
+
+            // Pastikan fungsi API tersedia.
             if (typeof apiLoginAdmin !== "function") {
                 throw new Error(
                     "Fungsi API Login Admin tidak tersedia."
                 );
             }
 
-            // Backend melakukan autentikasi PHP Session
+            // =================================================
+            // 18. MENGIRIM EMAIL DAN PASSWORD KE BACKEND
+            // =================================================
+
+            // Backend bertugas memverifikasi akun,
+            // password, role admin, dan PHP Session.
             const result = await apiLoginAdmin(
                 email,
                 password
             );
 
-            // ================================================
-            // LOGIN BERHASIL
-            // ================================================
+            if (!result) {
+                throw new Error(
+                    "Respons API Login Admin tidak tersedia."
+                );
+            }
+
+
+            // =================================================
+            // 19. KONDISI LOGIN ADMIN BERHASIL
+            // =================================================
 
             if (
                 result.ok === true &&
@@ -472,12 +665,15 @@ function updatePasswordIcon() {
                 hideMessage();
                 clearValidation();
 
+                // Tampilkan notifikasi berhasil sesuai Figma.
                 if (successToast) {
                     successToast.hidden = false;
                 }
 
+                // Pertahankan loading sampai redirect.
                 setLoading(true);
 
+                // Arahkan ke Dashboard Admin.
                 window.setTimeout(() => {
                     window.location.replace(
                         ADMIN_REDIRECT
@@ -487,76 +683,95 @@ function updatePasswordIcon() {
                 return;
             }
 
-            
-// ================================================
-// LOGIN DITOLAK / REQUEST GAGAL
-// ================================================
 
-// Respons autentikasi tidak sesuai
-if (result.ok === true) {
-    showServerError();
-    return;
-}
+            // =================================================
+            // 20. LOGIN BERHASIL TETAPI BUKAN ADMIN
+            // =================================================
 
+            // Frontend tidak memberikan akses admin
+            // jika role dari Backend bukan admin.
+            if (result.ok === true) {
 
-// Periksa status server
-const status = Number(result.httpStatus);
+                showMessage(
+                    "Akun ini tidak memiliki akses admin."
+                );
 
-// Koneksi terputus atau request gagal
-if (status === 0) {
-
-    if (!navigator.onLine) {
-        showOfflineMessage();
-    } else {
-        showServerError();
-    }
-
-    return;
-}
-
-// Server mengalami gangguan
-if (status >= 500) {
-    showServerError();
-    return;
-}
+                return;
+            }
 
 
-// Penanganan respons lainnya
-switch (status) {
-    case 400:
-        showMessage(
-            result.message || "Data login tidak valid."
-        );
-        break;
+            // =================================================
+            // 21. MENANGANI RESPONS LOGIN GAGAL
+            // =================================================
 
-    case 401:
-        showMessage(
-            result.message || "Email atau password salah."
-        );
-        break;
+            const status = Number(result.httpStatus);
 
-    case 403:
-        showMessage(
-            result.message ||
-            "Akun ini tidak memiliki akses admin."
-        );
-        break;
+            // Request gagal, server tidak dapat dihubungi.
+            if (status === 0) {
 
-    case 413:
-        showMessage(
-            "Data login terlalu besar."
-        );
-        break;
+                if (!navigator.onLine) {
+                    showOfflineMessage();
+                } else {
+                    showServerError();
+                }
 
-    default:
-        showMessage(
-            result.message ||
-            "Login gagal diproses. Silakan coba lagi."
-        );
-}
+                return;
+            }
 
+            // Backend mengalami gangguan.
+            if (status >= 500) {
+                showServerError();
+                return;
+            }
+
+            // Respons HTTP lainnya.
+            switch (status) {
+
+                // Data request tidak valid.
+                case 400:
+                    showMessage(
+                        result.message ||
+                        "Data login tidak valid."
+                    );
+                    break;
+
+                // Email atau password salah.
+                case 401:
+                    showMessage(
+                        result.message ||
+                        "Email atau password salah."
+                    );
+                    break;
+
+                // Akun tidak memiliki akses admin.
+                case 403:
+                    showMessage(
+                        result.message ||
+                        "Akun ini tidak memiliki akses admin."
+                    );
+                    break;
+
+                // Ukuran data terlalu besar.
+                case 413:
+                    showMessage(
+                        "Data login terlalu besar."
+                    );
+                    break;
+
+                // Kesalahan lainnya.
+                default:
+                    showMessage(
+                        result.message ||
+                        "Login gagal diproses. Silakan coba lagi."
+                    );
+                    break;
+            }
 
         } catch (error) {
+
+            // =================================================
+            // 22. MENANGANI ERROR JAVASCRIPT / REQUEST
+            // =================================================
 
             console.error(
                 "Terjadi kesalahan saat login admin:",
@@ -570,10 +785,15 @@ switch (status) {
             }
 
         } finally {
+
+            // Jika login gagal, kembalikan tombol seperti semula.
             if (!isRedirecting) {
+
                 isSubmitting = false;
+
                 setLoading(false);
             }
         }
     });
+
 });
