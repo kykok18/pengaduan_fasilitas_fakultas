@@ -52,21 +52,17 @@ class Dashboard
         }
 
         // Filter berdasarkan status pengaduan.
-        // 'diproses' dan 'dalam perbaikan' dianggap status yang sama.
-        $statusValid = ['diajukan', 'diproses', 'dalam perbaikan', 'selesai'];
+        // Filter berdasarkan status pengaduan.
+        $statusValid = ['diajukan', 'dalam perbaikan', 'selesai'];
 
         if ($status !== '') {
             if (!in_array($status, $statusValid, true)) {
                 return false;
             }
 
-            if ($status === 'diproses' || $status === 'dalam perbaikan') {
-                $where[] = "p.status IN ('diproses', 'dalam perbaikan')";
-            } else {
-                $where[] = 'p.status = ?';
-                $params[] = $status;
-                $types .= 's';
-            }
+            $where[] = 'p.status = ?';
+            $params[] = $status;
+            $types .= 's';
         }
 
         $whereSQL = count($where) > 0
