@@ -214,22 +214,23 @@ class AuthController
             errorResponse("Terjadi kesalahan pada server", 500);
         }
 
+
         if ($user === null) {
             // Samakan waktu proses agar email yang terdaftar
             // tidak mudah diketahui dari lama respons.
             hashPassword($password);
 
-            errorResponse("Email atau password salah", 401);
+            errorResponse("Mohon untuk mengisi E-mail dan password dengan benar.", 401);
         }
 
         // Verifikasi password
         if (!verifyPassword($password, $user['password'])) {
-            errorResponse("Email atau password salah", 401);
+            errorResponse("Mohon untuk mengisi E-mail dan password dengan benar.", 401);
         }
 
         // Pastikan akun memiliki role admin
         if ($user['role'] !== 'admin') {
-            errorResponse("Akun ini tidak memiliki akses admin", 403);
+            errorResponse("Akun ini tidak memiliki akses admin.", 403);
         }
 
         // Mulai session dengan konfigurasi keamanan.
