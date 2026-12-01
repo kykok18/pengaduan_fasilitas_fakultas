@@ -124,9 +124,127 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Mencegah submit ketika proses redirect berlangsung.
     let isRedirecting = false;
+    // Menyimpan status interaksi validasi.
+    let emailHasBeenTouched = false;
+    let passwordHasBeenTouched = false;
+    let hasAttemptedLogin = false;
 
     // Gunakan validasi aplikasi, bukan popup bawaan browser.
     loginForm.noValidate = true;
+
+
+    // ========================================================
+    // REVISI SQA — PEMBLOKIRAN EMOJI DAN GRAVE ACCENT
+    // ========================================================
+
+    /*
+       false = karakter ` diperbolehkan dalam password
+       true  = karakter ` dilarang dalam password
+
+       Sesuaikan dengan keputusan resmi tim.
+    */
+    const BLOCK_GRAVE_IN_PASSWORD = true;
+
+    // Mengenali emoji, termasuk emoji gabungan.
+    const emojiPattern =
+        /[\p{Extended_Pictographic}\p{Regional_Indicator}\uFE0F\u20E3]/u;
+
+    // Membaca emoji sebagai satu karakter visual.
+    const emojiSegmenter = new Intl.Segmenter("id", {
+        granularity: "grapheme"
+    });
+
+    // Menghapus karakter yang tidak diperbolehkan.
+    function removeForbiddenCharacters(field, text) {
+
+        let cleaned = Array.from(
+            emojiSegmenter.segment(text),
+            item => item.segment
+        )
+        .filter(character => !emojiPattern.test(character))
+        .join("");
+
+        // Grave accent dilarang pada email.
+        // Pada password, mengikuti konfigurasi tim.
+        if (
+            field === emailInput ||
+            (field === passwordInput && BLOCK_GRAVE_IN_PASSWORD)
+        ) {
+            cleaned = cleaned.replace(/`/g, "");
+        }
+
+        return cleaned;
+    }
+
+    // Terapkan aturan pada kedua input.
+    [emailInput, passwordInput].forEach(field => {
+
+        // 1. Blokir ketika pengguna mengetik.
+        field.addEventListener("beforeinput", event => {
+
+            if (typeof event.data !== "string") return;
+
+            const cleaned =
+                removeForbiddenCharacters(field, event.data);
+
+            if (cleaned !== event.data) {
+                event.preventDefault();
+            }
+        });
+
+        // 2. Blokir paste yang mengandung karakter terlarang.
+        field.addEventListener("paste", event => {
+
+            const pastedText =
+                event.clipboardData?.getData("text") || "";
+
+            if (
+                removeForbiddenCharacters(field, pastedText)
+                !== pastedText
+            ) {
+                event.preventDefault();
+            }
+        });
+
+        // 3. Blokir drag and drop karakter terlarang.
+        field.addEventListener("drop", event => {
+
+            const droppedText =
+                event.dataTransfer?.getData("text") || "";
+
+            if (
+                removeForbiddenCharacters(field, droppedText)
+                !== droppedText
+            ) {
+                event.preventDefault();
+            }
+        });
+
+        // 4. Perlindungan tambahan untuk input lain,
+        // termasuk input dari keyboard virtual.
+        field.addEventListener("input", () => {
+
+            const original = field.value;
+
+            const cleaned =
+                removeForbiddenCharacters(field, original);
+
+            if (original === cleaned) return;
+
+            // Pertahankan posisi kursor.
+            const cursor = field.selectionStart ?? original.length;
+
+            const newCursor = removeForbiddenCharacters(
+                field,
+                original.slice(0, cursor)
+            ).length;
+
+            field.value = cleaned;
+
+            field.setSelectionRange(newCursor, newCursor);
+        });
+    });
+
 
 
     // ========================================================
@@ -184,7 +302,7 @@ document.addEventListener("DOMContentLoaded", () => {
         hideMessage();
 
         errorToastText.textContent =
-            message || "Email atau password salah.";
+            message || "Mohon untuk mengisi E-mail dan password dengan benar.";
 
         errorToast.hidden = false;
     }
@@ -348,7 +466,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const emailPattern =
         /^[A-Za-z0-9._%+-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.(?:com|id|ac\.id|org)$/i;
-
+    
 
     // ========================================================
     // 10. MEMERIKSA FORMAT EMAIL
@@ -366,6 +484,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 ? "E-mail wajib diisi."
                 : "";
         }
+
+        // Perlindungan tambahan untuk email yang mengandung emoji.
+if (emojiPattern.test(email)) {
+    return "E-mail tidak boleh mengandung emoji.";
+}
 
         // D-06: Email tidak boleh mengandung spasi.
         if (/\s/.test(email)) {
@@ -423,8 +546,28 @@ document.addEventListener("DOMContentLoaded", () => {
     function validatePasswordRealtime(required = false) {
 
         const password = passwordInput.value;
+        // Tolak emoji jika masih ada di dalam password.
+if (emojiPattern.test(password)) {
+    showPasswordError(
+        "Password tidak boleh mengandung emoji."
+    );
+    return false;
+}
 
-        if (!password) {
+// Grave accent mengikuti ketentuan tim.
+if (
+    BLOCK_GRAVE_IN_PASSWORD &&
+    password.includes("`")
+) {
+    showPasswordError(
+        "Password mengandung karakter tidak diperbolehkan."
+    );
+    return false;
+}
+
+        // Password yang hanya berisi spasi dianggap kosong.
+        // Tidak mengubah password asli yang diketik pengguna.
+        if (password.trim() === "") {
 
             if (required) {
                 showPasswordError(
@@ -469,6 +612,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // ========================================================
 
     function validateForm() {
+        hasAttemptedLogin = true;
 
         hideMessage();
 
@@ -532,36 +676,132 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
 
+    
     // ========================================================
-    // 14. EVENT VALIDASI EMAIL REAL-TIME
+    // VALIDASI EMAIL — PERSIST SAAT CHROME MINIMIZE
+    // SQA WPFF-122
     // ========================================================
 
     // Saat pengguna mengetik email.
     emailInput.addEventListener("input", () => {
-    validateEmailRealtime(true);
-    hideMessage();
-});
+        emailHasBeenTouched = true;
+
+        validateEmailRealtime(true);
+        hideMessage();
+    });
 
     // Saat nilai email berubah.
     emailInput.addEventListener("change", () => {
-        validateEmailRealtime();
+        validateEmailRealtime(
+            emailHasBeenTouched || hasAttemptedLogin
+        );
     });
 
-    // Saat pengguna keluar dari kolom email.
+    // Saat input kehilangan fokus.
+    // Penting: jangan menghapus error wajib diisi.
     emailInput.addEventListener("blur", () => {
-        validateEmailRealtime();
+        validateEmailRealtime(
+            emailHasBeenTouched || hasAttemptedLogin
+        );
     });
 
-    // Memeriksa email yang sudah terisi saat halaman dibuka.
+    
+    // ========================================================
+    // VALIDASI SAAT HALAMAN SELESAI DIMUAT
+    // WPFF-122
+    // ========================================================
+
     window.addEventListener("load", () => {
-        validateEmailRealtime();
+
+        // Jika sudah pernah mengetik atau menekan Login,
+        // pertahankan validasi email yang aktif.
+        validateEmailRealtime(
+            emailHasBeenTouched || hasAttemptedLogin
+        );
+
+        // Pertahankan validasi password jika sudah
+        // pernah berinteraksi atau mencoba Login.
+        if (passwordHasBeenTouched || hasAttemptedLogin) {
+            validatePasswordRealtime(true);
+        }
     });
 
-    // Menghapus error password ketika pengguna memperbaikinya.
+
+    // ========================================================
+    // VALIDASI PASSWORD REAL-TIME
+    // WPFF-122
+    // ========================================================
+
+    // Saat pengguna mengetik password.
     passwordInput.addEventListener("input", () => {
-    validatePasswordRealtime(true);
-    hideMessage();
-});
+
+        // Tandai bahwa password sudah pernah diisi.
+        passwordHasBeenTouched = true;
+
+        // Periksa kembali kesalahan password.
+        validatePasswordRealtime(true);
+
+        // Hapus notifikasi login sebelumnya.
+        hideMessage();
+    });
+
+    // Saat pengguna keluar dari kolom password.
+    passwordInput.addEventListener("blur", () => {
+
+        // Tetap periksa error yang pernah muncul.
+        if (passwordHasBeenTouched || hasAttemptedLogin) {
+            validatePasswordRealtime(true);
+        }
+    });
+
+
+    // ========================================================
+    // MEMPERTAHANKAN VALIDASI SAAT CHROME MINIMIZE
+    // SQA WPFF-122
+    // ========================================================
+
+    function restoreValidationAfterFocus() {
+
+        // Periksa email jika sebelumnya sudah divalidasi.
+        if (
+            emailHasBeenTouched ||
+            hasAttemptedLogin ||
+            !emailError.hidden
+        ) {
+            validateEmailRealtime(true);
+        }
+
+        // Periksa password jika sebelumnya sudah divalidasi.
+        if (
+            passwordHasBeenTouched ||
+            hasAttemptedLogin ||
+            !passwordError.hidden
+        ) {
+            validatePasswordRealtime(true);
+        }
+    }
+
+
+    // Ketika jendela Chrome kembali aktif.
+    window.addEventListener(
+        "focus",
+        restoreValidationAfterFocus
+    );
+
+    // Ketika tab Chrome kembali terlihat.
+    document.addEventListener("visibilitychange", () => {
+
+        if (!document.hidden) {
+            restoreValidationAfterFocus();
+        }
+    });
+
+    // Ketika halaman dipulihkan dari browser cache.
+    window.addEventListener(
+        "pageshow",
+        restoreValidationAfterFocus
+    );
+
 
 
 
@@ -808,7 +1048,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 case 401:
                     showMessage(
                         result.message ||
-                        "Email atau password salah."
+                        "Mohon untuk mengisi E-mail dan password dengan benar."
                     );
                     break;
 
