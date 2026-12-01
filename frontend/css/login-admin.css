@@ -1727,7 +1727,7 @@ body {
    - Tidak mengubah HTML, SVG, atau JavaScript
    ============================================================ */
 
-@media (min-width: 761px) and (max-height: 850px) {
+@media (min-width: 761px) {
 
     /* ========================================================
        1. LAYOUT UTAMA
@@ -2881,3 +2881,4 @@ body {
         font-size: 16px;
     }
 }
+
