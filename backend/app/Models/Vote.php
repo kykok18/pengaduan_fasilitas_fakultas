@@ -222,6 +222,58 @@ class Vote
     }
 
         /**
+     * Mengambil jumlah Upvote dan Downvote tanpa pilihan pengguna.
+     * Digunakan untuk kebutuhan detail pengaduan Admin.
+     */
+    public function getVoteCount($id_pengaduan)
+    {
+        $query = "
+            SELECT
+                COALESCE(SUM(tipe_vote = 'upvote'), 0) AS upvote,
+                COALESCE(SUM(tipe_vote = 'downvote'), 0) AS downvote
+            FROM vote
+            WHERE id_pengaduan = ?
+        ";
+
+        $stmt = mysqli_prepare($this->conn, $query);
+
+        if (!$stmt) {
+            error_log('Gagal menyiapkan query jumlah vote: ' . mysqli_error($this->conn));
+            return false;
+        }
+
+        mysqli_stmt_bind_param($stmt, 'i', $id_pengaduan);
+
+        if (!mysqli_stmt_execute($stmt)) {
+            error_log('Gagal mengambil jumlah vote: ' . mysqli_stmt_error($stmt));
+            mysqli_stmt_close($stmt);
+            return false;
+        }
+
+        $result = mysqli_stmt_get_result($stmt);
+
+        if ($result === false) {
+            error_log('Gagal membaca jumlah vote: ' . mysqli_stmt_error($stmt));
+            mysqli_stmt_close($stmt);
+            return false;
+        }
+
+        $data = mysqli_fetch_assoc($result);
+
+        mysqli_free_result($result);
+        mysqli_stmt_close($stmt);
+
+        if (!$data) {
+            return false;
+        }
+
+        return [
+            'upvote' => (int) $data['upvote'],
+            'downvote' => (int) $data['downvote']
+        ];
+    }
+
+    /**
      * Memeriksa apakah pengaduan tersedia.
      */
     public function pengaduanExists($id_pengaduan)
