@@ -293,78 +293,84 @@ button {
 }
 
 /* Frame 957: tombol Logout */
+
+/* ============================================================
+   LOGOUT — SEJAJAR DENGAN MENU SIDEBAR
+   ============================================================ */
+
+/* Tombol Logout */
 .logout-button {
     box-sizing: border-box;
 
     display: flex;
     flex-direction: row;
-    justify-content: flex-start;
     align-items: center;
+    justify-content: flex-start;
 
-    width: 138px;
-    height: 50px;
+    width: 100%;
+    height: 48px;
+    min-height: 48px;
 
     padding: 0;
     margin: 0;
-    gap: 0;
+
+    /* Sama seperti .sidebar-link */
+    gap: 10px;
 
     background: transparent;
     border: none;
 
-    color: #D02316;
+    font-family: 'Poppins', sans-serif;
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 27px;
 
+    color: #D02316;
+    text-align: left;
     cursor: pointer;
-    flex-shrink: 0;
 }
 
-/* Frame 330: area ikon 50 × 50 px */
+/* Ikon Logout — sama dengan ikon navigasi */
 .logout-button svg {
     box-sizing: border-box;
 
     display: block;
 
-    width: 50px;
-    height: 50px;
+    width: 48px;
+    height: 48px;
+    flex: 0 0 48px;
 
-    /* Ikon asli 34 × 34 px */
-    padding: 8px;
-
-    flex: 0 0 50px;
+    /* Ikon di tengah frame, seperti Dashboard */
+    padding: 10px;
+    margin: 0;
 
     fill: none;
     color: #D02316;
 }
 
-/* Frame teks Logout */
+/* Tulisan Logout — sejajar dengan teks Dashboard */
 .logout-button span {
     box-sizing: border-box;
 
-    display: flex;
-    justify-content: center;
-    align-items: center;
+    display: block;
 
-    width: 88px;
-    height: 35px;
+    width: auto;
+    height: auto;
+    flex: 0 1 auto;
 
-    padding: 0 10px;
+    padding: 0;
     margin: 0;
 
     font-family: 'Poppins', sans-serif;
-    font-style: normal;
+    font-size: 18px;
     font-weight: 400;
-    font-size: 20px;
-    line-height: 30px;
+    line-height: 27px;
 
     color: #D02316;
-
     white-space: nowrap;
-    flex: 0 0 88px;
 }
 
-/* Interaksi tombol */
-.logout-button:hover {
-    opacity: 0.8;
-}
+
 
 .logout-button:focus-visible {
     outline: 2px solid #D02316;
@@ -481,11 +487,7 @@ button {
     min-width: 0;
 }
 
-.summary-card:hover,
-.summary-card:focus-visible {
-    border-color: var(--green);
-    box-shadow: 0 2px 9px #0b5e3b15;
-}
+
 
 .summary-icon {
     width: 52px;
@@ -656,11 +658,7 @@ button {
     color: #0B5E3B;
 }
 
-/* Hover hanya untuk tab yang belum aktif */
-.status-tab:not(.active):hover {
-    background: #F7FBF8;
-    border-color: #A0C8B3;
-}
+
 
 /* Navigasi keyboard */
 .status-tab:focus-visible {
@@ -807,13 +805,7 @@ button {
     color: inherit;
 }
 
-.admin-report-row:hover,
-.admin-report-row:focus-visible {
-    position: relative;
-    background: #F8FCF9;
-    border-color: #98C7AE;
-    z-index: 1;
-}
+
 
 .admin-report-image {
     position: relative;
@@ -1146,7 +1138,7 @@ button {
 
 @media (max-width: 1000px) {
     .summary-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 15px;
     }
 
     .admin-report-row {
@@ -3079,10 +3071,6 @@ button {
     transition: 0.2s ease;
 }
 
-.admin-state__retry:hover {
-    background: #0B5E3B;
-    color: #FFFFFF;
-}
 
 /* ============================================================
    RESPONSIVE
@@ -3110,89 +3098,154 @@ button {
 }
 
 
+
+
 /* ============================================================
-   DASHBOARD ADMIN — ADAPTASI FIGMA UNTUK LAPTOP
-   FITK SIBER AHSAN — US-12B-FE
+   FITK SIBER AHSAN — DASHBOARD ADMIN
+   RESPONSIVE FIGMA KE VIEWPORT LAPTOP
 
-   Referensi Figma : 1440 x 1024
-   Viewport utama  : 1536 x 730
+   Figma       : 1440 x 1024
+   Laptop      : 1536 x 730
+   Zoom normal : 100%
 
-   Tujuan:
-   - Proporsi lebih nyaman di browser 100%
-   - Komponen tetap mengikuti desain Figma
-   - Kartu statistik sejajar dengan panel pengaduan
-   - Sidebar dan header lebih ringkas
-   - Empty state tetap berada di tengah
-   - Tidak mengubah fungsi JavaScript dan Backend
+   - Tidak menggunakan transform: scale()
+   - Tidak menggunakan zoom CSS
+   - Tidak bergantung pada max-height: 900px
+   - Empat statistik tetap satu baris
+   - Empty state dan not found responsif
    ============================================================ */
 
-@media (min-width: 1001px) and (max-height: 850px) {
+:root {
+    --da-sidebar: clamp(265px, 29.3dvh, 300px);
+    --da-header: clamp(82px, 9.57dvh, 98px);
+    --da-sidepad: clamp(18px, 1.95dvh, 20px);
+    --da-brand: clamp(60px, 6.64dvh, 68px);
+    --da-logo: clamp(44px, 4.69dvh, 48px);
+    --da-inline: clamp(24px, 2.6vw, 40px);
+    --da-card: clamp(72px, 7.82dvh, 80px);
+    --da-icon: clamp(44px, 4.88dvh, 50px);
+    --da-tab: clamp(40px, 4.49dvh, 46px);
+    --da-toolbar: clamp(28px, 2.93dvh, 30px);
+}
 
-    /* ========================================================
-       1. SIDEBAR ADMIN
-       Figma 300px -> 265px
-       ======================================================== */
+/* ============================================================
+   A. TATA LETAK DESKTOP
+   ============================================================ */
+
+@media (min-width: 801px) {
+
+    /* SIDEBAR */
 
     .admin-sidebar {
-        width: 265px;
-
-        padding: 18px;
-
-        background: #FFFFFF;
+        width: var(--da-sidebar);
+        padding: var(--da-sidepad);
     }
-
-    /* ========================================================
-       2. AREA UTAMA DASHBOARD
-
-       Margin mengikuti lebar sidebar baru.
-       ======================================================== */
-
-    .admin-main {
-        margin-left: 265px;
-
-        min-width: 0;
-        min-height: 100dvh;
-
-        background: #E6F4EA;
-    }
-
-    /* ========================================================
-       3. LOGO DAN IDENTITAS SIDEBAR
-       ======================================================== */
 
     .sidebar-brand {
-        box-sizing: border-box;
-
         width: 100%;
-        max-width: 100%;
+        height: var(--da-brand);
+        min-height: var(--da-brand);
 
+        margin: 0 auto calc(
+            var(--da-header) -
+            var(--da-sidepad) -
+            var(--da-brand) -
+            1px
+        );
+    }
+
+    .sidebar-brand-logo {
+        width: var(--da-logo);
+        height: var(--da-logo);
+        flex: 0 0 var(--da-logo);
+
+        margin: calc(
+            (var(--da-brand) - var(--da-logo)) / 2
+        );
+    }
+
+    .sidebar-brand-copy h2 {
+        font-size: clamp(15px, 1.56dvh, 16px);
+        line-height: 1.5;
+    }
+
+    /* Garis bawah logo sejajar dengan bawah header */
+    .admin-sidebar > .sidebar-divider {
+        height: 1px;
+        margin: 0;
+        border: 0;
+        background: rgba(217, 217, 217, 0.56);
+    }
+
+    .sidebar-nav {
+        padding-top: clamp(30px, 3.52dvh, 36px);
+        gap: 10px;
+    }
+
+    .sidebar-link {
+        font-size: clamp(16px, 1.76dvh, 18px);
+        line-height: 1.5;
+    }
+
+    .sidebar-link svg {
+        width: clamp(42px, 4.69dvh, 48px);
+        height: clamp(42px, 4.69dvh, 48px);
+        flex: 0 0 clamp(42px, 4.69dvh, 48px);
+
+        padding: clamp(9px, 0.98dvh, 10px);
+    }
+
+    /* LOGOUT — sejajar dengan menu lainnya */
+
+    .sidebar-logout {
+        height: auto;
+        margin-top: auto;
+        gap: clamp(14px, 1.95dvh, 20px);
+    }
+
+    .sidebar-logout > .sidebar-divider {
+        height: 1px;
         margin: 0;
     }
 
-    /* ========================================================
-       4. MENU SIDEBAR
-       ======================================================== */
+    .logout-button {
+        height: 48px;
+        min-height: 48px;
+        gap: 10px;
 
-    .sidebar-link {
-        font-family: 'Poppins', sans-serif;
-        font-size: 16px;
-        font-weight: 400;
-        line-height: 24px;
+        font-size: clamp(16px, 1.76dvh, 18px);
+        line-height: 1.5;
     }
 
-    /* Bingkai SVG diperkecil tanpa mengubah path aslinya */
-    .sidebar-link svg {
-        width: 42px;
-        height: 42px;
+    .logout-button svg {
+        width: clamp(42px, 4.69dvh, 48px);
+        height: clamp(42px, 4.69dvh, 48px);
+        flex: 0 0 clamp(42px, 4.69dvh, 48px);
 
-        padding: 9px;
-        flex-shrink: 0;
+        padding: clamp(9px, 0.98dvh, 10px);
     }
 
-    /* ========================================================
-       5. HEADER DASHBOARD ADMIN
-       Figma tinggi 100px -> 82px
-       ======================================================== */
+    .logout-button span {
+        width: auto;
+        height: auto;
+        padding: 0;
+
+        font-size: inherit;
+        line-height: inherit;
+    }
+
+    /* AREA UTAMA */
+
+    .admin-main {
+        margin-left: var(--da-sidebar);
+        min-height: 100dvh;
+
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    /* HEADER */
 
     .admin-topbar {
         box-sizing: border-box;
@@ -3201,520 +3254,630 @@ button {
         align-items: center;
         justify-content: space-between;
 
-        width: 100%;
-        height: 82px;
-        min-height: 82px;
+        height: var(--da-header);
+        min-height: var(--da-header);
+        flex: 0 0 var(--da-header);
 
-        padding: 10px clamp(28px, 5vw, 75px);
-
-        background: #FFFFFF;
+        padding: 0 var(--da-inline);
+        gap: 20px;
     }
 
     .admin-topbar .topbar-heading {
         display: flex;
-        align-items: center;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: center;
 
-        flex: 1;
+        flex: 1 1 auto;
         min-width: 0;
+        gap: 0;
     }
 
     .admin-topbar .topbar-heading > div {
         display: flex;
         flex-direction: column;
         align-items: flex-start;
-        justify-content: center;
-
-        width: auto;
-        max-width: 100%;
-        min-width: 0;
-
         gap: 0;
+
+        width: 100%;
+        max-width: 100%;
     }
 
-    /* Judul Dashboard Admin */
     .admin-topbar .topbar-heading h1 {
         margin: 0;
 
-        font-family: 'Poppins', sans-serif;
-        font-size: 23px;
+        font-size: clamp(23px, 2.54dvh, 26px);
         font-weight: 600;
-        line-height: 34px;
-
-        color: #0B5E3B;
+        line-height: 1.5;
     }
 
-    /* Subjudul Dashboard */
     .admin-topbar .topbar-heading p {
         margin: 0;
 
-        font-family: 'Poppins', sans-serif;
-        font-size: 16px;
+        font-size: clamp(16px, 1.95dvh, 20px);
         font-weight: 400;
-        line-height: 24px;
-
-        color: #0B5E3B;
+        line-height: 1.5;
     }
 
-    /* ========================================================
-       6. PROFIL ADMIN KANAN ATAS
-       ======================================================== */
-
     .admin-topbar .admin-profile {
-        display: flex;
-        align-items: center;
-
         width: auto;
-        height: 44px;
+        height: auto;
         flex: 0 0 auto;
-
-        gap: 8px;
+        gap: 9px;
     }
 
     .admin-topbar .admin-avatar {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-
-        width: 44px;
-        height: 44px;
-        flex: 0 0 44px;
+        width: var(--da-icon);
+        height: var(--da-icon);
+        flex: 0 0 var(--da-icon);
 
         padding: 0;
-
-        background: #E6F4EA;
-        border: 1px solid #D9D9D9;
-        border-radius: 50%;
-
-        font-size: 20px;
-        font-weight: 600;
-        line-height: 30px;
-
-        color: #0B5E3B;
+        font-size: clamp(20px, 2.15dvh, 22px);
     }
 
     .admin-topbar .admin-profile-name {
         width: auto;
-        height: 44px;
+        height: auto;
         flex: 0 0 auto;
+        padding: 0;
 
-        padding: 0 6px;
-
-        font-family: 'Poppins', sans-serif;
-        font-size: 17px;
-        font-weight: 600;
-        line-height: 26px;
-
-        color: #0B5E3B;
+        font-size: clamp(17px, 1.95dvh, 20px);
+        line-height: 1.5;
     }
 
-    /* ========================================================
-       7. AREA KONTEN DASHBOARD
-       ======================================================== */
+    /* KONTEN UTAMA */
 
     .dashboard-content {
-        box-sizing: border-box;
-
-        width: 100%;
-
-        padding:
-            28px
-            clamp(28px, 5vw, 75px)
-            24px;
-    }
-
-    /* ========================================================
-       8. GRID KARTU STATISTIK
-
-       Semua kartu harus sejajar dengan panel di bawah.
-       ======================================================== */
-
-    .summary-grid {
-        display: grid;
-
-        grid-template-columns:
-            repeat(4, minmax(0, 1fr));
-
-        width: 100%;
-        max-width: 1120px;
-
-        gap: 16px;
-
-        margin: 0;
-        padding: 0;
-
-        align-items: stretch;
-    }
-
-    /* ========================================================
-       9. KARTU STATISTIK
-       Figma 80px -> 72px
-       ======================================================== */
-
-    .summary-grid .summary-card {
-        box-sizing: border-box;
-
-        display: flex;
-        flex-direction: row;
-        align-items: center;
-        justify-content: flex-start;
-
-        width: 100%;
-        max-width: none;
-        min-width: 0;
-
-        height: 72px;
-        min-height: 72px;
-
-        padding: 10px;
-        gap: 14px;
-
-        background: #FFFFFF;
-
-        border: 1px solid #D9D9D9;
-        border-radius: 10px;
-
-        text-align: left;
-    }
-
-    /* Bingkai ikon statistik */
-    .summary-grid .summary-icon {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-
-        width: 44px;
-        height: 44px;
-
-        flex: 0 0 44px;
-    }
-
-    /* Ikon warna dari SVG asli tetap dipertahankan */
-    .summary-grid
-    .summary-card:not(.summary-submitted)
-    .summary-icon svg {
-        width: 44px;
-        height: 44px;
-    }
-
-    /* Ikon putih di dalam lingkaran Diajukan */
-    .summary-grid
-    .summary-submitted
-    .summary-icon svg {
-        width: 20px;
-        height: 20px;
-    }
-
-    /* ========================================================
-       10. ANGKA DAN LABEL STATISTIK
-       ======================================================== */
-
-    .summary-grid .summary-copy {
         display: flex;
         flex-direction: column;
-        align-items: flex-start;
-        justify-content: center;
 
+        flex: 1 1 auto;
+        min-height: 0;
         min-width: 0;
 
-        gap: 3px;
+        width: 100%;
+        padding:
+            clamp(24px, 4.1dvh, 42px)
+            var(--da-inline)
+            clamp(14px, 1.76dvh, 18px);
     }
-
-    .summary-grid .summary-copy strong {
-        margin: 0;
-        padding: 0;
-
-        font-family: 'Poppins', sans-serif;
-        font-size: 23px;
-        font-weight: 700;
-        line-height: 30px;
-
-        color: #000000;
-    }
-
-    .summary-grid .summary-copy span {
-        margin: 0;
-        padding: 0;
-
-        font-family: 'Poppins', sans-serif;
-        font-size: 11px;
-        font-weight: 600;
-        line-height: 16px;
-
-        color: #000000;
-    }
-
-    /* ========================================================
-       11. BAGIAN DAFTAR PENGADUAN
-
-       Menggunakan batas lebar sama dengan statistik.
-       ======================================================== */
 
     .report-section {
-        width: 100%;
-        max-width: 1120px;
+        display: flex;
+        flex-direction: column;
 
-        margin-top: 28px;
-        margin-left: 0;
-        margin-right: 0;
+        flex: 1 1 auto;
+        min-height: 0;
+        min-width: 0;
+
+        width: 100%;
+        margin: clamp(24px, 4.4dvh, 45px) 0 0;
     }
 
-    /* ========================================================
-       12. TAB STATUS PENGADUAN
-       ======================================================== */
+    /* TAB */
 
     .status-tabs {
-        box-sizing: border-box;
-
-        display: flex;
-        flex-direction: row;
-        align-items: center;
-
-        width: max-content;
-        max-width: 100%;
-
-        height: 40px;
-
-        padding: 0 5px;
-        gap: 5px;
-
-        overflow-x: auto;
+        height: var(--da-tab);
+        flex: 0 0 var(--da-tab);
+        gap: 6px;
     }
 
     .status-tab {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-
-        flex: 0 0 auto;
-
-        height: 40px;
+        height: var(--da-tab);
         padding: 8px;
 
-        background: #FFFFFF;
-
-        border: 1px solid #D9D9D9;
-        border-radius: 10px 10px 0 0;
-
-        font-family: 'Poppins', sans-serif;
-        font-size: 14px;
-        font-weight: 400;
-        line-height: 21px;
-
-        color: #0B5E3B;
-        white-space: nowrap;
+        font-size: clamp(13px, 1.56dvh, 16px);
+        line-height: 1.5;
     }
 
     .status-tab[data-status="dalam_perbaikan"] {
-        width: 145px;
+        width: clamp(145px, 15.63dvh, 160px);
     }
 
     .status-tab[data-status="selesai"] {
-        width: 72px;
+        width: clamp(72px, 7.72dvh, 79px);
     }
 
     .status-tab[data-status="ditolak"] {
-        width: 70px;
+        width: clamp(70px, 7.52dvh, 77px);
     }
 
-    /* Tab aktif tetap menggunakan border hijau */
-    .status-tab.active,
-    .status-tab[aria-selected="true"] {
-        border-color: #0B5E3B;
-        color: #0B5E3B;
-    }
-
-    /* ========================================================
-       13. PANEL DAFTAR PENGADUAN
-       ======================================================== */
+    /* PANEL PENGADUAN */
 
     .report-panel {
-        box-sizing: border-box;
-
         display: flex;
         flex-direction: column;
-        align-items: stretch;
 
-        width: 100%;
-        max-width: none;
-
-        height: auto;
+        flex: 1 1 auto;
         min-height: 0;
+        height: auto;
+        width: 100%;
 
-        padding: 8px 0 0;
-        gap: 8px;
-
-        margin: 0;
+        padding: clamp(8px, 0.98dvh, 10px) 0 0;
+        gap: clamp(8px, 0.98dvh, 10px);
 
         background: #FFFFFF;
         border-radius: 10px;
-        overflow: hidden;
+
+        /* Daftar berisi data tetap bisa memanjang */
+        overflow: visible;
     }
 
-    /* ========================================================
-       14. SEARCH DAN SORTING
-       ======================================================== */
+    /* SEARCH DAN SORTING */
 
     .report-panel .report-toolbar {
-        box-sizing: border-box;
-
         display: flex;
-        align-items: center;
         justify-content: flex-end;
+        align-items: center;
 
-        width: 100%;
-        height: 28px;
-        min-height: 28px;
-
-        padding: 0 10px 0 0;
-        gap: 8px;
+        flex: 0 0 var(--da-toolbar);
+        height: var(--da-toolbar);
+        min-height: var(--da-toolbar);
 
         margin: 0;
+        padding: 0 10px;
+        gap: 10px;
     }
 
     .report-panel .search-control {
-        width: 240px;
-        height: 28px;
-
-        padding: 0 8px;
-        gap: 7px;
-
-        border: 1px solid #D9D9D9;
-        border-radius: 9px;
-    }
-
-    .report-panel .search-control input {
-        font-family: 'Poppins', sans-serif;
-        font-size: 10px;
-        line-height: 15px;
+        width: clamp(200px, 25.2dvh, 258px);
+        height: var(--da-toolbar);
     }
 
     .report-panel .sort-control {
-        width: 95px;
-        height: 28px;
-        flex: 0 0 95px;
-
-        border: 1px solid #D9D9D9;
-        border-radius: 9px;
-    }
-
-    .report-panel .sort-control select {
-        font-family: 'Poppins', sans-serif;
-        font-size: 11px;
-        line-height: 16px;
-    }
-
-    /* ========================================================
-       15. EMPTY STATE, NOT FOUND, LOADING, ERROR
-
-       Tinggi adaptif untuk laptop dengan viewport pendek.
-       ======================================================== */
-
-    .report-panel .empty-state,
-    .report-panel .admin-state,
-    .report-panel #adminEmptyState,
-    .report-panel #adminNotFoundState,
-    .report-panel #adminErrorState,
-    .report-panel #adminLoadingState {
-        box-sizing: border-box;
-
-        width: 100%;
-
-        min-height: clamp(
-            320px,
-            calc(100dvh - 342px),
-            540px
-        );
-
-        padding: 24px 16px;
-
-        margin: 0;
-
-        border-top: 1px solid #D9D9D9;
-        background: #FFFFFF;
-
-        text-align: center;
-    }
-
-    /* Posisi konten state tetap berada di tengah */
-    .report-panel .empty-state,
-    .report-panel .admin-state {
-        justify-content: center;
-        align-items: center;
-    }
-
-    /* ========================================================
-       16. IKON EMPTY STATE
-       Figma 91 x 94 -> 82 x 85
-       ======================================================== */
-
-    .report-panel .empty-state-icon,
-    .report-panel .admin-state__icon {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-
-        width: 82px;
-        height: 85px;
-        flex: 0 0 85px;
-
-        padding: 0;
-        margin: 0 0 14px;
-
-        background: transparent;
-        border: none;
-    }
-
-    .report-panel .empty-state-icon svg,
-    .report-panel .admin-state__icon svg {
-        width: 82px;
-        height: 85px;
-        flex-shrink: 0;
-    }
-
-    /* ========================================================
-       17. TULISAN EMPTY STATE
-       ======================================================== */
-
-    .report-panel .empty-state h2,
-    .report-panel .admin-state__text h3 {
-        width: auto;
-        max-width: 100%;
-
-        margin: 0 0 5px;
-        padding: 0;
-
-        font-family: 'Poppins', sans-serif;
-        font-size: 18px;
-        font-weight: 700;
-        line-height: 27px;
-
-        text-align: center;
-        color: #000000;
-    }
-
-    .report-panel .empty-state p,
-    .report-panel .admin-state__text p {
-        width: 222px;
-        max-width: 100%;
-
-        margin: 0;
-        padding: 0;
-
-        font-family: 'Poppins', sans-serif;
-        font-size: 12px;
-        font-weight: 400;
-        line-height: 19px;
-
-        text-align: center;
-        color: #000000;
-    }
-
-    /* ========================================================
-       18. PASTIKAN STATE TERSEMBUNYI TIDAK MUNCUL
-       ======================================================== */
-
-    .report-panel [hidden] {
-        display: none !important;
+        width: clamp(95px, 9.96dvh, 102px);
+        height: var(--da-toolbar);
+        flex: 0 0 clamp(95px, 9.96dvh, 102px);
     }
 }
 
+/* ============================================================
+   B. KARTU STATISTIK — SELALU 4 KOLOM
+
+   Spesifisitas selector ini mengatasi aturan
+   repeat(2, ...) yang masih ada pada CSS dasar.
+   ============================================================ */
+
+.dashboard-content .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+
+    gap: clamp(10px, 1.95dvh, 20px);
+}
+
+.dashboard-content .summary-grid .summary-card {
+    box-sizing: border-box;
+
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+
+    height: var(--da-card);
+    min-height: var(--da-card);
+
+    padding: 8px;
+    gap: clamp(6px, 1.35dvh, 14px);
+}
+
+.dashboard-content .summary-grid .summary-icon {
+    width: var(--da-icon);
+    height: var(--da-icon);
+    flex: 0 0 var(--da-icon);
+}
+
+.dashboard-content
+.summary-grid
+.summary-card:not(.summary-submitted)
+.summary-icon svg {
+    width: 100%;
+    height: 100%;
+}
+
+.dashboard-content
+.summary-grid
+.summary-submitted
+.summary-icon svg {
+    width: clamp(20px, 2.15dvh, 22px);
+    height: clamp(20px, 2.15dvh, 22px);
+}
+
+.dashboard-content .summary-grid .summary-copy {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    height: auto;
+
+    gap: 3px;
+}
+
+.dashboard-content .summary-grid .summary-copy strong {
+    padding: 0;
+    height: auto;
+
+    font-size: clamp(22px, 2.54dvh, 26px);
+    line-height: 1.2;
+}
+
+.dashboard-content .summary-grid .summary-copy > span {
+    width: 100%;
+    height: auto;
+    min-height: 0;
+
+    padding: 0;
+
+    font-size: clamp(10px, 1.17dvh, 12px);
+    line-height: 1.4;
+
+    /* Teks panjang tidak keluar dari kartu */
+    white-space: normal;
+    overflow-wrap: break-word;
+}
+
+/* Zoom ekstrem: tetap satu baris, boleh geser
+   horizontal di dalam area statistik saja. */
+@media (max-width: 580px) {
+    .dashboard-content .summary-grid {
+        grid-template-columns: repeat(4, minmax(145px, 1fr));
+        overflow-x: auto;
+        padding-bottom: 5px;
+    }
+}
+
+/* ============================================================
+   C. EMPTY / NOT FOUND / ERROR / LOADING
+   ============================================================ */
+
+/* Semua kondisi menggunakan area fleksibel.
+   Menggantikan min-height 629px dari CSS lama. */
+
+.report-panel > :is(
+    #adminEmptyState,
+    #adminNotFoundState,
+    #adminErrorState,
+    #adminLoadingState
+):not([hidden]) {
+    box-sizing: border-box;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    flex: 1 1 0%;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+
+    margin: 0;
+    padding: 16px;
+
+    background: #FFFFFF;
+    border-top: 1px solid #D9D9D9;
+    text-align: center;
+}
+
+/* Saat kondisi kosong / pencarian tanpa hasil tampil,
+   panel menyesuaikan tinggi layar, bukan 679px. */
+
+@media (min-width: 801px) {
+    .admin-main:has(
+        .report-panel > :is(
+            #adminEmptyState,
+            #adminNotFoundState,
+            #adminErrorState,
+            #adminLoadingState
+        ):not([hidden])
+    ) {
+        height: 100dvh;
+        min-height: 0;
+    }
+
+    .admin-main:has(
+        .report-panel > :is(
+            #adminEmptyState,
+            #adminNotFoundState,
+            #adminErrorState,
+            #adminLoadingState
+        ):not([hidden])
+    ) > .dashboard-content {
+        flex: 1 1 0%;
+        min-height: 0;
+    }
+
+    .admin-main:has(
+        .report-panel > :is(
+            #adminEmptyState,
+            #adminNotFoundState,
+            #adminErrorState,
+            #adminLoadingState
+        ):not([hidden])
+    ) .report-panel {
+        flex: 1 1 0%;
+        min-height: 0;
+        overflow: hidden;
+    }
+}
+
+/* IKON — ukuran mengikuti proporsi Figma */
+
+.report-panel #adminEmptyState .empty-state-icon,
+.report-panel #adminNotFoundState .admin-state__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: clamp(80px, 8.9dvh, 91px);
+    height: clamp(83px, 9.18dvh, 94px);
+
+    flex: 0 0 auto;
+    padding: 0;
+    margin: 0 0 15px;
+
+    background: transparent;
+    border: none;
+}
+
+.report-panel #adminEmptyState .empty-state-icon svg,
+.report-panel #adminNotFoundState .admin-state__icon svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* JUDUL DAN DESKRIPSI EMPTY */
+
+.report-panel #adminEmptyState h2 {
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    min-height: 0;
+
+    margin: 0 0 5px;
+    padding: 0;
+
+    font-family: 'Poppins', sans-serif;
+    font-weight: 700;
+    font-size: clamp(18px, 1.95dvh, 20px);
+    line-height: 1.5;
+
+    color: #000000;
+    text-align: center;
+}
+
+.report-panel #adminEmptyState p {
+    width: min(222px, 100%);
+    height: auto;
+    min-height: 0;
+
+    margin: 0;
+    padding: 0;
+
+    font-size: clamp(12px, 1.37dvh, 14px);
+    line-height: 1.5;
+
+    color: #000000;
+    text-align: center;
+}
+
+/* PENGADUAN TIDAK DITEMUKAN */
+
+/* Menghapus tinggi tetap konten not found */
+#adminNotFoundState .admin-state__content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    width: min(321px, 100%);
+    max-width: 100%;
+
+    height: auto;
+    min-height: 0;
+
+    margin: 0;
+    padding: 0;
+    gap: clamp(12px, 1.46dvh, 15px);
+}
+
+#adminNotFoundState .admin-state__text {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    width: min(321px, 100%);
+    height: auto;
+    gap: 5px;
+}
+
+/* Mendukung struktur judul h2 maupun h3 */
+#adminNotFoundState h2,
+#adminNotFoundState h3 {
+    width: 100%;
+    height: auto;
+    min-height: 0;
+
+    margin: 0 0 5px;
+    padding: 0;
+
+    font-family: 'Poppins', sans-serif;
+    font-size: clamp(18px, 1.95dvh, 20px);
+    font-weight: 700;
+    line-height: 1.5;
+
+    color: #000000;
+    text-align: center;
+}
+
+#adminNotFoundState p {
+    width: min(276px, 100%);
+    max-width: 100%;
+    height: auto;
+    min-height: 0;
+
+    margin: 0;
+    padding: 0;
+
+    font-family: 'Poppins', sans-serif;
+    font-size: clamp(12px, 1.37dvh, 14px);
+    font-weight: 400;
+    line-height: 1.5;
+
+    color: #000000;
+    text-align: center;
+
+    white-space: normal;
+    overflow-wrap: break-word;
+}
+
+/* Jangan biarkan state tersembunyi memakan ruang */
+.report-panel [hidden] {
+    display: none !important;
+}
+
+
+/* ============================================================
+   LOADING STATE — FIGMA RESPONSIVE
+   Hanya memengaruhi #adminLoadingState
+   ============================================================ */
+
+/* Area putih di bawah toolbar */
+.report-panel #adminLoadingState:not([hidden]) {
+    box-sizing: border-box;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    flex: 1 1 0%;
+
+    width: 100%;
+    height: auto;
+    min-height: 0;
+
+    padding: 16px;
+    margin: 0;
+
+    background: #FFFFFF;
+    border-top: 1px solid #D9D9D9;
+
+    text-align: center;
+}
+
+/* Frame 780 — Icon dan teks */
+#adminLoadingState .loading-figma-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    width: min(242px, 100%);
+    height: auto;
+
+    padding: 0;
+    margin: 0;
+    gap: 15px;
+}
+
+/* Icon Figma: 91 x 94 px
+   Disesuaikan secara halus pada laptop pendek */
+#adminLoadingState .loading-figma-icon {
+    display: block;
+
+    width: clamp(80px, 8.9dvh, 91px);
+    height: clamp(83px, 9.18dvh, 94px);
+
+    flex-shrink: 0;
+    overflow: visible;
+}
+
+/* Hanya lingkaran dalam yang berputar */
+#adminLoadingState .loading-figma-spinner {
+    transform-box: view-box;
+    transform-origin: 50% 50%;
+
+    animation: figmaLoadingSpin 1.1s linear infinite;
+}
+
+@keyframes figmaLoadingSpin {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Frame teks — judul dan deskripsi */
+#adminLoadingState .loading-figma-text {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    height: auto;
+
+    gap: 5px;
+    padding: 0;
+    margin: 0;
+}
+
+/* Loading... */
+#adminLoadingState .loading-figma-text h2 {
+    width: 100%;
+    height: auto;
+
+    padding: 0;
+    margin: 0;
+
+    font-family: 'Poppins', sans-serif;
+    font-size: clamp(18px, 1.95dvh, 20px);
+    font-weight: 700;
+    line-height: 1.5;
+
+    color: #000000;
+    text-align: center;
+}
+
+/* Mohon tunggu sebentar... */
+#adminLoadingState .loading-figma-text p {
+    width: min(222px, 100%);
+    height: auto;
+
+    padding: 0;
+    margin: 0;
+
+    font-family: 'Poppins', sans-serif;
+    font-size: clamp(12px, 1.37dvh, 14px);
+    font-weight: 400;
+    line-height: 1.5;
+
+    color: #000000;
+    text-align: center;
+}
+
+/* Menghormati pengaturan pengurangan animasi */
+@media (prefers-reduced-motion: reduce) {
+    #adminLoadingState .loading-figma-spinner {
+        animation: none;
+    }
+}
+
+/* State tersembunyi tidak mengambil ruang */
+#adminLoadingState[hidden] {
+    display: none !important;
+}

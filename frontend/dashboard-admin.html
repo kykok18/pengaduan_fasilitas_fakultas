@@ -599,38 +599,106 @@
                     </div>
 
 
-                    <!-- =================================
-                         KONDISI LOADING
-                    ================================== -->
-                    <div
-                        class="dashboard-state loading-state"
-                        id="adminLoadingState"
-                        role="status"
-                        aria-live="polite"
-                        hidden
-                    >
-                        <span
-                            class="loading-spinner"
-                            aria-hidden="true"
-                        ></span>
+                    
+<!-- ======================================================
+     LOADING PENGADUAN — SESUAI FIGMA
+     ====================================================== -->
 
-                        <h2>Memuat Dashboard</h2>
+<!-- STATE LOADING — dikontrol oleh dashboard-admin.js -->
+<div
+    id="adminLoadingState"
+    class="dashboard-state loading-state"
+    role="status"
+    aria-live="polite"
+    hidden
+>
+    <div class="loading-figma-content">
 
-                        <p>
-                            Mohon tunggu, data pengaduan
-                            sedang diambil dari server.
-                        </p>
+    <!-- Icon Loading asli Figma -->
+    <svg
+        class="loading-figma-icon"
+        width="91"
+        height="94"
+        viewBox="0 0 91 94"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+    >
 
-                        <div
-                            class="skeleton-list"
-                            aria-hidden="true"
-                        >
-                            <span></span>
-                            <span></span>
-                            <span></span>
-                        </div>
-                    </div>
+        <!-- Lingkaran luar: tetap diam -->
+        <ellipse
+            cx="45.5"
+            cy="47"
+            rx="44.5"
+            ry="46"
+            stroke="#0B5E3B"
+            stroke-width="1"
+        />
 
+        <!-- Bagian dalam: berputar saat loading -->
+        <g class="loading-figma-spinner">
+
+            <use
+                href="#loading-ring-shape"
+                fill="#D9D9D9"
+            />
+
+            <use
+                href="#loading-ring-shape"
+                fill="url(#loading-ring-gradient)"
+                fill-opacity="0.2"
+            />
+
+            <!-- Lengkungan hijau dari Figma -->
+            <path
+                d="M47.5 64.0376C47.5 65.1214 48.3812 66.0111 49.4585 65.8931C51.7235 65.6452 53.9271 64.9688 55.9494 63.8936C58.5511 62.5105 60.7734 60.5099 62.4214 58.0674C64.0693 55.6249 65.0925 52.8153 65.401 49.885C65.6409 47.6072 65.4432 45.3107 64.8252 43.1176C64.5312 42.0744 63.3764 41.5904 62.3714 41.9961C61.3664 42.4018 60.8952 43.5441 61.1573 44.5957C61.5534 46.1846 61.6704 47.8355 61.4978 49.474C61.2565 51.7653 60.4565 53.9624 59.1679 55.8723C57.8792 57.7822 56.1415 59.3466 54.1071 60.4281C52.6523 61.2015 51.0777 61.7111 49.4561 61.9386C48.3828 62.0893 47.5 62.9538 47.5 64.0376Z"
+                fill="#0B5E3B"
+            />
+
+        </g>
+
+        <defs>
+            <linearGradient
+                id="loading-ring-gradient"
+                x1="45.5"
+                y1="27"
+                x2="45.5"
+                y2="67"
+                gradientUnits="userSpaceOnUse"
+            >
+                <stop
+                    stop-color="#0B5E3B"
+                    stop-opacity="0"
+                />
+                <stop
+                    offset="1"
+                    stop-color="#0B5E3B"
+                />
+            </linearGradient>
+
+            <path
+                id="loading-ring-shape"
+                d="M65.5 47C65.5 58.0457 56.5457 67 45.5 67C34.4543 67 25.5 58.0457 25.5 47C25.5 35.9543 34.4543 27 45.5 27C56.5457 27 65.5 35.9543 65.5 47ZM29.8609 47C29.8609 55.6373 36.8627 62.6391 45.5 62.6391C54.1373 62.6391 61.1391 55.6373 61.1391 47C61.1391 38.3627 54.1373 31.3609 45.5 31.3609C36.8627 31.3609 29.8609 38.3627 29.8609 47Z"
+            />
+        </defs>
+
+    </svg>
+
+    <!-- Teks sesuai Figma -->
+    <div class="loading-figma-text">
+
+        <h2>Loading...</h2>
+
+        <p>
+            Mohon tunggu sebentar, data pengaduan
+            sedang dimuat.
+        </p>
+
+    </div>
+
+</div>
+
+</div> <!-- Penutup adminLoadingState -->
 
                     <!-- =================================
                          KONDISI GAGAL MEMUAT

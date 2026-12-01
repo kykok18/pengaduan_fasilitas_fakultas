@@ -143,7 +143,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
        Sesuaikan dengan keputusan resmi tim.
     */
-    const BLOCK_GRAVE_IN_PASSWORD = true;
 
     // Mengenali emoji, termasuk emoji gabungan.
     const emojiPattern =
@@ -155,26 +154,44 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     // Menghapus karakter yang tidak diperbolehkan.
-    function removeForbiddenCharacters(field, text) {
+    
+/* ========================================================
+   REVISI SQA — BLOKIR EMOJI DAN AKSEN GRAVE
+   Berlaku pada E-mail dan Password.
+   Karakter ditolak tanpa menampilkan field error.
+   ======================================================== */
 
-        let cleaned = Array.from(
-            emojiSegmenter.segment(text),
-            item => item.segment
-        )
-        .filter(character => !emojiPattern.test(character))
-        .join("");
+// Backtick, modifier grave, fullwidth grave,
+// combining grave dan combining grave tone mark.
+const graveAccentPattern = /[`\u02CB\uFF40\u0300\u0340]/u;
 
-        // Grave accent dilarang pada email.
-        // Pada password, mengikuti konfigurasi tim.
-        if (
-            field === emailInput ||
-            (field === passwordInput && BLOCK_GRAVE_IN_PASSWORD)
-        ) {
-            cleaned = cleaned.replace(/`/g, "");
-        }
+// Termasuk huruf yang menggunakan aksen grave,
+// misalnya à, è, ì, ò, ù dan versi kapitalnya.
+function containsGraveAccent(character) {
+    return (
+        graveAccentPattern.test(character) ||
+        character.normalize("NFD").includes("\u0300")
+    );
+}
 
-        return cleaned;
-    }
+// Menghapus karakter yang tidak diperbolehkan.
+function removeForbiddenCharacters(field, text) {
+
+    return Array.from(
+        emojiSegmenter.segment(text),
+        item => item.segment
+    )
+    .filter(character => {
+        return (
+            !emojiPattern.test(character) &&
+            !containsGraveAccent(character)
+        );
+    })
+    .join("");
+}
+
+// Menandai event input yang hanya berisi karakter terlarang.
+const blockedInputEvents = new WeakSet();
 
     // Terapkan aturan pada kedua input.
     [emailInput, passwordInput].forEach(field => {
@@ -231,6 +248,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
             if (original === cleaned) return;
 
+            // Jangan tampilkan error akibat karakter yang diblokir.
+blockedInputEvents.add(field);
+
             // Pertahankan posisi kursor.
             const cursor = field.selectionStart ?? original.length;
 
@@ -273,24 +293,46 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
 
+
     // ========================================================
-    // 3. NOTIFIKASI LOGIN ADMIN
+    // 3. PENGATURAN DURASI NOTIFIKASI
+    // REVISI SQA — SEMUA NOTIFIKASI SELAMA 5 DETIK
+    // KECUALI LOGIN BERHASIL
     // ========================================================
 
-    // Menyembunyikan notifikasi sebelumnya.
+    const NOTIFICATION_DURATION = 5000;
+
+    // Menyimpan timer notifikasi yang sedang berjalan.
+    let notificationTimer = null;
+
+    // Membatalkan timer sebelumnya agar tidak bertabrakan.
+    function clearNotificationTimer() {
+        if (notificationTimer !== null) {
+            window.clearTimeout(notificationTimer);
+            notificationTimer = null;
+        }
+    }
+
+    // Sembunyikan semua notifikasi selain Login Berhasil.
     function hideMessage() {
+        clearNotificationTimer();
+
         loginMessage.hidden = true;
         loginMessage.textContent = "";
         loginMessage.classList.remove("is-success");
 
         errorToast.hidden = true;
         serverErrorToast.hidden = true;
+        offlineToast.hidden = true;
+    }
 
-        // Notifikasi offline tidak dihilangkan
-        // jika koneksi masih terputus.
-        if (navigator.onLine) {
-            offlineToast.hidden = true;
-        }
+    // Mulai hitung 5 detik setelah notifikasi muncul.
+    function startNotificationTimer() {
+        clearNotificationTimer();
+
+        notificationTimer = window.setTimeout(() => {
+            hideMessage();
+        }, NOTIFICATION_DURATION);
     }
 
 
@@ -302,9 +344,13 @@ document.addEventListener("DOMContentLoaded", () => {
         hideMessage();
 
         errorToastText.textContent =
-            message || "Mohon untuk mengisi E-mail dan password dengan benar.";
+            message ||
+            "Mohon untuk mengisi E-mail dan password dengan benar.";
 
         errorToast.hidden = false;
+
+        // Hilang otomatis setelah 5 detik.
+        startNotificationTimer();
     }
 
 
@@ -319,6 +365,9 @@ document.addEventListener("DOMContentLoaded", () => {
             "Terjadi kesalahan pada sistem. Silakan coba lagi.";
 
         serverErrorToast.hidden = false;
+
+        // Hilang otomatis setelah 5 detik.
+        startNotificationTimer();
     }
 
 
@@ -327,33 +376,32 @@ document.addEventListener("DOMContentLoaded", () => {
     // ========================================================
 
     function showOfflineMessage() {
-        loginMessage.hidden = true;
-        loginMessage.textContent = "";
-
-        errorToast.hidden = true;
-        serverErrorToast.hidden = true;
+        hideMessage();
 
         offlineToastText.textContent =
             "Periksa koneksi internet Anda. Silakan coba lagi.";
 
         offlineToast.hidden = false;
+
+        // Hilang otomatis setelah 5 detik,
+        // meskipun koneksi belum kembali.
+        startNotificationTimer();
     }
 
-    // Mendengarkan perubahan koneksi dari offline-support.js.
+
+    // Mendengarkan perubahan koneksi menjadi offline.
     window.addEventListener("fitk:offline", () => {
         showOfflineMessage();
     });
 
-    // Ketika koneksi kembali, sembunyikan notifikasi offline.
-    window.addEventListener("fitk:online", () => {
-        offlineToast.hidden = true;
-    });
+    // Saat koneksi kembali, jangan langsung menghilangkan
+    // notifikasi karena durasinya harus tetap 5 detik.
+    // Timer yang berjalan akan menghilangkannya otomatis.
 
-    // Periksa kondisi koneksi ketika halaman dibuka.
+    // Periksa koneksi saat halaman pertama dibuka.
     if (!navigator.onLine) {
         showOfflineMessage();
     }
-
 
 
     // ========================================================
@@ -554,16 +602,6 @@ if (emojiPattern.test(password)) {
     return false;
 }
 
-// Grave accent mengikuti ketentuan tim.
-if (
-    BLOCK_GRAVE_IN_PASSWORD &&
-    password.includes("`")
-) {
-    showPasswordError(
-        "Password mengandung karakter tidak diperbolehkan."
-    );
-    return false;
-}
 
         // Password yang hanya berisi spasi dianggap kosong.
         // Tidak mengubah password asli yang diketik pengguna.
@@ -684,10 +722,10 @@ if (
 
     // Saat pengguna mengetik email.
     emailInput.addEventListener("input", () => {
+        if (blockedInputEvents.delete(emailInput)) return;
         emailHasBeenTouched = true;
 
         validateEmailRealtime(true);
-        hideMessage();
     });
 
     // Saat nilai email berubah.
@@ -732,27 +770,57 @@ if (
     // WPFF-122
     // ========================================================
 
-    // Saat pengguna mengetik password.
-    passwordInput.addEventListener("input", () => {
+    
+/* ========================================================
+   REVISI SQA — EMOJI DIBLOKIR TANPA MEMUNCULKAN ERROR
+   ======================================================== */
 
-        // Tandai bahwa password sudah pernah diisi.
-        passwordHasBeenTouched = true;
+// Menyimpan nilai password terakhir yang diterima.
+let lastAcceptedPasswordValue = passwordInput.value;
 
-        // Periksa kembali kesalahan password.
+passwordInput.addEventListener("input", () => {
+if (blockedInputEvents.delete(passwordInput)) return;
+    // Nilai ini sudah dibersihkan oleh pemblokiran
+    // emoji yang berada di bagian atas file.
+    const currentPassword = passwordInput.value;
+
+    // Jika emoji diblokir, nilai password tidak berubah.
+    // Jangan anggap sebagai input baru dan jangan
+    // tampilkan "Password wajib diisi".
+    if (currentPassword === lastAcceptedPasswordValue) {
+        return;
+    }
+
+    // Simpan perubahan yang benar-benar diterima.
+    lastAcceptedPasswordValue = currentPassword;
+
+    // Tandai interaksi hanya jika nilai berubah.
+    passwordHasBeenTouched = true;
+
+    // Validasi tetap berjalan untuk input yang diterima.
+    // Termasuk ketika pengguna menghapus password
+    // atau hanya memasukkan karakter spasi.
+    validatePasswordRealtime(true);
+});
+
+
+    
+// Saat pengguna keluar dari kolom password.
+passwordInput.addEventListener("blur", (event) => {
+
+    // Klik ikon mata bukan aktivitas pengisian password.
+    // Jangan memunculkan error hanya karena ikon diklik.
+    if (event.relatedTarget === togglePassword) {
+        return;
+    }
+
+    // Validasi hanya jika sudah ada interaksi
+    // atau pengguna sudah mencoba Login.
+    if (passwordHasBeenTouched || hasAttemptedLogin) {
         validatePasswordRealtime(true);
+    }
+});
 
-        // Hapus notifikasi login sebelumnya.
-        hideMessage();
-    });
-
-    // Saat pengguna keluar dari kolom password.
-    passwordInput.addEventListener("blur", () => {
-
-        // Tetap periksa error yang pernah muncul.
-        if (passwordHasBeenTouched || hasAttemptedLogin) {
-            validatePasswordRealtime(true);
-        }
-    });
 
 
     // ========================================================
