@@ -132,15 +132,6 @@ class AuthController
             errorResponse("Terjadi kesalahan pada server", 500);
         }
 
-        if ($user === null) {
-            errorResponse("Email atau password salah", 401);
-        }
-
-        // Verifikasi password
-        if (!verifyPassword($password, $user['password'])) {
-            errorResponse("Email atau password salah", 401);
-        }
-
         // Mulai session dengan konfigurasi keamanan.
         if (!startSecureSession()) {
             errorResponse("Gagal memulai session", 500);
