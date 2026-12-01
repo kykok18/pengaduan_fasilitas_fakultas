@@ -2780,3 +2780,104 @@ body {
 #adminLoginButton:not(:disabled):hover {
     background: #08492E;
 }
+
+
+/* ============================================================
+   LOGIN ADMIN — RESPONSIVE LAPTOP SQA
+
+   Hanya aktif pada laptop dengan viewport lebih kecil.
+   Tampilan desktop 1536px tetap dipertahankan.
+
+   Tidak mengubah SVG, HTML, atau JavaScript.
+   ============================================================ */
+
+@media (min-width: 761px) and (max-width: 1450px) and (max-height: 850px) {
+
+    /* PANEL KIRI — LOGO DAN IDENTITAS */
+
+    .admin-brand-content {
+        width: min(440px, calc(100% - 60px));
+        gap: 18px;
+    }
+
+    .admin-brand-logo {
+        width: 200px;
+        height: 178px;
+    }
+
+    .admin-brand-logo img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+
+    .admin-brand-text h2,
+    .admin-brand-text p {
+        font-size: 18px;
+        line-height: 27px;
+    }
+
+    /* PANEL KANAN — FORM LOGIN */
+
+    .admin-form-container {
+        width: min(470px, calc(100% - 80px));
+        max-width: 100%;
+        gap: 30px;
+    }
+
+    /* JUDUL DAN SUBJUDUL */
+
+    .admin-login-header {
+        gap: 6px;
+        min-height: 0;
+    }
+
+    .admin-login-header h1 {
+        font-size: 28px;
+        line-height: 40px;
+    }
+
+    .admin-login-header p {
+        font-size: 16px;
+        line-height: 24px;
+    }
+
+    /* JARAK ANTAR FORM */
+
+    .admin-login-form,
+    .admin-login-form:has(
+        .admin-field-error:not([hidden])
+    ) {
+        gap: 30px;
+    }
+
+    .admin-fields,
+    .admin-fields:has(
+        .admin-field-error:not([hidden])
+    ) {
+        gap: 28px;
+    }
+
+    /* LABEL */
+
+    .admin-form-group label {
+        height: 30px;
+        font-size: 12px;
+    }
+
+    /* INPUT */
+
+    .admin-form-group > input,
+    .admin-password-wrapper {
+        height: 46px;
+        min-height: 46px;
+    }
+
+    /* TOMBOL LOGIN */
+
+    .admin-login-button {
+        height: 46px;
+        min-height: 46px;
+        font-size: 16px;
+    }
+}
