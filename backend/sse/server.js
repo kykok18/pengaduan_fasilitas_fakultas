@@ -168,15 +168,19 @@ async function handlePublish(req, res) {
     const totalComments = Number(payload?.total_komentar);
     const commentId = Number(comment?.id_komentar);
 
-    if (
-        !Number.isSafeInteger(complaintId) || complaintId <= 0 ||
-        !Number.isSafeInteger(commentId) || commentId <= 0 ||
-        !Number.isSafeInteger(totalComments) || totalComments < 0 ||
-        !comment ||
-        typeof comment.nama !== 'string' ||
-        typeof comment.isi_komentar !== 'string' ||
-        typeof comment.created_at !== 'string'
-    ) {
+    const validation = {
+        complaintIdValid: Number.isSafeInteger(complaintId) && complaintId > 0,
+        commentIdValid: Number.isSafeInteger(commentId) && commentId > 0,
+        totalCommentsValid: Number.isSafeInteger(totalComments) && totalComments >= 0,
+        commentObjectValid: Boolean(comment && typeof comment === 'object' && !Array.isArray(comment)),
+        namaValid: typeof comment?.nama === 'string',
+        isiKomentarValid: typeof comment?.isi_komentar === 'string',
+        createdAtValid: typeof comment?.created_at === 'string'
+    };
+
+    if (Object.values(validation).some(valid => !valid)) {
+        console.error('[SSE] Payload validation failed:', JSON.stringify(validation));
+
         return sendJson(res, 400, {
             status: 'error',
             message: 'Struktur event komentar tidak valid'
