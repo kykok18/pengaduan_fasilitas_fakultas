@@ -4062,10 +4062,7 @@ button {
     cursor: pointer;
 }
 
-/* Interaksi tombol */
-#adminErrorState .admin-state__retry:hover {
-    background: #084B30;
-}
+
 
 #adminErrorState .admin-state__retry:focus-visible {
     outline: 2px solid #0B5E3B;
@@ -4244,9 +4241,7 @@ button {
     cursor: pointer;
 }
 
-#adminErrorState #adminRetryButton:hover {
-    background: #084B30;
-}
+
 
 #adminErrorState[hidden] {
     display: none !important;
@@ -4406,9 +4401,6 @@ button {
     cursor: pointer;
 }
 
-#adminErrorState #adminRetryButton:hover {
-    background: #084B30;
-}
 
 #adminErrorState #adminRetryButton:focus-visible {
     outline: 2px solid #0B5E3B;
@@ -4515,9 +4507,7 @@ button {
     border-bottom: 1px solid #D9D9D9;
 }
 
-.report-panel .admin-report-row:hover {
-    background: #F8FCF9;
-}
+
 
 .report-panel .admin-report-row:focus-visible {
     outline: 2px solid #0B5E3B;
