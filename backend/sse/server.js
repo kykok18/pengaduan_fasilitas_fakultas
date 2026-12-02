@@ -237,6 +237,18 @@ const server = http.createServer(async (req, res) => {
     });
 });
 
+server.on('clientError', (error, socket) => {
+    console.error(
+        '[SSE] HTTP parser error:',
+        error.code || '(tanpa kode)',
+        error.message
+    );
+
+    if (socket.writable) {
+        socket.end('HTTP/1.1 400 Bad Request\r\nConnection: close\r\n\r\n');
+    }
+});
+
 server.headersTimeout = 15_000;
 server.requestTimeout = 30_000;
 server.keepAliveTimeout = 5_000;
