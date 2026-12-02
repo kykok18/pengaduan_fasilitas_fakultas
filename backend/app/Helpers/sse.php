@@ -70,7 +70,12 @@ function publishKomentarSSE($id_pengaduan, $komentar, $total_komentar)
     }
 
     if ($httpCode !== 202) {
-        error_log('SSE publisher: Node mengembalikan HTTP ' . $httpCode);
+        error_log(
+            'SSE publisher: Node mengembalikan HTTP ' .
+            $httpCode .
+            '. Respons: ' .
+            substr((string) $response, 0, 300)
+        );
         return false;
     }
 
