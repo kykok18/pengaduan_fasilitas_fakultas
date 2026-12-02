@@ -1209,5 +1209,144 @@
 </script>
 
 
+/* ==========================================
+   CUSTOM ROW PER PAGE — FIGMA
+   ========================================== */
+
+document.addEventListener("DOMContentLoaded", () => {
+    const select = document.querySelector(
+        ".report-page-size select"
+    );
+
+    if (!select) return;
+    if (select.closest(".page-size-dropdown")) return;
+
+    const values = [10, 25, 50, 100];
+
+    // Ganti pilihan lama
+    select.replaceChildren();
+
+    values.forEach(value => {
+        const option = document.createElement("option");
+        option.value = String(value);
+        option.textContent = String(value);
+        select.appendChild(option);
+    });
+
+    select.value = "10";
+    select.classList.add("page-size-native");
+
+    // Buat pembungkus
+    const wrapper = document.createElement("div");
+    wrapper.className = "page-size-dropdown";
+
+    select.parentNode.insertBefore(wrapper, select);
+    wrapper.appendChild(select);
+
+    // Tombol dropdown
+    const trigger = document.createElement("button");
+    trigger.type = "button";
+    trigger.className = "page-size-trigger";
+    trigger.setAttribute("aria-expanded", "false");
+    trigger.setAttribute("aria-haspopup", "listbox");
+
+    const current = document.createElement("span");
+    current.textContent = select.value;
+
+    trigger.appendChild(current);
+
+    trigger.insertAdjacentHTML("beforeend", `
+        <svg viewBox="0 0 8 5" fill="none"
+             xmlns="http://www.w3.org/2000/svg">
+            <path d="M0.5 0.5L4 4L7.5 0.5"
+                  stroke="#000000"
+                  stroke-width="1"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"/>
+        </svg>
+    `);
+
+    // Daftar pilihan
+    const menu = document.createElement("div");
+    menu.className = "page-size-options";
+    menu.setAttribute("role", "listbox");
+    menu.setAttribute("aria-label", "Baris per halaman");
+
+    function closeMenu() {
+        wrapper.classList.remove("open");
+        trigger.setAttribute("aria-expanded", "false");
+    }
+
+    values.forEach(value => {
+        const item = document.createElement("button");
+
+        item.type = "button";
+        item.className = "page-size-option";
+        item.textContent = value;
+        item.setAttribute("role", "option");
+
+        item.addEventListener("click", () => {
+            select.value = String(value);
+
+            // Jalankan pagination lama
+            select.dispatchEvent(
+                new Event("change", { bubbles: true })
+            );
+
+            current.textContent = value;
+            updateSelected();
+            closeMenu();
+            trigger.focus();
+        });
+
+        menu.appendChild(item);
+    });
+
+    function updateSelected() {
+        current.textContent = select.value;
+
+        menu.querySelectorAll(".page-size-option")
+            .forEach(item => {
+                const active =
+                    item.textContent === select.value;
+
+                item.classList.toggle("selected", active);
+                item.setAttribute(
+                    "aria-selected",
+                    String(active)
+                );
+            });
+    }
+
+    wrapper.appendChild(trigger);
+    wrapper.appendChild(menu);
+
+    trigger.addEventListener("click", () => {
+        const isOpen = wrapper.classList.toggle("open");
+        trigger.setAttribute(
+            "aria-expanded",
+            String(isOpen)
+        );
+    });
+
+    document.addEventListener("click", event => {
+        if (!wrapper.contains(event.target)) {
+            closeMenu();
+        }
+    });
+
+    wrapper.addEventListener("keydown", event => {
+        if (event.key === "Escape") {
+            closeMenu();
+            trigger.focus();
+        }
+    });
+
+    select.addEventListener("change", updateSelected);
+
+    updateSelected();
+});
+
+
 </body>
 </html>

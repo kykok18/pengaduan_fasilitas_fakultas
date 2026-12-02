@@ -4816,51 +4816,134 @@ button {
     white-space: nowrap;
 }
 
-/* Dropdown Row per page — 70 × 32 px */
-.report-page-size select {
-    box-sizing: border-box;
 
-    display: block;
+/* ==========================================
+   ROW PER PAGE — FIGMA FRAME 1313
+   ========================================== */
+
+.report-page-size {
+    display: flex;
+    align-items: center;
+    width: 252px;
+    height: 44px;
+    gap: 6px;
+}
+
+/* Pembungkus dropdown */
+.report-page-size .page-size-dropdown {
+    position: relative;
+    width: 70px;
+    height: 32px;
+    flex: 0 0 70px;
+}
+
+/* Select asli tetap untuk fungsi pagination */
+.report-page-size select.page-size-native {
+    display: none;
+}
+
+/* Tombol dropdown 70 × 32 */
+.page-size-trigger {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
 
     width: 70px;
     height: 32px;
 
-    flex: 0 0 70px;
-
-    padding: 0 28px 0 10px;
+    padding: 0 10px;
     margin: 0;
 
-    background-color: #FFFFFF;
-
-    /* Panah dropdown mengikuti bentuk Figma */
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5' viewBox='0 0 8 5' fill='none'%3E%3Cpath d='M0.5 0.5L4 4L7.5 0.5' stroke='%23000000' stroke-width='1' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 18px center;
-    background-size: 8px 5px;
-
+    background: #FFFFFF;
     border: 1px solid #D9D9D9;
     border-radius: 6px;
-
-    appearance: none;
-    -webkit-appearance: none;
 
     font-family: 'Poppins', sans-serif;
     font-size: 16px;
     font-weight: 400;
     line-height: 24px;
-
     color: #000000;
+
     cursor: pointer;
 }
 
-/* Dropdown tetap berwarna abu-abu saat diklik */
-.report-page-size select:focus,
-.report-page-size select:focus-visible,
-.report-page-size select:active {
-    outline: none;
-    box-shadow: none;
-    border: 1px solid #D9D9D9;
+/* Panah */
+.page-size-trigger svg {
+    width: 8px;
+    height: 5px;
+    flex-shrink: 0;
 }
+
+/* Menu terbuka 70 × 132 */
+.page-size-options {
+    box-sizing: border-box;
+    position: absolute;
+
+    bottom: 32px;
+    left: 0;
+
+    display: none;
+    flex-direction: column;
+
+    width: 70px;
+    height: 132px;
+    padding: 10px;
+
+    background: #FFFFFF;
+    border: 1px solid #D9D9D9;
+    border-radius: 6px;
+
+    z-index: 100;
+}
+
+/* Tampilkan saat dibuka */
+.page-size-dropdown.open .page-size-options {
+    display: flex;
+}
+
+/* Setiap pilihan */
+.page-size-option {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+
+    width: 48px;
+    height: 28px;
+    min-height: 28px;
+
+    padding: 0;
+    margin: 0;
+
+    background: transparent;
+    border: none;
+    border-radius: 0;
+
+    font-family: 'Poppins', sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 21px;
+    text-align: left;
+    color: #000000;
+
+    cursor: pointer;
+}
+
+/* Tidak menggunakan warna biru bawaan */
+.page-size-option:hover,
+.page-size-option.selected {
+    background: transparent;
+    color: #000000;
+}
+
+/* Fokus keyboard */
+.page-size-trigger:focus-visible,
+.page-size-option:focus-visible {
+    outline: 2px solid #0B5E3B;
+    outline-offset: 1px;
+}
+
 
 
 /* ============================================================
