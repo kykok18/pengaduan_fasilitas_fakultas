@@ -1,0 +1,78 @@
+<?php
+
+/**
+ * Mengirim event komentar baru ke Node.js SSE.
+ *
+ * Best effort:
+ * Kegagalan SSE tidak boleh menggagalkan penyimpanan komentar.
+ */
+function publishKomentarSSE($id_pengaduan, $komentar, $total_komentar)
+{
+    if (!function_exists('curl_init')) {
+        error_log('SSE publisher: ekstensi cURL tidak tersedia.');
+        return false;
+    }
+
+    $url = getenv('SSE_INTERNAL_URL')
+        ?: 'http://127.0.0.1:3001/internal/publish';
+
+    $secret = getenv('SSE_INTERNAL_SECRET') ?: '';
+
+    if ($secret === '') {
+        error_log('SSE publisher: secret internal belum dikonfigurasi.');
+        return false;
+    }
+
+    $payload = json_encode(
+        [
+            'id_pengaduan' => (int) $id_pengaduan,
+            'komentar' => $komentar,
+            'total_komentar' => (int) $total_komentar
+        ],
+        JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE
+    );
+
+    if ($payload === false) {
+        error_log('SSE publisher: gagal membentuk payload JSON.');
+        return false;
+    }
+
+    $ch = curl_init($url);
+
+    if ($ch === false) {
+        error_log('SSE publisher: gagal membuat koneksi cURL.');
+        return false;
+    }
+
+    curl_setopt_array($ch, [
+        CURLOPT_POST => true,
+        CURLOPT_POSTFIELDS => $payload,
+        CURLOPT_HTTPHEADER => [
+            'Content-Type: application/json',
+            'X-Internal-Secret: ' . $secret
+        ],
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_CONNECTTIMEOUT_MS => 500,
+        CURLOPT_TIMEOUT_MS => 1500,
+        CURLOPT_NOSIGNAL => true,
+        CURLOPT_FOLLOWLOCATION => false
+    ]);
+
+    $response = curl_exec($ch);
+    $httpCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $curlError = curl_error($ch);
+
+    curl_close($ch);
+
+    if ($response === false) {
+        error_log('SSE publisher: koneksi gagal. ' . $curlError);
+        return false;
+    }
+
+    if ($httpCode !== 202) {
+        error_log('SSE publisher: Node mengembalikan HTTP ' . $httpCode);
+        return false;
+    }
+
+    return true;
+}

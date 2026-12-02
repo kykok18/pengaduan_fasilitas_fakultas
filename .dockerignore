@@ -1,14 +1,26 @@
+# Environment dan rahasia
 .env
 .env.*
 !.env.example
 
+# Git
 .git
 .gitignore
 
+# Dependensi frontend
 node_modules/
 frontend/node_modules/
 
+# Upload lokal dan data pengujian
+uploads/
+postman/
+.postman/
+documents/
 
+# Backup Docker
+Dockerfile.backup-*
+
+# File sementara
 *.log
 *.tmp
 *.swp

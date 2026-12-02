@@ -58,7 +58,7 @@ class Komentar
      * Mengambil daftar komentar suatu pengaduan beserta nama penulis.
      * Urutan sama dengan komentar pada Detail Pengaduan.
      */
-    public function getDaftarKomentar($id_pengaduan)
+    public function getDaftarKomentar($id_pengaduan, $after_id = null)
     {
         $query = "
             SELECT
@@ -70,8 +70,13 @@ class Komentar
             INNER JOIN users u
                 ON k.id_user = u.id_user
             WHERE k.id_pengaduan = ?
-            ORDER BY k.created_at ASC, k.id_komentar ASC
         ";
+
+        if ($after_id !== null) {
+            $query .= " AND k.id_komentar > ?";
+        }
+
+        $query .= " ORDER BY k.id_komentar ASC";
 
         $stmt = mysqli_prepare($this->conn, $query);
 
@@ -80,7 +85,11 @@ class Komentar
             return false;
         }
 
-        mysqli_stmt_bind_param($stmt, 'i', $id_pengaduan);
+        if ($after_id !== null) {
+            mysqli_stmt_bind_param($stmt, 'ii', $id_pengaduan, $after_id);
+        } else {
+            mysqli_stmt_bind_param($stmt, 'i', $id_pengaduan);
+        }
 
         if (!mysqli_stmt_execute($stmt)) {
             error_log('Gagal mengambil daftar komentar: ' . mysqli_stmt_error($stmt));
