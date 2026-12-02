@@ -117,12 +117,21 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Menyamakan penulisan status Backend.
     // Contoh: dalam_perbaikan menjadi dalam perbaikan.
-    const normalStatus = (value) =>
-        String(value ?? "")
-            .toLowerCase()
-            .trim()
-            .replace(/_/g, " ")
-            .replace(/\s+/g, " ");
+    
+const normalStatus = (value) => {
+    const status = String(value ?? "")
+        .toLowerCase()
+        .trim()
+        .replace(/_/g, " ")
+        .replace(/\s+/g, " ");
+
+    if (status === "diproses") {
+        return "dalam perbaikan";
+    }
+
+    return status;
+};
+
 
 function showPanel(type) {
 
