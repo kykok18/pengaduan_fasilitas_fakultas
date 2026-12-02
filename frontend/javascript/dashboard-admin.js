@@ -55,7 +55,6 @@ document.addEventListener("DOMContentLoaded", () => {
         avatar: $("adminInitial"),
         submitted: $("summaryDiajukan"),
 
-        logout: $("logoutBtn"),
         logoutModal: $("logoutModalOverlay"),
         logoutConfirm: $("btnConfirmLogout"),
         logoutCancel: $("btnCancelLogout"),

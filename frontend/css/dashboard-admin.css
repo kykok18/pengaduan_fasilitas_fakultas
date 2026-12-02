@@ -5762,3 +5762,18 @@ button {
     line-height: 15px;
     color: #FFFFFF;
 }
+
+
+/* ==========================================
+   LOGOUT — BELUM DIIMPLEMENTASIKAN
+   ========================================== */
+
+/* Sembunyikan modal konfirmasi */
+.logout-overlay {
+    display: none !important;
+}
+
+/* Tombol tetap terlihat di sidebar */
+.logout-button {
+    cursor: default;
+}
