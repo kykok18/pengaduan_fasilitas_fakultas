@@ -4,14 +4,14 @@
 
 ### Dokumentasi Sprint 5
 
-**Versi:** 1.8.0  
+**Versi:** 1.9.0
 **Backend:** PHP Native  
 **Database:** MySQL  
 **Autentikasi:** PHP Session  
 **Format response:** JSON  
 **Format upload:** multipart/form-data
 
-**Deskripsi:** Dokumen ini adalah kontrak antara frontend dan backend Sistem Pengaduan Fasilitas Fakultas. Isinya mendefinisikan endpoint API, format request dan response, aturan validasi, kode status HTTP, pesan error, mekanisme autentikasi session, serta skenario pengujian. Endpoint yang tercakup: registrasi, login, logout, dashboard, detail pengaduan, daftar fasilitas, pembuatan pengaduan, vote (upvote/downvote), komentar, riwayat pengaduan (daftar dan detail), login admin, dashboard admin (ringkasan, daftar pengaduan per status, dan pencarian), dan verifikasi pengaduan oleh admin (daftar pengaduan diajukan, penerimaan, dan penolakan).
+**Deskripsi:** Dokumen ini adalah kontrak antara frontend dan backend Sistem Pengaduan Fasilitas Fakultas. Isinya mendefinisikan endpoint API, format request dan response, aturan validasi, kode status HTTP, pesan error, mekanisme autentikasi session, serta skenario pengujian. Endpoint yang tercakup: registrasi, login, logout, dashboard, detail pengaduan, daftar fasilitas, pembuatan pengaduan, vote (upvote/downvote), komentar, riwayat pengaduan (daftar dan detail), login admin, dashboard admin (ringkasan, daftar pengaduan per status, dan pencarian), verifikasi pengaduan oleh admin (daftar pengaduan diajukan, penerimaan, dan penolakan), dan detail pengaduan untuk admin.
 
 ---
 
@@ -46,6 +46,7 @@ Base URL production harus disesuaikan dengan konfigurasi deployment aktual.
 | 13  | GET    | `/dashboard_admin.php`  | Data dashboard admin (ringkasan, daftar, pencarian)    | Admin | 15  |
 | 14  | GET    | `/verifikasi_pengaduan.php` | Daftar pengaduan berstatus diajukan untuk diverifikasi | Admin | 16  |
 | 15  | POST   | `/verifikasi_pengaduan.php` | Menerima atau menolak pengaduan diajukan            | Admin | 16  |
+| 16  | GET    | `/detail_pengaduan_admin.php` | Detail pengaduan untuk admin (data, vote, komentar)  | Admin | 17  |
 
 Kolom **Bab** menunjukkan bab yang menjelaskan endpoint tersebut. Nilai `Admin` pada kolom **Auth** berarti wajib login dengan akun ber-role `admin`.
 
@@ -1113,7 +1114,7 @@ Daftar status code umum ada pada subbab 2.3.
 - Identitas pengguna diambil dari `$_SESSION['id_user']`, bukan dari request.
 - Client tidak boleh mengirim atau menentukan `id_user`.
 - Konfigurasi cookie session mengikuti subbab 2.4.
-- Setelah logout, session lama tidak dapat dipakai untuk vote (lihat skenario 12 dan 13 pada subbab 18.8).
+- Setelah logout, session lama tidak dapat dipakai untuk vote (lihat skenario 12 dan 13 pada subbab 19.8).
 
 ## 11.12 Konsistensi Database
 
@@ -1154,7 +1155,7 @@ Proses vote berjalan dalam satu transaksi database dengan dua penguncian baris (
 | 2   | Constraint unik tabel `vote` | **Terkonfirmasi.** Skema `database/pengaduan_fasilitas_fakultasDB.sql` memuat `UNIQUE KEY uq_vote_user_pengaduan (id_pengaduan, id_user)`, foreign key ke `pengaduan` (`ON DELETE CASCADE`) dan ke `users` (`ON DELETE RESTRICT`)                                                                                                                                                                                                                                                                                                                                                            |
 | 3   | Hasil pengujian aktual       | Seluruh 15 request pada folder **07 Vote** memiliki contoh response tersimpan (6 November 2026 untuk request Vote). Pesan, status, dan struktur `data` pada contoh tersebut cocok dengan subbab 11.7 dan 11.8. Contoh **V07** (Detail Pengaduan) menunjukkan `vote` = 1 upvote, 2 downvote, `pilihan_user` = `downvote`, sama dengan response V06. Test `DTL-01` (10 dari 10) dan `DTL-05` lulus setelah penambahan `pilihan_user` Perbandingan jumlah vote terhadap isi tabel `vote`, Detail Pengaduan, dan Dashboard belum terdokumentasi sebagai bukti tersendiri                         |
 | 4   | Prasyarat data uji Postman   | Variabel environment `fixture_vote_id` bernilai kosong pada file environment dan **tidak diisi oleh script**. Isi manual dengan ID pengaduan uji yang ada di database sebelum menjalankan folder 07 Vote. Pengaduan uji sebaiknya sudah memiliki vote dari pengguna lain (contoh response Postman memakai kondisi awal 1 upvote dan 1 downvote). Variabel `fixture_upvote` dan `fixture_downvote` (dipakai `DTL-03`) harus sama dengan jumlah vote di database. Jika vote akun uji dari folder 07 Vote belum dibersihkan, jumlah downvote bertambah satu dan `DTL-03` gagal dengan selisih 1 |
-| 5   | Penamaan request Postman     | Nama request pada folder 07 Vote tidak seragam (`01.`, `V01.` sampai `V06.`, `07.` sampai `11.`, `LOG-01`, `LGN-01`) dan nomor pada nama tidak sama dengan nomor langkah. Kontrak memakai nama persis seperti di Postman (subbab 18.8). Penyeragaman nama bersifat opsional; jika dilakukan, perbarui subbab 18.8                                                                                                                                                                                                                                                                            |
+| 5   | Penamaan request Postman     | Nama request pada folder 07 Vote tidak seragam (`01.`, `V01.` sampai `V06.`, `07.` sampai `11.`, `LOG-01`, `LGN-01`) dan nomor pada nama tidak sama dengan nomor langkah. Kontrak memakai nama persis seperti di Postman (subbab 19.8). Penyeragaman nama bersifat opsional; jika dilakukan, perbarui subbab 19.8                                                                                                                                                                                                                                                                            |
 | 6   | `pilihan_user` pada Detail   | **Diputuskan (opsi A).** `GET /detail_pengaduan.php` mengembalikan `vote.pilihan_user`. Alasan: pengguna yang membuka detail pengaduan perlu tahu apakah ia sudah vote dan jenis vote-nya sebelum menekan tombol. Test Postman `DTL-01`, `DTL-05`, dan `V07` disesuaikan                                                                                                                                                                                                                                                                                                                     |
 
 ---
@@ -2198,6 +2199,7 @@ Semua response error tidak memiliki field `data`. Pada setiap response error, st
 | `GET /dashboard_admin.php`       | `ringkasan.diajukan` berkurang satu. `ringkasan.dalam_perbaikan` atau `ringkasan.ditolak` bertambah satu. Total tetap     |
 | `GET /dashboard.php`             | Pengaduan `dalam perbaikan` tampil pada dashboard pengguna. Pengaduan `ditolak` tidak tampil (bab 6)                      |
 | `GET /detail_pengaduan.php`      | `pengaduan.status` berubah. `penanganan[]` memuat catatan verifikasi (`status`, `keterangan`, `created_at`, `foto` null)  |
+| `GET /detail_pengaduan_admin.php` | `pengaduan.status` berubah. Detail admin tidak memuat `penanganan` (bab 17)                                                |
 | `GET /riwayat.php`               | Pelapor melihat status baru dan `penanganan_terakhir` (tanggapan atau alasan penolakan) pada pengaduannya                 |
 | `GET /verifikasi_pengaduan.php`  | Pengaduan yang sudah diverifikasi tidak lagi muncul pada daftar                                                           |
 
@@ -2230,7 +2232,225 @@ Semua response error tidak memiliki field `data`. Pada setiap response error, st
 
 ---
 
-# 17. Keamanan API
+# 17. API Detail Pengaduan Admin
+
+Detail Pengaduan Admin digunakan admin untuk melihat satu pengaduan secara lengkap dari Dashboard Admin (bab 15): data utama pengaduan, jumlah upvote dan downvote, serta seluruh komentar pengguna. Endpoint ini **hanya membaca data**. Admin tidak dapat memberi vote atau menulis komentar.
+
+## 17.1 Informasi Endpoint
+
+| Atribut        | Nilai                                    |
+| -------------- | ---------------------------------------- |
+| Endpoint       | `/detail_pengaduan_admin.php`            |
+| Method         | `GET`                                    |
+| Authentication | Wajib login sebagai admin                |
+| Response       | JSON, dengan `Cache-Control: no-store`   |
+
+Method selain GET ditolak dengan HTTP 405 dan header `Allow: GET`.
+
+Endpoint ini terpisah dari `/detail_pengaduan.php` (bab 7) yang dipakai pengguna. Perbandingannya ada pada subbab 17.9.
+
+## 17.2 Hak Akses
+
+- Request harus membawa session PHP yang valid dari login admin (bab 14). Tanpa session, backend membalas HTTP 401 `Silakan login terlebih dahulu`.
+- Akun dengan session valid tetapi role bukan `admin` ditolak dengan HTTP 403 `Akun ini tidak memiliki akses admin`.
+- Role diperiksa dari session dan diperiksa ulang pada database di setiap request (`AdminMiddleware`, sama seperti bab 15 dan 16).
+- Pemeriksaan method dan hak akses dilakukan sebelum parameter dibaca.
+
+Admin tidak dapat berinteraksi dengan pengaduan:
+
+| Aksi oleh admin                | Endpoint                 | Hasil                                                      |
+| ------------------------------ | ------------------------ | ---------------------------------------------------------- |
+| Memberi, mengubah, atau membatalkan vote | `POST /vote.php`         | HTTP 403 `Akun ini tidak memiliki akses pengguna`          |
+| Mengirim komentar              | `POST /komentar.php`     | HTTP 403 `Akun ini tidak memiliki akses pengguna`          |
+| Melihat daftar komentar saja   | `GET /komentar.php`      | Diizinkan (admin dan pengguna boleh melihat)               |
+
+Penolakan terjadi di backend sebelum data diproses, sehingga tombol vote dan kolom komentar pada halaman admin sebaiknya juga tidak ditampilkan oleh frontend.
+
+## 17.3 Query Parameters
+
+| Parameter      | Tipe    | Wajib | Aturan                                                  |
+| -------------- | ------- | ----- | ------------------------------------------------------- |
+| `id_pengaduan` | integer | Ya    | ID pengaduan, bilangan bulat minimal 1, dikirim sebagai satu nilai |
+
+- Parameter yang tidak dikirim atau bernilai kosong (`id_pengaduan=`) dijawab HTTP 400 `ID pengaduan wajib diisi`.
+- Nilai yang bukan bilangan bulat minimal 1 (misalnya `abc`, `0`, `-3`, `1.5`) dijawab HTTP 400 `ID pengaduan tidak valid`.
+- Nilai yang dikirim berulang atau berbentuk array (misalnya `id_pengaduan[]=1`) dijawab HTTP 400 `ID pengaduan tidak valid`.
+- Parameter lain diabaikan.
+
+## 17.4 Contoh Request
+
+```http
+GET /detail_pengaduan_admin.php?id_pengaduan=8
+Cookie: PHPSESSID=<session_id>
+```
+
+## 17.5 Response Berhasil
+
+HTTP Status: `200 OK`
+
+```json
+{
+  "status": "success",
+  "message": "Detail pengaduan berhasil diambil",
+  "data": {
+    "pengaduan": {
+      "id_pengaduan": 8,
+      "judul": "Komputer Lab A Tidak Menyala",
+      "nama_fasilitas": "Komputer Lab A",
+      "lokasi": "Lab Komputer A",
+      "deskripsi": "Komputer tidak dapat dinyalakan ketika digunakan.",
+      "foto": "https://res.cloudinary.com/<cloud_name>/image/upload/<path>/contoh.webp",
+      "status": "diajukan",
+      "created_at": "2026-11-02 11:55:57"
+    },
+    "vote": {
+      "upvote": 3,
+      "downvote": 1
+    },
+    "total_komentar": 2,
+    "komentar": [
+      {
+        "id_komentar": 14,
+        "nama": "Budi",
+        "isi_komentar": "Sudah tiga hari komputer ini tidak bisa dipakai.",
+        "created_at": "2026-11-03 08:10:00"
+      },
+      {
+        "id_komentar": 15,
+        "nama": "Siti",
+        "isi_komentar": "Mohon segera ditangani.",
+        "created_at": "2026-11-03 09:45:12"
+      }
+    ]
+  }
+}
+```
+
+Nilai ID, isi data, URL foto, dan waktu pada contoh merupakan ilustrasi.
+
+### Struktur data
+
+| Bagian           | Field                                                                                            | Keterangan                                                          |
+| ---------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------- |
+| `pengaduan`      | `id_pengaduan`, `judul`, `nama_fasilitas`, `lokasi`, `deskripsi`, `foto`, `status`, `created_at` | Data utama pengaduan, sama dengan `pengaduan` pada bab 7            |
+| `vote`           | `upvote`, `downvote`                                                                             | Jumlah vote seluruh pengguna                                        |
+| `total_komentar` | integer                                                                                          | Jumlah komentar, selalu sama dengan panjang array `komentar`        |
+| `komentar`       | `id_komentar`, `nama`, `isi_komentar`, `created_at`                                              | Seluruh komentar beserta nama pengirim                              |
+
+Rincian:
+
+- `pengaduan.status` berisi `diajukan`, `dalam perbaikan`, `selesai`, atau `ditolak`. Admin dapat membuka pengaduan berstatus apa pun.
+- `pengaduan.foto` berupa URL https Cloudinary (data baru) atau path relatif `uploads/...` (data lama).
+- `pengaduan.nama_fasilitas` bernilai `null` hanya jika fasilitas pengaduan tidak ditemukan pada database.
+- `vote.upvote` dan `vote.downvote` bertipe integer dan dihitung dari seluruh pengguna. Tidak ada `pilihan_user` karena admin tidak memberi vote.
+- `komentar` diurutkan dari yang paling awal (`created_at` menaik, lalu `id_komentar` menaik), sama seperti bab 12. Seluruh komentar dikembalikan tanpa pagination.
+- `komentar[].nama` adalah nama akun pengirim (mahasiswa atau pegawai). Backend tidak membedakan jenis akun pengguna, sehingga tidak ada field `role`. `id_user` pengirim tidak dikembalikan.
+- `isi_komentar` disimpan apa adanya dan tidak dibersihkan dari HTML di backend. Frontend harus menampilkannya sebagai teks.
+
+### Kondisi data kosong
+
+Pengaduan yang belum memiliki vote dan komentar tetap dijawab HTTP 200:
+
+```json
+{
+  "status": "success",
+  "message": "Detail pengaduan berhasil diambil",
+  "data": {
+    "pengaduan": { "...": "..." },
+    "vote": { "upvote": 0, "downvote": 0 },
+    "total_komentar": 0,
+    "komentar": []
+  }
+}
+```
+
+Frontend menampilkan keadaan "belum ada komentar" berdasarkan `total_komentar` bernilai 0 atau `komentar` kosong, bukan berdasarkan error.
+
+## 17.6 Response Error
+
+```json
+{
+  "status": "error",
+  "message": "Pengaduan tidak ditemukan"
+}
+```
+
+| HTTP | Message                                  | Kondisi                                                  |
+| ---- | ---------------------------------------- | -------------------------------------------------------- |
+| 405  | Method tidak diizinkan                   | Method selain GET. Header `Allow: GET`                   |
+| 401  | Silakan login terlebih dahulu            | Tidak ada session yang valid                             |
+| 403  | Akun ini tidak memiliki akses admin      | Session valid, tetapi role akun bukan `admin`            |
+| 400  | ID pengaduan wajib diisi                 | `id_pengaduan` tidak dikirim atau kosong                 |
+| 400  | ID pengaduan tidak valid                 | `id_pengaduan` bukan bilangan bulat minimal 1, atau bukan satu nilai teks |
+| 404  | Pengaduan tidak ditemukan                | Tidak ada pengaduan dengan ID tersebut                   |
+| 500  | Gagal memulai session                    | Session gagal dimulai                                    |
+| 500  | Terjadi kesalahan pada server            | Pemeriksaan role pada database gagal                     |
+| 500  | Gagal mengambil detail pengaduan         | Query data utama pengaduan gagal                         |
+| 500  | Gagal mengambil jumlah vote pengaduan    | Query jumlah vote gagal                                  |
+| 500  | Gagal mengambil daftar komentar pengaduan | Query daftar komentar gagal                             |
+
+Response error tidak memiliki field `data`. Jika salah satu query gagal, backend tidak mengirim data sebagian; seluruh response berupa error.
+
+## 17.7 Urutan Pemeriksaan
+
+1. Method (405).
+2. Session dan role admin (401, 403).
+3. `id_pengaduan` (400).
+4. Data utama pengaduan (404 jika tidak ada).
+5. Jumlah vote.
+6. Daftar komentar.
+7. Response berhasil dikirim hanya setelah semua query berhasil.
+
+## 17.8 Hubungan dengan Endpoint Lain
+
+| Endpoint                          | Hubungan                                                                                                                     |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `GET /dashboard_admin.php`        | Sumber `id_pengaduan` yang dibuka admin dari daftar pengaduan                                                                |
+| `POST /verifikasi_pengaduan.php`  | Setelah diterima atau ditolak, `pengaduan.status` pada detail ikut berubah                                                   |
+| `POST /vote.php`                  | Vote pengguna menambah atau mengubah `vote.upvote` dan `vote.downvote`. Admin ditolak (403)                                  |
+| `POST /komentar.php`              | Komentar pengguna menambah `komentar` dan `total_komentar`. Admin ditolak (403)                                              |
+| `GET /komentar.php`               | Mengambil ulang daftar komentar dengan format sama. Dapat dipakai admin untuk memuat komentar baru tanpa memuat ulang detail |
+
+## 17.9 Perbandingan dengan Detail Pengaduan Pengguna (Bab 7)
+
+| Aspek                  | `/detail_pengaduan.php` (bab 7)                  | `/detail_pengaduan_admin.php` (bab 17)                     |
+| ---------------------- | ------------------------------------------------ | ---------------------------------------------------------- |
+| Pengguna               | Semua akun yang login                            | Hanya admin                                                |
+| `pengaduan`            | Ada                                              | Ada, struktur sama                                         |
+| `penanganan`           | Ada (riwayat penanganan)                         | Tidak ada                                                  |
+| `vote`                 | `upvote`, `downvote`, `pilihan_user`             | `upvote`, `downvote`                                       |
+| `komentar`             | Ada                                              | Ada, sama                                                  |
+| `total_komentar`       | Tidak ada                                        | Ada                                                        |
+| Interaksi              | Pengguna dapat vote dan komentar                 | Hanya baca. Admin ditolak oleh `vote.php` dan POST `komentar.php` |
+
+## 17.10 Pemetaan Kartu Detail Pengaduan Admin
+
+| Item kartu                                                | Perilaku API                                                                             |
+| --------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Endpoint detail pengaduan admin                           | `GET /detail_pengaduan_admin.php` (17.1)                                                 |
+| Hanya dapat diakses admin yang memiliki sesi login valid  | 401 tanpa session, 403 untuk akun non-admin (17.2)                                       |
+| Data detail sesuai ID                                     | `data.pengaduan` berdasarkan `id_pengaduan` (17.5)                                       |
+| Jumlah upvote, downvote, dan komentar dihitung benar      | `data.vote` dan `data.total_komentar` (17.5)                                             |
+| Daftar komentar mahasiswa dan pegawai beserta pengirim    | `data.komentar[]` dengan `nama` dan `isi_komentar` (17.5)                                |
+| Format JSON konsisten                                     | `status`, `message`, `data` sesuai bab 2                                                 |
+| Data tidak ditemukan                                      | HTTP 404 `Pengaduan tidak ditemukan` (17.6)                                              |
+| Belum ada komentar                                        | HTTP 200 dengan `total_komentar` 0 dan `komentar` kosong (17.5)                          |
+| Admin tidak dapat vote dan komentar                       | HTTP 403 pada `vote.php` dan POST `komentar.php` (17.2)                                  |
+
+## 17.11 Catatan Keputusan dan Konfirmasi
+
+| No | Item                                  | Keterangan                                                                                                                                                                                  |
+| -- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1  | Endpoint terpisah dari bab 7          | Admin tidak memerlukan `pilihan_user`, dan hak akses dibatasi pada admin. **Perlu disepakati dengan FE**                                                                                     |
+| 2  | Tanpa riwayat penanganan              | Detail admin tidak memuat `penanganan` (tanggapan atau alasan penolakan hasil verifikasi, bab 16). Jika admin perlu melihatnya pada halaman detail, field `penanganan` dapat ditambahkan. **Perlu dikonfirmasi** |
+| 3  | Tanpa nama pelapor                    | `nama` pelapor pengaduan tidak ditampilkan pada `pengaduan`. Nama hanya muncul pada `komentar`. Dashboard Admin (bab 15) menampilkan `nama_pelapor` pada daftar                                |
+| 4  | Komentar tanpa pagination             | Seluruh komentar dikembalikan sekaligus. Jika jumlah komentar menjadi besar, pagination perlu dipertimbangkan                                                                               |
+| 5  | Mahasiswa dan pegawai tidak dibedakan | Keduanya adalah role `user`. Hanya `nama` pengirim yang dikembalikan                                                                                                                        |
+| 6  | `detail_pengaduan.php` tetap dapat dibuka admin | Endpoint bab 7 hanya memeriksa session. Frontend admin sebaiknya memakai `detail_pengaduan_admin.php`                                                                             |
+
+---
+
+# 18. Keamanan API
 
 Ketentuan keamanan:
 
@@ -2269,12 +2489,17 @@ Ketentuan keamanan:
 33. Request verifikasi yang gagal (400, 404, 409, 500) tidak mengubah data pengaduan maupun menambah riwayat.
 34. Pencarian pada daftar verifikasi memakai prepared statement dengan karakter khusus LIKE yang di-escape. Urutan data berasal dari daftar nilai tetap.
 35. Response verifikasi memakai `Cache-Control: no-store`. `id_admin` tidak dikembalikan oleh endpoint pengguna.
+36. Endpoint detail pengaduan admin hanya dapat diakses oleh akun ber-role `admin`. Role diperiksa dari session dan diperiksa ulang pada database di setiap request, sebelum parameter diproses.
+37. Admin tidak dapat memberi vote dan mengirim komentar. `vote.php` dan POST `komentar.php` memakai `UserMiddleware` yang menolak role selain `user` dengan HTTP 403.
+38. Detail pengaduan admin tidak mengembalikan `id_user` pengirim komentar, `pilihan_user`, maupun data pribadi pengguna lain selain `nama` pengirim komentar.
+39. Seluruh query detail pengaduan admin memakai prepared statements. Response dikirim hanya jika semua query berhasil, sehingga tidak ada data parsial pada kegagalan.
+40. Response detail pengaduan admin memakai `Cache-Control: no-store`.
 
 ---
 
-# 18. Skenario Pengujian API
+# 19. Skenario Pengujian API
 
-## 18.1 Registrasi
+## 19.1 Registrasi
 
 | No  | Skenario                          | Hasil yang Diharapkan |
 | --- | --------------------------------- | --------------------- |
@@ -2287,7 +2512,7 @@ Ketentuan keamanan:
 | 7   | Konfirmasi password berbeda       | Request ditolak       |
 | 8   | Email sudah terdaftar             | HTTP 409              |
 
-## 18.2 Login
+## 19.2 Login
 
 | No  | Skenario                 | Hasil yang Diharapkan |
 | --- | ------------------------ | --------------------- |
@@ -2297,7 +2522,7 @@ Ketentuan keamanan:
 | 4   | Email kosong             | Request ditolak       |
 | 5   | Password kosong          | Request ditolak       |
 
-## 18.3 Logout
+## 19.3 Logout
 
 | No  | Skenario                    | Hasil yang Diharapkan |
 | --- | --------------------------- | --------------------- |
@@ -2305,7 +2530,7 @@ Ketentuan keamanan:
 | 2   | Logout tanpa session        | HTTP 401              |
 | 3   | Session tidak valid         | HTTP 401              |
 
-## 18.4 Dashboard
+## 19.4 Dashboard
 
 | No  | Skenario                            | Hasil yang Diharapkan           |
 | --- | ----------------------------------- | ------------------------------- |
@@ -2322,7 +2547,7 @@ Ketentuan keamanan:
 | 11  | Filter status dalam perbaikan       | Hanya pengaduan dalam perbaikan |
 | 12  | Filter status diproses (nilai lama) | HTTP 400                        |
 
-## 18.5 Detail Pengaduan
+## 19.5 Detail Pengaduan
 
 | No  | Skenario                                    | Hasil yang Diharapkan                                                                            |
 | --- | ------------------------------------------- | ------------------------------------------------------------------------------------------------ |
@@ -2332,17 +2557,17 @@ Ketentuan keamanan:
 | 4   | ID pengaduan tidak ditemukan                | HTTP 404                                                                                         |
 | 5   | Query detail gagal                          | HTTP 500                                                                                         |
 | 6   | Pengaduan yang belum di-vote pengguna       | HTTP 200, `vote.pilihan_user` = `null`                                                           |
-| 7   | Pengaduan yang sudah di-vote pengguna       | HTTP 200, `vote.pilihan_user` = `upvote` atau `downvote` sesuai vote aktif (lihat V07 pada 18.8) |
+| 7   | Pengaduan yang sudah di-vote pengguna       | HTTP 200, `vote.pilihan_user` = `upvote` atau `downvote` sesuai vote aktif (lihat V07 pada 19.8) |
 | 8   | Struktur `vote`                             | Berisi tepat `upvote`, `downvote`, `pilihan_user`                                                |
 
-## 18.6 Daftar Fasilitas
+## 19.6 Daftar Fasilitas
 
 | No  | Skenario                     | Hasil yang Diharapkan        |
 | --- | ---------------------------- | ---------------------------- |
 | 1   | Request dengan session aktif | Daftar fasilitas ditampilkan |
 | 2   | Request tanpa login          | HTTP 401                     |
 
-## 18.7 Membuat Pengaduan
+## 19.7 Membuat Pengaduan
 
 | No  | Skenario                                                                                    | Hasil yang Diharapkan                                                                  |
 | --- | ------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
@@ -2364,7 +2589,7 @@ Ketentuan keamanan:
 | 13  | Terjadi kegagalan saat memeriksa lock                                                       | HTTP 500                                                                               |
 | 14  | Request bersamaan ditolak                                                                   | Tidak ada data pengaduan baru dari request yang ditolak                                |
 
-## 18.8 Vote
+## 19.8 Vote
 
 Pengujian dilakukan dengan Postman pada collection Sprint 5, folder **07 Vote**, menggunakan satu session (cookie jar) yang sama dari langkah 1 sampai 12. Request ke `/vote.php` memakai body **x-www-form-urlencoded** (bukan raw JSON). Folder dijalankan berurutan (Collection Runner).
 
@@ -2575,7 +2800,7 @@ Jika `login_email` pada environment diisi dengan akun tetap, hapus vote akun ter
 
 Jika tidak dibersihkan, menjalankan ulang folder dengan akun yang sama menghasilkan `changed` pada langkah 2 (vote aktif sebelumnya adalah downvote), sehingga pengujian gagal. Test `DTL-03` di folder 05 juga gagal karena jumlah downvote di database lebih besar dari `fixture_downvote`.
 
-## 18.9 Komentar
+## 19.9 Komentar
 
 Pengujian dilakukan dengan Postman pada folder **08 Komentar**, setelah folder 04 Pengaduan pada Collection Runner penuh. Folder ini memakai pengaduan baru dari `created_pengaduan_id` (dibuat oleh `PGD-03`) sehingga tidak mengubah jumlah komentar pada pengaduan fixture (`fixture_komentar_id`) yang dibandingkan oleh test Detail Pengaduan. Komentar tidak dapat dihapus melalui API, jadi setiap run menambah komentar pada pengaduan uji. Jumlah komentar pada test dihitung relatif terhadap jumlah awal (`komentar_total_awal`, disimpan oleh `KMT-02`), sehingga folder dapat dijalankan ulang tanpa pembersihan. Hasil kosong (`[]`) hanya terjadi pada pengaduan yang belum pernah dikomentari, yaitu pada run penuh setelah folder 04.
 
@@ -2605,7 +2830,7 @@ Pengujian dilakukan dengan Postman pada folder **08 Komentar**, setelah folder 0
 
 Skenario kegagalan database (HTTP 500) tidak dapat dipicu melalui Postman dan hanya diverifikasi dari kode.
 
-## 18.10 Riwayat
+## 19.10 Riwayat
 
 Pengujian dilakukan dengan Postman pada folder **09 Riwayat**, setelah folder 04 Pengaduan pada Collection Runner penuh.
 
@@ -2629,7 +2854,7 @@ Pengujian dilakukan dengan Postman pada folder **09 Riwayat**, setelah folder 04
 
 Kegagalan database (HTTP 500) tidak dapat dipicu melalui Postman dan hanya diverifikasi dari kode. Status pengaduan yang berubah diverifikasi dengan membandingkan status pada daftar riwayat dan Detail Pengaduan, yang keduanya membaca database saat request.
 
-## 18.11 Login Admin
+## 19.11 Login Admin
 
 Pengujian dilakukan dengan Postman pada folder **10 Login Admin**. Variabel environment `admin_email` dan `admin_password` harus berisi akun admin dari `database/tambah_admin.sql`.
 
@@ -2657,7 +2882,7 @@ Pengujian dilakukan dengan Postman pada folder **10 Login Admin**. Variabel envi
 
 Kegagalan database atau jaringan (HTTP 500 `Terjadi kesalahan pada server`) tidak dapat dipicu melalui Postman dan hanya diverifikasi dari kode.
 
-## 18.12 Dashboard Admin
+## 19.12 Dashboard Admin
 
 Pengujian dilakukan dengan Postman pada folder **11 Dashboard Admin**. Variabel environment `admin_email` dan `admin_password` harus berisi akun admin dari `database/tambah_admin.sql`.
 
@@ -2691,7 +2916,7 @@ Kegagalan database (HTTP 500) tidak dapat dipicu melalui Postman dan hanya diver
 
 ---
 
-## 18.13 Verifikasi Pengaduan
+## 19.13 Verifikasi Pengaduan
 
 Pengujian dilakukan dengan Postman pada folder **12 Verifikasi Pengaduan** (21 langkah). Variabel environment `admin_email` dan `admin_password` harus berisi akun admin dari `database/tambah_admin.sql`, `login_email` dan `login_password` (atau akun hasil REG-01) berisi akun pengguna biasa, dan migrasi `database/migrasi_verifikasi_pengaduan.sql` sudah dijalankan. Folder membuat sendiri tiga pengaduan fixture berstatus `diajukan` dengan judul yang memuat kata unik `vrf_kata`, sehingga tidak bergantung pada data yang sudah ada. Folder dijalankan berurutan (Collection Runner) dan berakhir dengan sesi pengguna biasa aktif, sama seperti folder 11.
 
@@ -2714,13 +2939,38 @@ Validasi parameter daftar (16.3), batas panjang dan tipe `keterangan`, `id_penga
 
 ---
 
-# 19. Catatan Audit Sprint 5
+## 19.14 Detail Pengaduan Admin
+
+Pengujian dilakukan dengan Postman pada folder **13 Detail Pengaduan Admin** (21 langkah). Variabel `admin_email` dan `admin_password` harus berisi akun admin, `login_email` dan `login_password` (atau akun hasil REG-01) berisi akun pengguna biasa. `fasilitas_id_valid` dan `id_pengaduan_tidak_ada` memiliki nilai bawaan pada koleksi. Folder membuat sendiri dua pengaduan fixture: fixture A (satu upvote dan dua komentar) dan fixture B (tanpa vote dan tanpa komentar). Pembuatan fixture memerlukan file foto uji dan konfigurasi Cloudinary seperti `PGD-03`. Folder dijalankan berurutan (Collection Runner) dan berakhir dengan sesi pengguna biasa aktif.
+
+| No  | Skenario                                              | Hasil yang diharapkan                                                                                                   |
+| --- | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| 1   | Pengguna biasa membuka detail admin                   | HTTP 403 `Akun ini tidak memiliki akses admin`                                                                          |
+| 2   | Membuka detail admin tanpa login                      | HTTP 401 `Silakan login terlebih dahulu`                                                                                |
+| 3   | Detail fixture A                                      | HTTP 200, struktur `pengaduan`, `vote`, `total_komentar`, `komentar` sesuai kontrak, tanpa `penanganan` dan `pilihan_user` |
+| 4   | Isi data pengaduan fixture A                          | `id_pengaduan`, judul, lokasi, deskripsi, status `diajukan`, `nama_fasilitas`, `foto`, `created_at` sesuai              |
+| 5   | Jumlah vote fixture A                                 | `upvote` 1 dan `downvote` 0                                                                                             |
+| 6   | Daftar komentar fixture A                             | `total_komentar` 2, urut dari terlama, `nama` dan `isi_komentar` sesuai komentar yang dikirim                           |
+| 7   | Detail fixture B (belum ada vote dan komentar)        | HTTP 200, `vote` 0 dan 0, `total_komentar` 0, `komentar` = `[]`                                                         |
+| 8   | `id_pengaduan` tidak dikirim                          | HTTP 400 `ID pengaduan wajib diisi`                                                                                     |
+| 9   | `id_pengaduan` bukan angka                            | HTTP 400 `ID pengaduan tidak valid`                                                                                     |
+| 10  | `id_pengaduan` tidak ada                              | HTTP 404 `Pengaduan tidak ditemukan`                                                                                    |
+| 11  | Method POST                                           | HTTP 405, header `Allow: GET`                                                                                           |
+| 12  | Admin mencoba memberi vote                            | HTTP 403 `Akun ini tidak memiliki akses pengguna`                                                                       |
+| 13  | Admin mencoba mengirim komentar                       | HTTP 403 `Akun ini tidak memiliki akses pengguna`                                                                       |
+| 14  | Detail fixture A setelah percobaan admin              | Vote tetap 1 dan 0, `total_komentar` tetap 2                                                                            |
+
+Dua pengaduan fixture sengaja dibiarkan berstatus `diajukan` setelah pengujian dan dapat dihapus manual dari database. Kegagalan database (HTTP 500) tidak dapat dipicu melalui Postman dan hanya diverifikasi dari kode.
+
+---
+
+# 20. Catatan Audit Sprint 5
 
 Dokumentasi ini digunakan sebagai kontrak antara frontend dan backend.
 
 Sebelum kontrak dinyatakan final, lakukan pemeriksaan berikut.
 
-## 19.1 Checklist Audit Umum
+## 20.1 Checklist Audit Umum
 
 - [ ] Nama endpoint sesuai dengan file API aktual.
 - [ ] Method HTTP sesuai implementasi.
@@ -2735,7 +2985,7 @@ Sebelum kontrak dinyatakan final, lakukan pemeriksaan berikut.
 - [ ] Semua skenario pengujian memiliki bukti hasil.
 - [ ] Endpoint yang belum dibuat tidak dinyatakan sebagai endpoint aktif.
 
-## 19.2 Checklist Audit Fitur Vote
+## 20.2 Checklist Audit Fitur Vote
 
 Status `[x]` berarti terbukti dari kode backend, skema database, atau contoh response Postman pada arsip proyek. Status `[ ]` berarti belum ada bukti atau perlu keputusan tim.
 
@@ -2757,14 +3007,14 @@ Status `[x]` berarti terbukti dari kode backend, skema database, atau contoh res
 - [x] Penanganan kesalahan server (ada di kode; belum diuji lewat Postman).
 - [x] Detail Pengaduan memuat `vote.pilihan_user` dari session (kode backend, v1.4.3).
 - [x] `vote.pilihan_user` pada Detail Pengaduan terbukti lewat Postman (`DTL-01` 10 dari 10, `DTL-05` lulus, contoh response V07 tersimpan).
-- [x] Pengujian Postman disiapkan (subbab 18.8, folder 07 Vote).
+- [x] Pengujian Postman disiapkan (subbab 19.8, folder 07 Vote).
 - [ ] Dokumentasi kontrak API diserahkan kepada frontend.
 - [ ] Frontend dihubungkan ke endpoint Vote dengan format form data (subbab 11.15 nomor 1).
 - [x] Constraint unik (`id_pengaduan`, `id_user`) pada tabel `vote` dikonfirmasi terhadap skema database.
 - [x] Folder 07 Vote dijalankan penuh (15 langkah) dengan hasil lulus (Collection Runner: tidak ada test gagal pada folder 07).
 - [x] Vote akun uji dibersihkan dan `DTL-03` lulus (jumlah vote di database sama dengan `fixture_upvote` dan `fixture_downvote`).
 
-## 19.3 Checklist Audit Fitur Komentar
+## 20.3 Checklist Audit Fitur Komentar
 
 Status `[x]` berarti terbukti dari kode backend atau skema database. Status `[ ]` berarti menunggu bukti pengujian atau keputusan tim.
 
@@ -2787,7 +3037,7 @@ Status `[x]` berarti terbukti dari kode backend atau skema database. Status `[ ]
 - [ ] Dokumentasi kontrak API diserahkan kepada frontend.
 - [ ] Frontend dihubungkan ke endpoint komentar (form komentar pada `detail-pengaduan.js` masih dinonaktifkan).
 
-## 19.4 Checklist Audit Fitur Riwayat
+## 20.4 Checklist Audit Fitur Riwayat
 
 Status `[x]` berarti terbukti dari kode backend atau pengujian logika query. Status `[ ]` berarti menunggu bukti pengujian atau keputusan tim.
 
@@ -2808,7 +3058,7 @@ Status `[x]` berarti terbukti dari kode backend atau pengujian logika query. Sta
 - [ ] Dokumentasi kontrak API diserahkan kepada frontend.
 - [ ] Halaman FE riwayat dibuat dan dihubungkan ke endpoint.
 
-## 19.5 Checklist Audit Fitur Login Admin
+## 20.5 Checklist Audit Fitur Login Admin
 
 Status `[x]` berarti terbukti dari kode backend atau simulasi logika validasi. Status `[ ]` berarti menunggu bukti pengujian atau keputusan tim.
 
@@ -2827,7 +3077,7 @@ Status `[x]` berarti terbukti dari kode backend atau simulasi logika validasi. S
 - [ ] Respons akun bukan admin (403 atau 401 umum) disepakati dengan FE.
 - [ ] Dokumentasi kontrak API diserahkan kepada frontend.
 
-## 19.6 Checklist Audit Fitur Dashboard Admin
+## 20.6 Checklist Audit Fitur Dashboard Admin
 
 Status `[x]` berarti terbukti dari kode backend atau pengujian logika query. Status `[ ]` berarti menunggu bukti pengujian atau keputusan tim.
 
@@ -2848,7 +3098,7 @@ Status `[x]` berarti terbukti dari kode backend atau pengujian logika query. Sta
 - [ ] Dokumentasi kontrak API diserahkan kepada frontend.
 
 
-## 19.7 Checklist Audit Fitur Verifikasi Pengaduan
+## 20.7 Checklist Audit Fitur Verifikasi Pengaduan
 
 Status `[x]` berarti terbukti dari kode backend atau skema database. Status `[ ]` berarti menunggu bukti pengujian atau keputusan tim.
 
@@ -2874,3 +3124,25 @@ Status `[x]` berarti terbukti dari kode backend atau skema database. Status `[ ]
 - [ ] Contoh response tersimpan di Postman untuk setiap request verifikasi.
 - [ ] Satu endpoint untuk penerimaan dan penolakan (subbab 16.10 nomor 1) dan batas panjang `keterangan` (nomor 3) disepakati dengan frontend.
 - [ ] Dokumentasi kontrak API diserahkan kepada frontend.
+
+
+## 20.8 Checklist Audit Fitur Detail Pengaduan Admin
+
+Status `[x]` berarti terbukti dari kode backend. Status `[ ]` berarti menunggu bukti pengujian atau keputusan tim.
+
+- [x] Struktur tabel `pengaduan`, `vote`, dan `komentar` diperiksa dan dipakai sesuai relasinya.
+- [x] Endpoint detail pengaduan admin tersedia (`GET /detail_pengaduan_admin.php`).
+- [x] Autentikasi dan otorisasi admin diterapkan (`AdminMiddleware`, role diperiksa ulang ke database).
+- [x] Detail pengaduan diambil berdasarkan ID, dengan validasi `id_pengaduan`.
+- [x] Jumlah upvote dan downvote diambil tanpa pilihan vote pengguna.
+- [x] Jumlah komentar diambil dan sama dengan panjang daftar komentar.
+- [x] Daftar komentar beserta nama pengirim diambil, diurutkan dari terlama.
+- [x] Response dikembalikan dalam format JSON standar (`status`, `message`, `data`).
+- [x] Data tidak ditemukan dijawab HTTP 404 dan ID tidak valid dijawab HTTP 400.
+- [x] Pengaduan tanpa vote dan komentar dijawab HTTP 200 dengan nilai 0 dan daftar kosong.
+- [x] Admin tidak dapat memberi vote dan mengirim komentar (`UserMiddleware` pada `vote.php` dan POST `komentar.php`).
+- [x] Query memakai prepared statements dan response tidak dikirim sebagian jika ada query gagal.
+- [ ] Folder 13 Detail Pengaduan Admin dijalankan penuh (21 langkah) dengan hasil lulus, dibuktikan hasil Collection Runner.
+- [ ] Contoh response tersimpan di Postman untuk request detail pengaduan admin.
+- [ ] Keputusan tentang `penanganan` dan nama pelapor pada detail admin (subbab 17.11 nomor 2 dan 3) disepakati dengan frontend.
+- [ ] Dokumentasi endpoint diserahkan kepada Frontend.
