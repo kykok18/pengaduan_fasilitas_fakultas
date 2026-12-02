@@ -18,6 +18,18 @@ function publishKomentarSSE($id_pengaduan, $komentar, $total_komentar)
 
     $secret = getenv('SSE_INTERNAL_SECRET') ?: '';
 
+    $secretHasCRLF = preg_match('/[\\r\\n]/', $secret) === 1;
+
+    error_log(
+        'SSE publisher diagnostic: secret length=' . strlen($secret) .
+        '; contains CR/LF=' . ($secretHasCRLF ? 'yes' : 'no')
+    );
+
+    if ($secretHasCRLF) {
+        error_log('SSE publisher: secret mengandung karakter CR/LF; request dibatalkan.');
+        return false;
+    }
+
     if ($secret === '') {
         error_log('SSE publisher: secret internal belum dikonfigurasi.');
         return false;
