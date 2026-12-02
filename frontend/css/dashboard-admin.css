@@ -3881,3 +3881,1346 @@ button {
 #adminLoadingState[hidden] {
     display: none !important;
 }
+
+
+/* ============================================================
+   GAGAL MEMUAT PENGADUAN — FIGMA RESPONSIVE
+   Frame 783: 297 x 257px
+
+   Figma        : 1440 x 1024
+   Laptop utama : 1536 x 730
+   ============================================================ */
+
+/* Area error berada di tengah panel putih */
+.report-panel #adminErrorState:not([hidden]) {
+    box-sizing: border-box;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    flex: 1 1 0%;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+
+    padding: 20px 14px;
+    margin: 0;
+
+    background: #FFFFFF;
+    border-top: 1px solid #D9D9D9;
+    border-radius: 0 0 10px 10px;
+
+    text-align: center;
+    overflow-y: auto;
+}
+
+/* Frame 783 — konten error */
+#adminErrorState .admin-state__content--error {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    width: min(297px, 100%);
+    max-width: 100%;
+
+    height: auto;
+    min-height: 0;
+
+    padding: 0;
+    margin: 0;
+
+    gap: 20px;
+}
+
+/* Frame 782 — ikon dan tulisan */
+#adminErrorState .admin-error-details {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    width: 100%;
+    height: auto;
+    gap: 15px;
+}
+
+/* Ikon merah asli Figma: 91 x 94px */
+#adminErrorState .admin-state__icon {
+    box-sizing: border-box;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    width: clamp(80px, 11.2dvh, 91px);
+    height: clamp(83px, 11.55dvh, 94px);
+    flex: 0 0 auto;
+
+    padding: 0;
+    margin: 0;
+
+    border: 0;
+    background: transparent;
+}
+
+/* Ukuran SVG mengikuti frame ikon */
+#adminErrorState .admin-state__icon svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* Kelompok judul dan deskripsi */
+#adminErrorState .admin-state__text {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    max-width: 297px;
+    height: auto;
+
+    padding: 0;
+    margin: 0;
+
+    gap: 5px;
+}
+
+/* Judul — Figma Poppins Bold 20px */
+#adminErrorState #adminErrorTitle {
+    width: 100%;
+    height: auto;
+    min-height: 0;
+
+    padding: 0;
+    margin: 0;
+
+    font-family: 'Poppins', sans-serif;
+    font-size: clamp(17px, 2.45dvh, 20px);
+    font-weight: 700;
+    line-height: 1.5;
+
+    color: #000000;
+    text-align: center;
+}
+
+/* Deskripsi — Figma Poppins Regular 14px */
+#adminErrorState #adminErrorMessage {
+    width: min(276px, 100%);
+    max-width: 100%;
+    height: auto;
+    min-height: 0;
+
+    padding: 0;
+    margin: 0;
+
+    font-family: 'Poppins', sans-serif;
+    font-size: clamp(12px, 1.9dvh, 14px);
+    font-weight: 400;
+    line-height: 1.5;
+
+    color: #000000;
+    text-align: center;
+
+    white-space: normal;
+    overflow-wrap: break-word;
+}
+
+/* Tombol Coba Lagi — Figma 100 x 30px */
+#adminErrorState .admin-state__retry {
+    box-sizing: border-box;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100px;
+    min-width: 100px;
+    height: 30px;
+    min-height: 30px;
+    flex: 0 0 30px;
+
+    padding: 0 10px;
+    margin: 0;
+
+    background: #0B5E3B;
+    border: 0;
+    border-radius: 10px;
+
+    font-family: 'Poppins', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 15px;
+
+    color: #FFFFFF;
+    text-align: center;
+
+    cursor: pointer;
+}
+
+/* Interaksi tombol */
+#adminErrorState .admin-state__retry:hover {
+    background: #084B30;
+}
+
+#adminErrorState .admin-state__retry:focus-visible {
+    outline: 2px solid #0B5E3B;
+    outline-offset: 3px;
+}
+
+#adminErrorState .admin-state__retry:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+/* State tersembunyi tidak mengambil ruang */
+#adminErrorState[hidden] {
+    display: none !important;
+}
+
+
+/* ====================================================
+   ERROR STATE — FINAL FIGMA
+   KHUSUS GAGAL MEMUAT PENGADUAN
+   ==================================================== */
+
+/* Area error memenuhi ruang kosong panel */
+.report-panel #adminErrorState:not([hidden]) {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    flex: 1 1 0%;
+    width: 100%;
+    min-height: 0;
+
+    margin: 0;
+    padding: 16px;
+
+    background: #FFFFFF;
+    border-top: 1px solid #D9D9D9;
+    border-radius: 0 0 10px 10px;
+}
+
+/* Frame 783 — 297 × 257 px */
+#adminErrorState .admin-error-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    width: 297px;
+    max-width: 100%;
+    height: auto;
+    min-height: 0;
+
+    padding: 0;
+    margin: 0;
+    gap: 20px;
+
+    text-align: center;
+}
+
+/* Frame 782 — ikon dan teks */
+#adminErrorState .admin-error-details {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    width: 100%;
+    padding: 0;
+    margin: 0;
+    gap: 15px;
+}
+
+/* Icon asli Figma — 91 × 94 px */
+#adminErrorState .admin-error-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 91px;
+    height: 94px;
+    flex: 0 0 94px;
+
+    padding: 0;
+    margin: 0;
+
+    background: transparent;
+    border: none;
+    border-radius: 0;
+}
+
+#adminErrorState .admin-error-icon svg {
+    display: block;
+    width: 91px;
+    height: 94px;
+}
+
+/* Frame keterangan */
+#adminErrorState .admin-error-text {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    width: 297px;
+    max-width: 100%;
+
+    padding: 0;
+    margin: 0;
+    gap: 5px;
+}
+
+/* Gagal Memuat Pengaduan */
+#adminErrorState #adminErrorTitle {
+    width: 100%;
+    height: auto;
+
+    padding: 0;
+    margin: 0;
+
+    font-family: 'Poppins', sans-serif;
+    font-weight: 700;
+    font-size: 20px;
+    line-height: 30px;
+
+    color: #000000;
+    text-align: center;
+}
+
+/* Deskripsi Figma */
+#adminErrorState #adminErrorMessage {
+    width: 276px;
+    max-width: 100%;
+    height: auto;
+
+    padding: 0;
+    margin: 0;
+
+    font-family: 'Poppins', sans-serif;
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 21px;
+
+    color: #000000;
+    text-align: center;
+}
+
+/* Frame 292: tombol 100 × 30 px */
+#adminErrorState #adminRetryButton {
+    box-sizing: border-box;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100px;
+    min-width: 100px;
+    height: 30px;
+    min-height: 30px;
+    flex: 0 0 30px;
+
+    padding: 0 10px;
+    margin: 0;
+
+    background: #0B5E3B;
+    border: none;
+    border-radius: 10px;
+
+    font-family: 'Poppins', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 15px;
+
+    color: #FFFFFF;
+    text-align: center;
+
+    cursor: pointer;
+}
+
+#adminErrorState #adminRetryButton:hover {
+    background: #084B30;
+}
+
+#adminErrorState[hidden] {
+    display: none !important;
+}
+
+
+/* ==================================================
+   ERROR STATE DASHBOARD ADMIN
+   Menggunakan desain dari dashboard.html
+   dan ukuran Frame 783 Figma
+   ================================================== */
+
+/* Panel error memenuhi sisa ruang putih */
+.report-panel #adminErrorState:not([hidden]) {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    flex: 1 1 0%;
+    width: 100%;
+    min-height: 0;
+    height: auto;
+
+    margin: 0;
+    padding: 16px;
+
+    background: #FFFFFF;
+    border-top: 1px solid #D9D9D9;
+    text-align: center;
+}
+
+#adminErrorState[hidden] {
+    display: none !important;
+}
+
+/* Frame 783: 297 x 257px */
+#adminErrorState .admin-error-box {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    width: min(297px, 100%);
+    min-height: 0;
+
+    margin: 0;
+    padding: 0;
+    gap: 20px;
+}
+
+/* Frame 782 */
+#adminErrorState .admin-error-details {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    width: 100%;
+    gap: 15px;
+}
+
+/* Lingkaran luar 91 x 94px */
+#adminErrorState .admin-error-icon {
+    box-sizing: border-box;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    width: 91px;
+    height: 94px;
+    flex: 0 0 94px;
+
+    margin: 0;
+    padding: 0;
+
+    background: transparent;
+    border: 1px solid #D02316;
+    border-radius: 50%;
+}
+
+/* SVG bagian dalam dari dashboard.html */
+#adminErrorState .admin-error-icon svg {
+    display: block;
+    width: 58px;
+    height: 58px;
+    flex-shrink: 0;
+}
+
+/* Kelompok teks */
+#adminErrorState .admin-error-text {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    width: 100%;
+    gap: 5px;
+}
+
+/* Judul */
+#adminErrorState #adminErrorTitle {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+
+    font-family: 'Poppins', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 30px;
+
+    color: #000000;
+    text-align: center;
+}
+
+/* Deskripsi */
+#adminErrorState #adminErrorMessage {
+    width: min(276px, 100%);
+    margin: 0;
+    padding: 0;
+
+    font-family: 'Poppins', sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 21px;
+
+    color: #000000;
+    text-align: center;
+}
+
+/* Tombol Coba Lagi: 100 x 30px */
+#adminErrorState #adminRetryButton {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100px;
+    min-width: 100px;
+    height: 30px;
+    min-height: 30px;
+    flex: 0 0 30px;
+
+    margin: 0;
+    padding: 0 10px;
+
+    background: #0B5E3B;
+    border: none;
+    border-radius: 10px;
+
+    font-family: 'Poppins', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 15px;
+
+    color: #FFFFFF;
+    cursor: pointer;
+}
+
+#adminErrorState #adminRetryButton:hover {
+    background: #084B30;
+}
+
+#adminErrorState #adminRetryButton:focus-visible {
+    outline: 2px solid #0B5E3B;
+    outline-offset: 3px;
+}
+
+
+
+/* ============================================================
+   DASHBOARD ADMIN — DAFTAR PENGADUAN TERISI
+   FITK SIBER AHSAN | US-12B-FE
+
+   Acuan:
+   Figma           : 1440 × 1024
+   Laptop          : 1536 × 730
+   Frame baris     : 1040 × 111
+   Foto            : 130 × 90
+
+   Ukuran baris mengikuti tinggi viewport.
+   Tidak menggunakan zoom atau transform: scale().
+   ============================================================ */
+
+/* 1. VARIABEL RESPONSIVE DESKTOP */
+
+:root {
+    --report-row-height:
+        clamp(96px, calc(5.1dvh + 59px), 111px);
+
+    --report-photo-width:
+        clamp(114px, calc(5.5dvh + 74px), 130px);
+
+    --report-photo-height:
+        clamp(78px, calc(3.75dvh + 51px), 90px);
+
+    --report-title-size:
+        clamp(16px, calc(0.68dvh + 11px), 18px);
+}
+
+/* 2. DAFTAR TERISI TETAP MENGIKUTI LEBAR PANEL */
+
+.report-section:has(#adminReportsList:not([hidden])) {
+    flex: 0 0 auto;
+    min-height: 0;
+}
+
+.report-panel:has(#adminReportsList:not([hidden])) {
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+    min-height: 0;
+    height: auto;
+
+    padding: 10px 0 0;
+    gap: 10px;
+
+    overflow: visible;
+}
+
+.report-panel #adminReportsList:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+    height: auto;
+    min-height: 0;
+
+    padding: 0 10px;
+    margin: 0;
+    gap: 0;
+}
+
+/* 3. SATU BARIS PENGADUAN */
+
+.report-panel .admin-report-row {
+    display: grid;
+
+    grid-template-columns:
+        var(--report-photo-width)
+        minmax(0, 1fr)
+        max-content
+        12px;
+
+    align-items: center;
+    column-gap: 10px;
+
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    min-height: var(--report-row-height);
+
+    padding: 8px 10px;
+    margin: 0;
+
+    background: #FFFFFF;
+    border: 1px solid #D9D9D9;
+    border-bottom: 0;
+
+    color: #292929;
+    text-decoration: none;
+}
+
+.report-panel .admin-report-row:last-child {
+    border-bottom: 1px solid #D9D9D9;
+}
+
+.report-panel .admin-report-row:hover {
+    background: #F8FCF9;
+}
+
+.report-panel .admin-report-row:focus-visible {
+    outline: 2px solid #0B5E3B;
+    outline-offset: -2px;
+}
+
+/* 4. FOTO 130 × 90 PADA FRAME FIGMA */
+
+.report-panel .admin-report-image {
+    position: relative;
+
+    width: var(--report-photo-width);
+    height: var(--report-photo-height);
+
+    overflow: hidden;
+    border-radius: 10px;
+    background: #EEEEEE;
+}
+
+.report-panel .admin-report-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* 5. BADGE KATEGORI DI FOTO */
+
+.report-panel .admin-category-badge {
+    position: absolute;
+    top: 9px;
+    left: 8px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 64px;
+    max-width: calc(100% - 16px);
+    height: 14px;
+    min-height: 14px;
+
+    padding: 0 7px;
+
+    background: #FFFFFF;
+    border: 1px solid #D9D9D9;
+    border-radius: 10px;
+
+    font-family: 'Poppins', sans-serif;
+    font-size: 6px;
+    line-height: 9px;
+    font-weight: 600;
+    color: #0B5E3B;
+
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* 6. JUDUL DAN METADATA */
+
+.report-panel .admin-report-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+
+    width: 100%;
+    min-width: 0;
+
+    height: clamp(67px, calc(3.06dvh + 44.7px), 76px);
+
+    padding: 0;
+    margin: 0;
+    gap: 8px;
+
+    align-self: center;
+}
+
+.report-panel .admin-report-title {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+
+    font-family: 'Poppins', sans-serif;
+    font-size: var(--report-title-size);
+    font-weight: 600;
+    line-height: 1.25;
+
+    color: #0B5E3B;
+    overflow-wrap: anywhere;
+}
+
+/* 7. LOKASI DAN TANGGAL */
+
+.report-panel .admin-report-meta {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+
+    width: 100%;
+    min-width: 0;
+
+    gap: 5px clamp(14px, 2vw, 30px);
+
+    font-family: 'Poppins', sans-serif;
+    font-size: clamp(11px, 1.18dvh, 12px);
+    font-weight: 500;
+    line-height: 18px;
+
+    color: #474747;
+}
+
+.report-panel .admin-meta-item {
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
+
+    min-width: 0;
+    height: 20px;
+    gap: 0;
+}
+
+.report-panel .admin-meta-icon {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+
+    width: 35px;
+    min-width: 35px;
+    height: 20px;
+}
+
+.report-panel .admin-meta-icon .admin-svg-pin {
+    width: 12px;
+    height: 16px;
+    flex: 0 0 12px;
+}
+
+.report-panel .admin-meta-icon .admin-svg-calendar {
+    width: 16px;
+    height: 16px;
+    flex: 0 0 16px;
+}
+
+.report-panel .admin-meta-label {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+/* 8. BADGE STATUS */
+
+.report-panel .admin-status-badge {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+
+    justify-self: end;
+    align-self: center;
+
+    width: max-content;
+    min-width: 48px;
+    min-height: 20px;
+    height: 20px;
+
+    padding: 0 6px;
+    margin: 0 clamp(14px, 3.5vw, 50px) 0 0;
+
+    border: 0;
+    border-radius: 10px;
+
+    font-family: 'Poppins', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 15px;
+
+    color: #FFFFFF;
+    white-space: nowrap;
+}
+
+.report-panel .status-rejected {
+    background: #D02316;
+}
+
+.report-panel .status-complete {
+    background: #2D9870;
+}
+
+.report-panel .status-repair {
+    background: #159DB2;
+}
+
+/* 9. PANAH DETAIL ASLI FIGMA */
+
+.report-panel .admin-report-arrow {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    width: 12px;
+    height: 21px;
+
+    padding: 0;
+    margin: 0;
+
+    justify-self: end;
+    color: #000000;
+}
+
+.report-panel .admin-report-arrow .admin-svg-arrow {
+    display: block;
+    width: 12px;
+    height: 21px;
+    flex: 0 0 12px;
+}
+
+/* 10. PAGINATION — TETAP DI BAWAH LIST */
+
+.report-panel .report-footer:not([hidden]) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    width: 100%;
+    min-height: 64px;
+
+    padding: 10px;
+    margin: 0;
+    gap: 16px;
+}
+
+
+/* ============================================================
+   BARIS PER HALAMAN — SESUAI FIGMA
+   Frame 1304: 252 × 44 px
+   ============================================================ */
+
+.report-page-size {
+    box-sizing: border-box;
+
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+
+    width: 252px;
+    height: 44px;
+
+    padding: 0;
+    margin: 0;
+    gap: 6px;
+
+    flex: 0 0 auto;
+}
+
+/* Frame 1288 — Label 176 × 44 px */
+.report-page-size label {
+    box-sizing: border-box;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 176px;
+    height: 44px;
+
+    padding: 10px;
+    margin: 0;
+
+    flex: 0 0 176px;
+
+    font-family: 'Poppins', sans-serif;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 24px;
+
+    color: #000000;
+    white-space: nowrap;
+}
+
+/* Dropdown Row per page — 70 × 32 px */
+.report-page-size select {
+    box-sizing: border-box;
+
+    display: block;
+
+    width: 70px;
+    height: 32px;
+
+    flex: 0 0 70px;
+
+    padding: 0 28px 0 10px;
+    margin: 0;
+
+    background-color: #FFFFFF;
+
+    /* Panah dropdown mengikuti bentuk Figma */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5' viewBox='0 0 8 5' fill='none'%3E%3Cpath d='M0.5 0.5L4 4L7.5 0.5' stroke='%23000000' stroke-width='1' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 18px center;
+    background-size: 8px 5px;
+
+    border: 1px solid #D9D9D9;
+    border-radius: 6px;
+
+    appearance: none;
+    -webkit-appearance: none;
+
+    font-family: 'Poppins', sans-serif;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 24px;
+
+    color: #000000;
+    cursor: pointer;
+}
+
+/* Fokus keyboard tanpa menggeser ukuran */
+.report-page-size select:focus-visible {
+    outline: 2px solid #0B5E3B;
+    outline-offset: 2px;
+}
+
+
+
+/* ============================================================
+   PAGINATION — FIGMA FRAME 1305
+   Prev | 1 | 2 | Next
+   ============================================================ */
+
+/* Frame utama: 260 × 32 px */
+.report-panel .pagination {
+    box-sizing: border-box;
+
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: nowrap;
+
+    width: max-content;
+    height: 32px;
+
+    padding: 0;
+    margin: 0;
+    gap: 12px;
+}
+
+/* Tombol dasar — nomor halaman */
+.report-panel .pagination .admin-page-button {
+    box-sizing: border-box;
+
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+
+    width: 32px;
+    min-width: 32px;
+    height: 32px;
+    min-height: 32px;
+
+    flex: 0 0 32px;
+
+    padding: 0;
+    margin: 0;
+
+    background: #FFFFFF;
+    border: 1px solid #D9D9D9;
+    border-radius: 5px;
+
+    font-family: 'Poppins', sans-serif;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 16px;
+
+    color: #0B5E3B;
+    text-align: center;
+    white-space: nowrap;
+    cursor: pointer;
+
+    opacity: 1;
+}
+
+/* Nomor halaman aktif: border hijau */
+.report-panel .pagination .admin-page-button.active,
+.report-panel .pagination .admin-page-button[aria-current="page"] {
+    border-color: #0B5E3B;
+    color: #0B5E3B;
+}
+
+/* ============================================================
+   TOMBOL PREV DAN NEXT — 80 × 32 px
+   ============================================================ */
+
+.report-panel .pagination .admin-page-button:first-child,
+.report-panel .pagination .admin-page-button:last-child {
+    width: 80px;
+    min-width: 80px;
+    height: 32px;
+    min-height: 32px;
+
+    flex: 0 0 80px;
+
+    padding: 0 6px;
+    gap: 6px;
+
+    border: 1px solid #D9D9D9;
+    border-radius: 7px;
+
+    /* Teks/icon lama disembunyikan secara visual.
+       Fungsi klik tetap dipertahankan. */
+    font-size: 0;
+}
+
+/* Sembunyikan SVG atau span lama jika ada */
+.report-panel .pagination .admin-page-button:first-child > *,
+.report-panel .pagination .admin-page-button:last-child > * {
+    display: none;
+}
+
+/* ============================================================
+   PREV — CHEVRON KIRI DAN TEKS
+   ============================================================ */
+
+/* Panah kiri */
+.report-panel .pagination .admin-page-button:first-child::before {
+    content: "";
+
+    box-sizing: border-box;
+    display: block;
+
+    width: 11px;
+    height: 11px;
+    flex: 0 0 11px;
+
+    border-left: 2.5px solid currentColor;
+    border-bottom: 2.5px solid currentColor;
+
+    transform: rotate(45deg);
+}
+
+/* Tulisan Prev */
+.report-panel .pagination .admin-page-button:first-child::after {
+    content: "Prev";
+
+    font-family: 'Poppins', sans-serif;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 16px;
+
+    color: currentColor;
+}
+
+/* ============================================================
+   NEXT — TEKS DAN CHEVRON KANAN
+   ============================================================ */
+
+/* Tulisan Next */
+.report-panel .pagination .admin-page-button:last-child::before {
+    content: "Next";
+
+    font-family: 'Poppins', sans-serif;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 16px;
+
+    color: currentColor;
+}
+
+/* Panah kanan */
+.report-panel .pagination .admin-page-button:last-child::after {
+    content: "";
+
+    box-sizing: border-box;
+    display: block;
+
+    width: 11px;
+    height: 11px;
+    flex: 0 0 11px;
+
+    border-right: 2.5px solid currentColor;
+    border-top: 2.5px solid currentColor;
+
+    transform: rotate(45deg);
+}
+
+/* ============================================================
+   DISABLED — SESUAI FIGMA
+   ============================================================ */
+
+.report-panel .pagination .admin-page-button:disabled {
+    background: #FFFFFF;
+    border-color: #D9D9D9;
+
+    color: #D9D9D9;
+    opacity: 1;
+
+    cursor: not-allowed;
+}
+
+/* ============================================================
+   RESPONSIVE — LAYAR KECIL
+   ============================================================ */
+
+@media (max-width: 800px) {
+    .report-panel .pagination {
+        max-width: 100%;
+        height: auto;
+
+        justify-content: flex-start;
+        overflow-x: auto;
+        padding-bottom: 2px;
+    }
+
+    .report-panel .pagination .admin-page-button {
+        flex-shrink: 0;
+    }
+}
+
+
+/* 11. DESKTOP SEMPIT / BROWSER ZOOM IN */
+
+@media (min-width: 801px) and (max-width: 1120px) {
+
+    .report-panel .admin-report-row {
+        column-gap: 8px;
+    }
+
+    .report-panel .admin-status-badge {
+        margin-right: 14px;
+    }
+
+    .report-panel .admin-report-meta {
+        column-gap: 12px;
+    }
+}
+
+/* 12. TABLET DAN MOBILE */
+
+@media (max-width: 800px) {
+
+    .report-panel .admin-report-row {
+        grid-template-columns:
+            clamp(74px, 18vw, 110px)
+            minmax(0, 1fr)
+            20px;
+
+        grid-template-rows: auto auto;
+
+        height: auto;
+        min-height: 100px;
+
+        padding: 8px;
+        column-gap: 10px;
+        row-gap: 5px;
+    }
+
+    .report-panel .admin-report-image {
+        grid-column: 1;
+        grid-row: 1 / 3;
+
+        width: 100%;
+        height: 75px;
+    }
+
+    .report-panel .admin-report-info {
+        grid-column: 2;
+        grid-row: 1;
+
+        height: auto;
+        gap: 8px;
+    }
+
+    .report-panel .admin-report-title {
+        font-size: 13px;
+        line-height: 18px;
+    }
+
+    .report-panel .admin-report-meta {
+        flex-direction: column;
+        align-items: flex-start;
+
+        gap: 3px;
+        font-size: 10px;
+        line-height: 15px;
+    }
+
+    .report-panel .admin-meta-item {
+        height: auto;
+    }
+
+    .report-panel .admin-meta-icon {
+        width: 22px;
+        min-width: 22px;
+    }
+
+    .report-panel .admin-status-badge {
+        grid-column: 2;
+        grid-row: 2;
+
+        justify-self: start;
+        margin: 0;
+    }
+
+    .report-panel .admin-report-arrow {
+        grid-column: 3;
+        grid-row: 1 / 3;
+        justify-self: center;
+    }
+
+    .report-panel .report-footer:not([hidden]) {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .report-page-size label {
+        font-size: 12px;
+    }
+
+    .report-panel .pagination {
+        justify-content: flex-start;
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .report-panel .admin-page-button {
+        flex-shrink: 0;
+        font-size: 12px;
+    }
+}
+
+
+/* =====================================================
+   FINAL FIX - ADMIN REPORT ROW
+   Mengikuti ukuran dan posisi Figma
+   ===================================================== */
+
+@media (min-width: 801px) {
+
+    /* 1. Judul sejajar dengan ikon lokasi */
+    .report-panel .admin-report-title {
+        padding-left: 10px !important;
+        margin-left: 0 !important;
+    }
+
+    /* 2. Posisi lokasi dan tanggal dibuat tetap */
+    .report-panel .admin-report-meta {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        flex-wrap: nowrap !important;
+        column-gap: 30px !important;
+        row-gap: 0 !important;
+        width: 502px !important;
+    }
+
+    /* Kolom lokasi: lebar tetap 152px */
+    .report-panel .admin-report-meta > :first-child {
+        flex: 0 0 152px !important;
+        width: 152px !important;
+        min-width: 152px !important;
+        white-space: nowrap !important;
+    }
+
+    /* Kolom tanggal: lebar tetap 153px */
+    .report-panel .admin-report-meta > :nth-child(2) {
+        flex: 0 0 153px !important;
+        width: 153px !important;
+        min-width: 153px !important;
+        white-space: nowrap !important;
+    }
+
+    /* Ikon dan teks tidak boleh berpindah baris */
+    .report-panel .admin-report-meta > * {
+        display: flex !important;
+        align-items: center !important;
+        flex-shrink: 0 !important;
+    }
+
+    .report-panel .admin-report-meta > * > * {
+        flex-shrink: 0 !important;
+        white-space: nowrap !important;
+    }
+
+    /* 3. Badge Ditolak digeser ke kiri */
+    .report-panel .admin-status-badge {
+        position: relative !important;
+        left: -80px !important;
+        margin-right: 0 !important;
+    }
+
+    /* 4. Panah digeser lebih ke kiri */
+    .report-panel .admin-report-arrow {
+        position: relative !important;
+        left: -35px !important;
+        margin-right: 0 !important;
+    }
+}
+
+@media (min-width: 801px) {
+    .report-panel .admin-status-badge {
+        left: -80px !important;
+    }
+}

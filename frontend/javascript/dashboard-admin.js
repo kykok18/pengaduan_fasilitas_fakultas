@@ -97,7 +97,7 @@ document.addEventListener("DOMContentLoaded", () => {
         sort: "terbaru",
 
         page: 1,
-        limit: 5,
+        limit: 10,
         totalPages: 0,
 
         requestId: 0,
@@ -125,40 +125,32 @@ document.addEventListener("DOMContentLoaded", () => {
             .replace(/_/g, " ")
             .replace(/\s+/g, " ");
 
-    // ========================================================
-    // 4. MENGATUR KONDISI PANEL
-    // ========================================================
+function showPanel(type) {
 
-    function showPanel(type) {
+    // Ketika data sedang dimuat atau gagal dimuat,
+    // semua statistik ditampilkan sebagai 0.
+    if (type === "loading" || type === "error") {
 
-        // Hanya satu kondisi yang terlihat dalam satu waktu.
-        hide(el.loading, type !== "loading");
-        hide(el.error, type !== "error");
-        hide(el.empty, type !== "empty");
-        hide(el.notFound, type !== "notfound");
-        hide(el.list, type !== "list");
-        hide(el.footer, type !== "list");
-
-        el.list.setAttribute(
-            "aria-busy",
-            String(type === "loading")
-        );
+        Object.values(el.counts).forEach((node) => {
+            if (node) {
+                node.textContent = "0";
+            }
+        });
     }
 
-    // Menampilkan pesan jika request Backend gagal.
-    function showError(message) {
+    // Hanya satu kondisi panel yang terlihat.
+    hide(el.loading, type !== "loading");
+    hide(el.error, type !== "error");
+    hide(el.empty, type !== "empty");
+    hide(el.notFound, type !== "notfound");
+    hide(el.list, type !== "list");
+    hide(el.footer, type !== "list");
 
-        if (el.errorTitle) {
-            el.errorTitle.textContent =
-                "Gagal Memuat Pengaduan";
-        }
-
-        if (el.errorMessage) {
-            el.errorMessage.textContent = message;
-        }
-
-        showPanel("error");
-    }
+    el.list.setAttribute(
+        "aria-busy",
+        String(type === "loading")
+    );
+}
 
     // ========================================================
     // 5. MENAMPILKAN EMPAT RINGKASAN PENGADUAN
@@ -294,61 +286,90 @@ document.addEventListener("DOMContentLoaded", () => {
     // 8. MEMBUAT IKON PADA KARTU PENGADUAN
     // ========================================================
 
-    function svgIcon(name) {
 
-        const paths = {
-            pin: `
-                <path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11Z"/>
-                <circle cx="12" cy="10" r="2.4"/>
-            `,
+function svgIcon(name) {
 
-            calendar: `
-                <rect x="3" y="5" width="18" height="16" rx="2"/>
-                <path d="M7 3v4M17 3v4M3 10h18M8 14h2M13 14h2M8 17h2M13 17h2"/>
-            `,
+    // SVG asli dari Figma.
+    const icons = {
 
-            arrow: `
-                <path d="m9 4 8 8-8 8"/>
+        pin: {
+            width: 12,
+            height: 16,
+            viewBox: "0 0 12 16",
+            content: `
+                <path d="M6 0C2.69254 0 7.06038e-05 2.87056 7.06038e-05 6.3968C-0.0224291 11.5462 5.34001 15.6722 5.565 15.8481C5.6925 15.944 5.85 16 6 16C6.15 16 6.3075 15.952 6.435 15.8481C6.65999 15.6722 12.0224 11.5542 11.9999 6.3968C11.9999 2.87056 9.30746 0 6 0ZM6 9.5952C4.34252 9.5952 3.00004 8.16392 3.00004 6.3968C3.00004 4.62968 4.34252 3.1984 6 3.1984C7.65748 3.1984 8.99997 4.62968 8.99997 6.3968C8.99997 8.16392 7.65748 9.5952 6 9.5952Z" fill="#474747"/>
             `
-        };
+        },
 
-        const svg = document.createElementNS(
-            "http://www.w3.org/2000/svg",
-            "svg"
+        calendar: {
+            width: 16,
+            height: 16,
+            viewBox: "0 0 16 16",
+            content: `
+                <path d="M0 14.5C0 15.3281 0.767857 16 1.71429 16H14.2857C15.2321 16 16 15.3281 16 14.5V6H0V14.5ZM11.4286 8.375C11.4286 8.16875 11.6214 8 11.8571 8H13.2857C13.5214 8 13.7143 8.16875 13.7143 8.375V9.625C13.7143 9.83125 13.5214 10 13.2857 10H11.8571C11.6214 10 11.4286 9.83125 11.4286 9.625V8.375ZM11.4286 12.375C11.4286 12.1688 11.6214 12 11.8571 12H13.2857C13.5214 12 13.7143 12.1688 13.7143 12.375V13.625C13.7143 13.8313 13.5214 14 13.2857 14H11.8571C11.6214 14 11.4286 13.8313 11.4286 13.625V12.375ZM6.85714 8.375C6.85714 8.16875 7.05 8 7.28571 8H8.71429C8.95 8 9.14286 8.16875 9.14286 8.375V9.625C9.14286 9.83125 8.95 10 8.71429 10H7.28571C7.05 10 6.85714 9.83125 6.85714 9.625V8.375ZM6.85714 12.375C6.85714 12.1688 7.05 12 7.28571 12H8.71429C8.95 12 9.14286 12.1688 9.14286 12.375V13.625C9.14286 13.8313 8.95 14 8.71429 14H7.28571C7.05 14 6.85714 13.8313 6.85714 13.625V12.375ZM2.28571 8.375C2.28571 8.16875 2.47857 8 2.71429 8H4.14286C4.37857 8 4.57143 8.16875 4.57143 8.375V9.625C4.57143 9.83125 4.37857 10 4.14286 10H2.71429C2.47857 10 2.28571 9.83125 2.28571 9.625V8.375ZM2.28571 12.375C2.28571 12.1688 2.47857 12 2.71429 12H4.14286C4.37857 12 4.57143 12.1688 4.57143 12.375V13.625C4.57143 13.8313 4.37857 14 4.14286 14H2.71429C2.47857 14 2.28571 13.8313 2.28571 13.625V12.375ZM14.2857 2H12.5714V0.5C12.5714 0.225 12.3143 0 12 0H10.8571C10.5429 0 10.2857 0.225 10.2857 0.5V2H5.71429V0.5C5.71429 0.225 5.45714 0 5.14286 0H4C3.68571 0 3.42857 0.225 3.42857 0.5V2H1.71429C0.767857 2 0 2.67188 0 3.5V5H16V3.5C16 2.67188 15.2321 2 14.2857 2Z" fill="#474747"/>
+            `
+        },
+
+        arrow: {
+            width: 12,
+            height: 21,
+            viewBox: "0 0 12 21",
+            content: `
+                <path d="M1.25 1.25L10.25 10.25L1.25 19.25" stroke="black" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            `
+        }
+    };
+
+    const icon = icons[name];
+
+    if (!icon) {
+        return document.createElementNS(
+            "http://www.w3.org/2000/svg", "svg"
         );
-
-        svg.setAttribute("viewBox", "0 0 24 24");
-        svg.setAttribute("width", "20");
-        svg.setAttribute("height", "20");
-        svg.setAttribute("fill", "none");
-        svg.setAttribute("stroke", "currentColor");
-        svg.setAttribute("stroke-width", "2");
-        svg.setAttribute("stroke-linecap", "round");
-        svg.setAttribute("stroke-linejoin", "round");
-        svg.setAttribute("aria-hidden", "true");
-
-        // Path SVG statis, bukan berasal dari input pengguna.
-        svg.innerHTML = paths[name];
-
-        return svg;
     }
 
-    // Menampilkan ikon beserta teks lokasi atau tanggal.
-    function metaItem(iconName, content) {
+    const svg = document.createElementNS(
+        "http://www.w3.org/2000/svg", "svg"
+    );
 
-        const span = document.createElement("span");
+    svg.setAttribute("viewBox", icon.viewBox);
+    svg.setAttribute("width", icon.width);
+    svg.setAttribute("height", icon.height);
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("aria-hidden", "true");
+    svg.classList.add("admin-svg-" + name);
 
-        span.style.display = "inline-flex";
-        span.style.alignItems = "center";
-        span.style.gap = "6px";
+    // Semua path berasal dari konstanta SVG Figma di atas.
+    svg.innerHTML = icon.content;
 
-        span.append(
-            svgIcon(iconName),
-            document.createTextNode(content)
-        );
+    return svg;
+}
 
-        return span;
-    }
+
+
+    
+function metaItem(iconName, content) {
+
+    // Pembungkus informasi lokasi atau tanggal.
+    const item = document.createElement("span");
+    item.className = "admin-meta-item";
+
+    // Frame ikon sesuai Figma, lebar 35px.
+    const iconFrame = document.createElement("span");
+    iconFrame.className = "admin-meta-icon";
+
+    iconFrame.append(svgIcon(iconName));
+
+    // Teks lokasi atau tanggal dari Backend.
+    const label = document.createElement("span");
+    label.className = "admin-meta-label";
+    label.textContent = String(content ?? "");
+
+    item.append(iconFrame, label);
+
+    return item;
+}
+
 
     // ========================================================
     // 9. MEMBUAT SATU BARIS KARTU PENGADUAN
@@ -983,6 +1004,33 @@ document.addEventListener("DOMContentLoaded", () => {
 
         loadDashboard();
     });
+
+
+// ========================================================
+// JUMLAH PENGADUAN PER HALAMAN
+// Mendukung pilihan 5, 10, dan 20 baris
+// ========================================================
+
+const adminPageSize = document.getElementById("adminPageSize");
+
+adminPageSize?.addEventListener("change", () => {
+
+    const selectedLimit = Number(adminPageSize.value);
+
+    // Hanya menerima pilihan yang disediakan.
+    if (![5, 10, 20].includes(selectedLimit)) {
+        return;
+    }
+
+    // Mengubah jumlah data per halaman.
+    state.limit = selectedLimit;
+
+    // Kembali ke halaman pertama.
+    state.page = 1;
+
+    // Memuat ulang data dari Backend.
+    loadDashboard();
+});
 
     // ========================================================
     // 17. TOMBOL COBA LAGI
