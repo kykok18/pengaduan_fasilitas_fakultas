@@ -3947,31 +3947,6 @@ button {
     gap: 15px;
 }
 
-/* Ikon merah asli Figma: 91 x 94px */
-#adminErrorState .admin-state__icon {
-    box-sizing: border-box;
-
-    display: flex;
-    justify-content: center;
-    align-items: center;
-
-    width: clamp(80px, 11.2dvh, 91px);
-    height: clamp(83px, 11.55dvh, 94px);
-    flex: 0 0 auto;
-
-    padding: 0;
-    margin: 0;
-
-    border: 0;
-    background: transparent;
-}
-
-/* Ukuran SVG mengikuti frame ikon */
-#adminErrorState .admin-state__icon svg {
-    display: block;
-    width: 100%;
-    height: 100%;
-}
 
 /* Kelompok judul dan deskripsi */
 #adminErrorState .admin-state__text {
@@ -4136,29 +4111,81 @@ button {
     gap: 15px;
 }
 
-/* Icon asli Figma — 91 × 94 px */
+
+/* ==========================================
+   ICON ERROR — FINAL SESUAI FIGMA
+   ========================================== */
+
+/* Lingkaran luar 91 × 94 px */
+#adminErrorState .admin-state__icon,
 #adminErrorState .admin-error-icon {
+    position: relative;
+    box-sizing: border-box;
+
     display: flex;
     align-items: center;
     justify-content: center;
 
-    width: 91px;
-    height: 94px;
-    flex: 0 0 94px;
+    width: 91px !important;
+    height: 94px !important;
+    min-width: 91px !important;
+    min-height: 94px !important;
+    max-width: none !important;
+    max-height: none !important;
 
-    padding: 0;
-    margin: 0;
+    flex: 0 0 94px !important;
 
-    background: transparent;
-    border: none;
-    border-radius: 0;
+    padding: 0 !important;
+    margin: 0 !important;
+
+    border: 1px solid #D02316 !important;
+    border-radius: 50% !important;
+    background: transparent !important;
 }
 
+/* Sembunyikan SVG lama agar tidak double */
+#adminErrorState .admin-state__icon svg,
 #adminErrorState .admin-error-icon svg {
-    display: block;
-    width: 91px;
-    height: 94px;
+    display: none !important;
 }
+
+/* Lingkaran dalam 56 × 56 px */
+#adminErrorState .admin-state__icon::before,
+#adminErrorState .admin-error-icon::before {
+    content: "";
+
+    position: absolute;
+    box-sizing: border-box;
+
+    width: 56px;
+    height: 56px;
+
+    border: 2px solid #D02316;
+    border-radius: 50%;
+}
+
+
+/* Tanda seru menggunakan SVG asli Figma */
+#adminErrorState .admin-state__icon::after,
+#adminErrorState .admin-error-icon::after {
+    content: "";
+
+    position: absolute;
+    width: 2px;
+    height: 30px;
+
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='2' height='30' viewBox='0 0 2 30' fill='none'%3E%3Cpath d='M1 1V17.8M1 27.6V29' stroke-width='2' stroke-linecap='round' stroke='%23D02316'/%3E%3C/svg%3E");
+
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 2px 30px;
+
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+
 
 /* Frame keterangan */
 #adminErrorState .admin-error-text {
@@ -4826,7 +4853,14 @@ button {
     cursor: pointer;
 }
 
-
+/* Dropdown tetap berwarna abu-abu saat diklik */
+.report-page-size select:focus,
+.report-page-size select:focus-visible,
+.report-page-size select:active {
+    outline: none;
+    box-shadow: none;
+    border: 1px solid #D9D9D9;
+}
 
 
 /* ============================================================
@@ -5208,4 +5242,440 @@ button {
     .report-panel .admin-status-badge {
         left: -80px !important;
     }
+}
+
+
+/* ============================================================
+   DROPDOWN SORTING — SESUAI FIGMA FRAME 1105
+   Hanya untuk Terbaru / Terlama
+   ============================================================ */
+
+/* Pembungkus dropdown */
+.report-panel .sort-control {
+    position: relative;
+    width: 102px;
+    height: 30px;
+    flex: 0 0 102px;
+    overflow: visible;
+}
+
+/* Saat dropdown aktif, tampil di atas daftar pengaduan */
+.report-panel .sort-control.sort-open {
+    z-index: 30;
+}
+
+.report-panel .report-toolbar {
+    position: relative;
+    z-index: 10;
+}
+
+/* Select lama tetap digunakan oleh JavaScript */
+.report-panel .sort-control > select,
+.report-panel .sort-control > svg {
+    display: none;
+}
+
+/* Tombol utama: Terbaru / Terlama */
+.report-panel .sort-dropdown-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    width: 100%;
+    height: 100%;
+
+    padding: 0 10px;
+    margin: 0;
+
+    border: 0;
+    border-radius: 10px;
+    background: #FFFFFF;
+
+    font-family: 'Poppins', sans-serif;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 18px;
+    color: #000000;
+
+    cursor: pointer;
+}
+
+/* Panah dropdown */
+.report-panel .sort-dropdown-trigger svg {
+    width: 12px;
+    height: 12px;
+    flex-shrink: 0;
+}
+
+/* Tidak ada border hijau ketika diklik */
+.report-panel .sort-dropdown-trigger:focus,
+.report-panel .sort-dropdown-trigger:active {
+    outline: none;
+    box-shadow: none;
+}
+
+/* ============================================================
+   MENU YANG TERBUKA — FRAME 1105
+   102 × 62 px
+   ============================================================ */
+
+.report-panel .sort-dropdown-menu {
+    box-sizing: border-box;
+
+    position: absolute;
+    top: 100%;
+    right: -1px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+
+    width: 102px;
+    height: 62px;
+
+    padding: 10px;
+    gap: 4px;
+    margin: 0;
+
+    background: #FFFFFF;
+    border: 1px solid #D9D9D9;
+    border-radius: 10px;
+
+    z-index: 50;
+}
+
+/* Menu disembunyikan sebelum diklik */
+.report-panel .sort-dropdown-menu[hidden] {
+    display: none !important;
+}
+
+/* Pilihan Terbaru dan Terlama */
+.report-panel .sort-dropdown-option {
+    box-sizing: border-box;
+
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+
+    width: 100%;
+    height: 18px;
+    min-height: 18px;
+
+    padding: 0;
+    margin: 0;
+
+    border: 0;
+    background: transparent;
+
+    font-family: 'Poppins', sans-serif;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 18px;
+
+    color: #000000;
+    text-align: left;
+    white-space: nowrap;
+
+    cursor: pointer;
+}
+
+/* Tidak ada highlight hijau saat memilih */
+.report-panel .sort-dropdown-option:hover,
+.report-panel .sort-dropdown-option:focus {
+    background: transparent;
+    color: #000000;
+    outline: none;
+}
+
+/* ============================================================
+   SEARCH PENGADUAN — HILANGKAN SEMUA ICON X
+   ============================================================ */
+
+/* Hilangkan tombol X bawaan browser Chrome/Edge */
+.report-panel .search-control input::-webkit-search-cancel-button,
+.report-panel .search-control input::-webkit-search-decoration {
+    display: none;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+/* Hilangkan tombol silang tambahan */
+.report-panel .search-control .clear-search {
+    display: none !important;
+}
+
+
+
+/* ================================================
+   ERROR STATE — FIGMA EXACT SPACING
+   ================================================ */
+
+/* Frame 783: 297 × 257 */
+#adminErrorState .admin-error-box,
+#adminErrorState .admin-error-content,
+#adminErrorState .admin-state__content--error {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    width: 297px;
+    max-width: 100%;
+    height: 257px;
+    min-height: 257px;
+
+    padding: 0;
+    margin: 0;
+    gap: 20px;
+}
+
+/* Frame 782: ikon + teks */
+#adminErrorState .admin-error-details {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+
+    width: 297px;
+    max-width: 100%;
+    height: 207px;
+    flex: 0 0 207px;
+
+    padding: 0;
+    margin: 0;
+    gap: 15px;
+}
+
+/* Lingkaran luar */
+#adminErrorState .admin-error-icon {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 91px;
+    height: 94px;
+    flex: 0 0 94px;
+
+    padding: 0;
+    margin: 0;
+
+    background: transparent;
+    border: 1px solid #D02316;
+    border-radius: 50%;
+}
+
+/* Lingkaran dalam / SVG */
+#adminErrorState .admin-error-icon svg {
+    display: block;
+    width: 56px;
+    height: 56px;
+    flex-shrink: 0;
+}
+
+/* Frame judul dan deskripsi */
+#adminErrorState .admin-error-text {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+
+    width: 297px;
+    max-width: 100%;
+    height: 98px;
+    flex: 0 0 98px;
+
+    padding: 0;
+    margin: 0;
+    gap: 5px;
+}
+
+/* Judul */
+#adminErrorState #adminErrorTitle {
+    box-sizing: border-box;
+    display: block;
+
+    width: 297px;
+    max-width: 100%;
+    height: 30px;
+    flex: 0 0 30px;
+
+    margin: 0;
+    padding: 0 10px;
+
+    font-family: 'Poppins', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 30px;
+    text-align: center;
+    color: #000000;
+}
+
+/* Deskripsi */
+#adminErrorState #adminErrorMessage {
+    box-sizing: border-box;
+    display: block;
+
+    width: 276px;
+    max-width: 100%;
+    height: 63px;
+    flex: 0 0 63px;
+
+    margin: 0;
+    padding: 0;
+
+    font-family: 'Poppins', sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 21px;
+    text-align: center;
+    color: #000000;
+}
+
+/* Tombol Coba Lagi */
+#adminErrorState #adminRetryButton {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100px;
+    height: 30px;
+    min-height: 30px;
+    flex: 0 0 30px;
+
+    margin: 0;
+    padding: 0 10px;
+
+    background: #0B5E3B;
+    border: none;
+    border-radius: 10px;
+
+    font-family: 'Poppins', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 15px;
+    text-align: center;
+    color: #FFFFFF;
+    cursor: pointer;
+}
+
+
+/* ================================================
+   FIX ERROR STATE — FIGMA
+   ================================================ */
+
+/* Frame utama */
+#adminErrorState .admin-error-details {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+
+    width: 297px;
+    max-width: 100%;
+    height: 207px;
+
+    padding: 0;
+    margin: 0;
+    gap: 15px;
+}
+
+/* Lingkaran luar: 91 × 94 px */
+#adminErrorState .admin-error-icon {
+    box-sizing: border-box;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    width: 91px !important;
+    min-width: 91px;
+    height: 94px !important;
+    min-height: 94px;
+    flex: 0 0 94px;
+
+    padding: 0;
+    margin: 0;
+
+    border: 1px solid #D02316;
+    border-radius: 50%;
+    background: transparent;
+}
+
+/* Lingkaran dalam: 56 × 56 px */
+#adminErrorState .admin-error-icon svg {
+    display: block;
+
+    width: 56px !important;
+    height: 56px !important;
+    min-width: 56px;
+    min-height: 56px;
+
+    flex-shrink: 0;
+    overflow: visible;
+}
+
+/* Teks di bawah ikon */
+#adminErrorState .admin-error-text {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    width: 297px;
+    max-width: 100%;
+    gap: 5px;
+
+    padding: 0;
+    margin: 0;
+}
+
+/* Judul */
+#adminErrorState #adminErrorTitle {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 30px;
+    text-align: center;
+    color: #000;
+}
+
+/* Deskripsi */
+#adminErrorState #adminErrorMessage {
+    width: 276px;
+    max-width: 100%;
+    margin: 0;
+
+    font-family: 'Poppins', sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 21px;
+    text-align: center;
+    color: #000;
+}
+
+/* Tombol */
+#adminErrorState #adminRetryButton {
+    box-sizing: border-box;
+
+    width: 100px;
+    height: 30px;
+    min-height: 30px;
+
+    margin: 0;
+    padding: 0 10px;
+
+    border: none;
+    border-radius: 10px;
+    background: #0B5E3B;
+
+    font-family: 'Poppins', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 15px;
+    color: #FFFFFF;
 }

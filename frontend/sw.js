@@ -1,14 +1,21 @@
 
 /*
  * FITK SIBER AHSAN — SERVICE WORKER
- * Offline support untuk halaman frontend
+ * Offline support untuk halaman frontend.
+ *
+ * Dashboard Admin:
+ * - Halaman tetap dapat dibuka ketika offline.
+ * - CSS dan JavaScript tersedia dari cache.
+ * - Respons API tidak disimpan ke cache.
  */
 
-const CACHE_VERSION = "fitk-static-v7-20261128";
+// Versi baru agar cache lama diperbarui.
+const CACHE_VERSION = "fitk-static-v8-20261202";
+
 const SCOPE = new URL(self.registration.scope);
 
 // ==================================================
-// FILE UTAMA
+// 1. FILE UTAMA
 // ==================================================
 
 const CORE_FILES = [
@@ -18,12 +25,18 @@ const CORE_FILES = [
     "riwayat-pengaduan.html",
     "login-admin.html",
 
+    // Dashboard Admin
+    "dashboard-admin.html",
+
     "css/dashboard.css",
     "css/buat-pengaduan.css",
     "css/detail-pengaduan.css",
     "css/riwayat-pengaduan.css",
     "css/skeleton.css",
     "css/login-admin.css",
+
+    // CSS Dashboard Admin
+    "css/dashboard-admin.css",
 
     "javascript/api.js",
     "javascript/dashboard.js",
@@ -36,13 +49,17 @@ const CORE_FILES = [
     "javascript/riwayat-pengaduan.js",
     "javascript/logout.js",
     "javascript/login-admin.js",
+
+    // JavaScript Dashboard Admin
+    "javascript/dashboard-admin.js",
+
     "javascript/offline-support.js",
 
     "img/logo-fitk.png"
 ];
 
 // ==================================================
-// FILE TAMBAHAN
+// 2. FILE TAMBAHAN
 // ==================================================
 
 const OPTIONAL_FILES = [
@@ -64,6 +81,7 @@ const ALL_FILES = [
     ...OPTIONAL_FILES
 ];
 
+// Daftar path file yang boleh di-cache.
 const allowedPaths = new Set(
     ALL_FILES.map(
         (path) => new URL(path, SCOPE).pathname
@@ -71,7 +89,7 @@ const allowedPaths = new Set(
 );
 
 // ==================================================
-// BATASI REQUEST YANG BOLEH DI-CACHE
+// 3. BATASI REQUEST YANG BOLEH DI-CACHE
 // ==================================================
 
 function isAllowed(request) {
@@ -84,7 +102,7 @@ function isAllowed(request) {
     );
 }
 
-// Hilangkan query string dari key cache
+// Query string tidak digunakan sebagai key cache.
 function getCacheKey(url) {
     const parsed = new URL(url);
 
@@ -92,7 +110,7 @@ function getCacheKey(url) {
 }
 
 // ==================================================
-// VALIDASI RESPONS ASET
+// 4. VALIDASI RESPONS ASET
 // ==================================================
 
 function isValidAsset(path, response) {
@@ -128,7 +146,7 @@ function isValidAsset(path, response) {
 }
 
 // ==================================================
-// SIMPAN FILE KE CACHE
+// 5. SIMPAN FILE KE CACHE
 // ==================================================
 
 async function cacheFile(cache, path) {
@@ -152,21 +170,21 @@ async function cacheFile(cache, path) {
 }
 
 // ==================================================
-// INSTALL
+// 6. INSTALL
 // ==================================================
 
 self.addEventListener("install", (event) => {
     event.waitUntil((async () => {
         const cache = await caches.open(CACHE_VERSION);
 
-        // File inti harus tersedia
+        // Semua file inti wajib berhasil disimpan.
         await Promise.all(
             CORE_FILES.map(
                 (path) => cacheFile(cache, path)
             )
         );
 
-        // File tambahan boleh tidak tersedia
+        // File tambahan boleh tidak tersedia.
         await Promise.allSettled(
             OPTIONAL_FILES.map(
                 (path) => cacheFile(cache, path)
@@ -178,13 +196,14 @@ self.addEventListener("install", (event) => {
 });
 
 // ==================================================
-// ACTIVATE
+// 7. ACTIVATE
 // ==================================================
 
 self.addEventListener("activate", (event) => {
     event.waitUntil((async () => {
         const keys = await caches.keys();
 
+        // Hapus cache statis versi lama.
         await Promise.all(
             keys
                 .filter(
@@ -202,12 +221,19 @@ self.addEventListener("activate", (event) => {
 });
 
 // ==================================================
-// FETCH — NETWORK FIRST, CACHE FALLBACK
+// 8. FETCH — NETWORK FIRST, CACHE FALLBACK
 // ==================================================
 
 self.addEventListener("fetch", (event) => {
     const request = event.request;
 
+    /*
+     * Hanya file yang terdapat pada allowedPaths
+     * yang boleh ditangani service worker.
+     *
+     * Endpoint API seperti dashboard_admin.php
+     * tidak akan masuk cache.
+     */
     if (!isAllowed(request)) {
         return;
     }
@@ -217,6 +243,7 @@ self.addEventListener("fetch", (event) => {
         const key = getCacheKey(request.url);
 
         try {
+            // Prioritas pertama: file terbaru dari server.
             const response = await fetch(request);
             const path = new URL(request.url).pathname;
 
@@ -232,6 +259,7 @@ self.addEventListener("fetch", (event) => {
             return response;
 
         } catch (error) {
+            // Jika jaringan gagal, gunakan file cache.
             const cached = await cache.match(key);
 
             if (cached) {
