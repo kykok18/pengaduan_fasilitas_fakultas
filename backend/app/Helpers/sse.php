@@ -60,7 +60,10 @@ function publishKomentarSSE($id_pengaduan, $komentar, $total_komentar)
 
     $response = curl_exec($ch);
     $httpCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $contentType = curl_getinfo($ch, CURLINFO_CONTENT_TYPE);
+    $responseSize = $response === false ? 0 : strlen((string) $response);
     $curlError = curl_error($ch);
+    $curlErrno = curl_errno($ch);
 
     curl_close($ch);
 
@@ -73,6 +76,10 @@ function publishKomentarSSE($id_pengaduan, $komentar, $total_komentar)
         error_log(
             'SSE publisher: Node mengembalikan HTTP ' .
             $httpCode .
+            '. Ukuran respons: ' . $responseSize .
+            '. Content-Type: ' . ($contentType ?: '(kosong)') .
+            '. cURL errno: ' . $curlErrno .
+            '. cURL error: ' . ($curlError ?: '(tidak ada)') .
             '. Respons: ' .
             substr((string) $response, 0, 300)
         );
