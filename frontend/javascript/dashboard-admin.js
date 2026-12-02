@@ -117,12 +117,21 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Menyamakan penulisan status Backend.
     // Contoh: dalam_perbaikan menjadi dalam perbaikan.
-    const normalStatus = (value) =>
-        String(value ?? "")
-            .toLowerCase()
-            .trim()
-            .replace(/_/g, " ")
-            .replace(/\s+/g, " ");
+    
+const normalStatus = (value) => {
+    const status = String(value ?? "")
+        .toLowerCase()
+        .trim()
+        .replace(/_/g, " ")
+        .replace(/\s+/g, " ");
+
+    if (status === "diproses") {
+        return "dalam perbaikan";
+    }
+
+    return status;
+};
+
 
 function showPanel(type) {
 
@@ -198,88 +207,32 @@ function showPanel(type) {
     // 7. MENENTUKAN URL FOTO PENGADUAN
     // ========================================================
 
-    function photoURL(value) {
 
-        const fallback = new URL(
-            "img/foto-placeholder.png",
-            document.baseURI
-        ).href;
+function photoURL(fotoPath) {
 
-        if (!value) return fallback;
+    // Jika Backend tidak mengirim foto
+    if (!fotoPath) return "";
 
-        const path = String(value).trim();
-
-        // Foto yang tersimpan di Cloudinary.
-        if (/^https?:\/\//i.test(path)) {
-            return path;
-        }
-
-        // Validasi sederhana untuk path lokal.
-        if (
-            !/^[a-zA-Z0-9_./-]+$/.test(path) ||
-            path.includes("..")
-        ) {
-            return fallback;
-        }
-
-        if (typeof API_BASE_URL !== "string") {
-            return fallback;
-        }
-
-        // Mengambil alamat folder Backend.
-        const backendBase = API_BASE_URL.replace(
-            /\/api\/?$/,
-            "/"
-        );
-
-        const clean = path.replace(/^\/+/, "");
-
-        // Jika path sudah berisi folder proyek.
-        if (
-            clean.startsWith(
-                "pengaduan_fasilitas_fakultas/"
-            )
-        ) {
-            return new URL(
-                "/" + clean,
-                location.origin
-            ).href;
-        }
-
-        // Contoh: backend/uploads/pengaduan/foto.jpg
-        if (clean.startsWith("backend/")) {
-            return new URL(
-                clean.substring(8),
-                backendBase
-            ).href;
-        }
-
-        // Contoh: uploads/pengaduan/foto.jpg
-        if (clean.startsWith("uploads/")) {
-            return new URL(
-                clean,
-                backendBase
-            ).href;
-        }
-
-        // Contoh: pengaduan/foto.jpg
-        if (clean.startsWith("pengaduan/")) {
-            return new URL(
-                "uploads/" + clean,
-                backendBase
-            ).href;
-        }
-
-        // Jika Backend hanya mengirim nama file.
-        if (!clean.includes("/")) {
-            return new URL(
-                "uploads/pengaduan/" + clean,
-                backendBase
-            ).href;
-        }
-
-        return new URL(clean, backendBase).href;
+    // Jika foto berupa URL lengkap, gunakan langsung
+    if (/^https?:\/\//i.test(fotoPath)) {
+        return fotoPath;
     }
+
+    // Mengambil alamat folder utama proyek
+    const projectRoot = API_BASE_URL.replace(
+        /\/backend\/api\/?$/,
+        "/"
+    );
+
+    // Membersihkan path foto
+    const cleanPath = String(fotoPath)
+        .replace(/^\/+/, "")
+        .replace(/^backend\//, "");
+
+    // Menggabungkan URL foto seperti Dashboard User
+    return new URL(cleanPath, projectRoot).href;
+}
+
 
     // ========================================================
     // 8. MEMBUAT IKON PADA KARTU PENGADUAN
@@ -405,27 +358,36 @@ function metaItem(iconName, content) {
         const picture = document.createElement("div");
         picture.className = "admin-report-image";
 
-        const img = document.createElement("img");
+        
+const img = document.createElement("img");
 
-        img.alt = item.judul
-            ? `Foto ${item.judul}`
-            : "Foto pengaduan";
+img.alt = item.judul
+    ? `Foto ${item.judul}`
+    : "Foto pengaduan";
 
-        img.loading = "lazy";
+img.loading = "lazy";
 
-        const placeholder = new URL(
-            "img/foto-placeholder.png",
-            document.baseURI
-        ).href;
+// Ambil foto langsung dari URL Backend
+const foto = photoURL(item.foto);
 
-        // Tampilkan placeholder jika gambar tidak ditemukan.
-        img.addEventListener("error", () => {
-            if (img.src !== placeholder) {
-                img.src = placeholder;
-            }
-        });
+if (foto) {
+    img.src = foto;
+} else {
+    img.alt = "Foto pengaduan tidak tersedia";
+    img.style.display = "none";
+}
 
-        img.src = photoURL(item.foto);
+// Jika URL foto gagal dimuat,
+// jangan ganti dengan placeholder
+img.addEventListener("error", () => {
+    console.error(
+        "Gagal memuat foto pengaduan:",
+        img.src
+    );
+
+    img.style.display = "none";
+});
+
 
         // ----------------------------------------------------
         // BADGE KATEGORI
