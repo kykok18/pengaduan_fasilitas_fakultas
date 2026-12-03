@@ -522,7 +522,7 @@ const emailPattern =
 
         // Menolak email yang mengandung spasi.
         if (/\s/.test(email)) {
-            setEmailError('E-mail tidak boleh mengandung spasi.');
+            setEmailError('Format E-mail tidak sesuai.');
             return;
         }
 

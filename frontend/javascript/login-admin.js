@@ -535,7 +535,7 @@ blockedInputEvents.add(field);
 
         // Perlindungan tambahan untuk email yang mengandung emoji.
 if (emojiPattern.test(email)) {
-    return "E-mail tidak boleh mengandung emoji.";
+    return "Format E-mail tidak sesuai.";
 }
 
         // D-06: Email tidak boleh mengandung spasi.
