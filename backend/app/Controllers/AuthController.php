@@ -101,54 +101,88 @@ class AuthController
 
     public function login()
     {
-        // Ambil data JSON dari request
-        $data = json_decode(file_get_contents("php://input"), true);
+        // Batasi ukuran request.
+        $rawBody = file_get_contents("php://input");
 
-        // Validasi format JSON
+        if ($rawBody === false) {
+            errorResponse("Gagal membaca data request", 400);
+        }
+
+        if (strlen($rawBody) > 4096) {
+            errorResponse("Data request terlalu besar", 413);
+        }
+
+        // Decode JSON satu kali.
+        $data = json_decode($rawBody, true);
+
         if (json_last_error() !== JSON_ERROR_NONE) {
             errorResponse("Format JSON tidak valid", 400);
         }
 
-        // Validasi data request
         if (!is_array($data)) {
             errorResponse("Data request tidak valid", 400);
         }
 
-        // Validasi input login
+        // Pastikan tipe data benar.
+        if (
+            !isset($data['email'], $data['password']) ||
+            !is_string($data['email']) ||
+            !is_string($data['password'])
+        ) {
+            errorResponse("Email dan password harus berupa teks", 400);
+        }
+
+        // Validasi input.
         $validation = AuthValidator::validateLogin($data);
 
         if ($validation !== true) {
             errorResponse($validation, 400);
         }
 
-        // Ambil email dan password
-        $email = trim($data['email'] ?? '');
-        $password = $data['password'] ?? '';
+        $email = trim($data['email']);
+        $password = $data['password'];
 
-        // Cari user berdasarkan email
+        // Cari akun berdasarkan email.
         $user = $this->userModel->findByEmail($email);
 
         if ($user === false) {
             errorResponse("Terjadi kesalahan pada server", 500);
         }
 
-        // Mulai session dengan konfigurasi keamanan.
+        // Tolak jika email tidak ditemukan.
+        if ($user === null) {
+            hashPassword($password);
+            errorResponse(
+                "Mohon untuk mengisi E-mail dan password dengan benar.",
+                401
+            );
+        }
+
+        // Verifikasi password terhadap hash database.
+        if (!verifyPassword($password, $user['password'])) {
+            errorResponse(
+                "Mohon untuk mengisi E-mail dan password dengan benar.",
+                401
+            );
+        }
+
+        // Session hanya dibuat setelah autentikasi berhasil.
         if (!startSecureSession()) {
             errorResponse("Gagal memulai session", 500);
         }
 
-        // Perbarui ID session setelah login berhasil.
         if (!session_regenerate_id(true)) {
             errorResponse("Gagal memperbarui session", 500);
         }
 
-        // Simpan data user ke session
+        // Bersihkan data session sebelumnya.
+        $_SESSION = [];
+
         $_SESSION['id_user'] = $user['id_user'];
         $_SESSION['nama'] = $user['nama'];
         $_SESSION['email'] = $user['email'];
         $_SESSION['role'] = $user['role'];
 
-        // Response berhasil
         successResponse("Login berhasil", [
             "id_user" => $user['id_user'],
             "nama" => $user['nama'],
