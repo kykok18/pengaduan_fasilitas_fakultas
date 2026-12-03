@@ -32,6 +32,67 @@ document.addEventListener('DOMContentLoaded', () => {
     const togglePassword = document.getElementById('togglePassword');
     const formMessage = document.getElementById('formMessage');
 
+
+/* ==================================================
+   VALIDASI LOGIN — BLOKIR EMOJI
+   ================================================== */
+
+// Mendeteksi emoji, termasuk emoji gabungan,
+// bendera, dan variasi karakter emoji.
+const emojiPattern =
+    /[\p{Extended_Pictographic}\p{Regional_Indicator}\p{Emoji_Modifier}\uFE0F\u20E3\u200D]/u;
+
+const hapusEmoji = (teks) => {
+    return String(teks).replace(
+        /[\p{Extended_Pictographic}\p{Regional_Indicator}\p{Emoji_Modifier}\uFE0F\u20E3\u200D]/gu,
+        ""
+    );
+};
+
+function blokirEmoji(input) {
+
+    // Mencegah emoji sebelum masuk ke input.
+    input.addEventListener("beforeinput", (event) => {
+        if (
+            typeof event.data === "string" &&
+            emojiPattern.test(event.data) &&
+            event.cancelable
+        ) {
+            event.preventDefault();
+        }
+    });
+
+    // Menangani paste, drag-drop, autofill,
+    // atau metode input lain.
+    input.addEventListener("input", () => {
+        if (!emojiPattern.test(input.value)) {
+            return;
+        }
+
+        const posisi = input.selectionStart;
+        const teksSebelumKursor =
+            input.value.slice(0, posisi ?? 0);
+
+        input.value = hapusEmoji(input.value);
+
+        if (posisi !== null) {
+            const posisiBaru =
+                hapusEmoji(teksSebelumKursor).length;
+
+            input.setSelectionRange(
+                posisiBaru,
+                posisiBaru
+            );
+        }
+    });
+}
+
+// Terapkan pada Login User.
+blokirEmoji(emailInput);
+blokirEmoji(passwordInput);
+
+
+
     // Jika elemen penting tidak ditemukan, hentikan proses.
     // Ini mencegah JavaScript mengakses elemen yang tidak tersedia.
     if (!loginForm || !emailInput || !passwordInput ||

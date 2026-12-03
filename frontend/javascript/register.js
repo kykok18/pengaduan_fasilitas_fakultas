@@ -227,6 +227,62 @@ const hapusEmoji = (teks) => {
 };
 
 
+/* ==================================================
+   VALIDASI REGISTRASI — BLOKIR EMOJI
+   ================================================== */
+
+const emojiPattern =
+    /[\p{Extended_Pictographic}\p{Regional_Indicator}\p{Emoji_Modifier}\uFE0F\u20E3\u200D]/u;
+
+function blokirEmoji(input) {
+
+    // Mencegah emoji ketika diketik.
+    input.addEventListener("beforeinput", (event) => {
+        if (
+            typeof event.data === "string" &&
+            emojiPattern.test(event.data) &&
+            event.cancelable
+        ) {
+            event.preventDefault();
+        }
+    });
+
+    // Membersihkan emoji dari paste
+    // atau metode input lainnya.
+    input.addEventListener("input", () => {
+
+        if (!emojiPattern.test(input.value)) {
+            return;
+        }
+
+        const posisi = input.selectionStart;
+        const teksSebelumKursor =
+            input.value.slice(0, posisi ?? 0);
+
+        input.value = hapusEmoji(input.value);
+
+        if (posisi !== null) {
+            const posisiBaru =
+                hapusEmoji(teksSebelumKursor).length;
+
+            input.setSelectionRange(
+                posisiBaru,
+                posisiBaru
+            );
+        }
+    });
+}
+
+// Terapkan pada seluruh input registrasi.
+[
+    fullnameInput,
+    emailInput,
+    passwordInput,
+    confirmPasswordInput
+].forEach(blokirEmoji);
+
+
+
 function validateFullname() {
     const value = fullnameInput.value.trim();
 

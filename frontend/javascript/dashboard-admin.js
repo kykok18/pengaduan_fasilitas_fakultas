@@ -344,7 +344,7 @@ function metaItem(iconName, content) {
         row.className = "admin-report-row";
 
         row.href =
-            `detail-pengaduan.html?id_pengaduan=${encodeURIComponent(id)}`;
+            `detail-pengaduan-admin.html?id_pengaduan=${encodeURIComponent(id)}`;
 
         row.setAttribute(
             "aria-label",

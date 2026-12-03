@@ -1,0 +1,813 @@
+
+/* ============================================================
+   US-16B-FE — DETAIL PENGADUAN ADMIN
+   FITK SIBER AHSAN
+   ============================================================ */
+
+.admin-detail-page {
+    font-family: "Poppins", sans-serif;
+}
+
+/* ============================================================
+   1. KONTEN UTAMA
+   ============================================================ */
+
+.admin-detail-content {
+    width: 100%;
+    padding: 40px;
+    margin: 0 auto;
+    box-sizing: border-box;
+}
+
+.admin-detail-card,
+.comment-card {
+    box-sizing: border-box;
+    width: 100%;
+    background: #FFFFFF;
+    border-radius: 10px;
+    padding: 10px;
+}
+
+.admin-detail-card {
+    margin-bottom: 10px;
+}
+
+/* ============================================================
+   2. FOTO UTAMA
+   ============================================================ */
+
+.detail-hero {
+    position: relative;
+    box-sizing: border-box;
+
+    width: 100%;
+    height: 335px;
+
+    overflow: hidden;
+    border-radius: 10px;
+    background: #F4F4F4;
+}
+
+.detail-hero img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+}
+
+/* Jika foto kosong/gagal, jangan tampilkan placeholder */
+.detail-hero img[hidden] {
+    display: none !important;
+}
+
+/* ============================================================
+   3. KATEGORI DAN STATUS
+   ============================================================ */
+
+.detail-category,
+.detail-status {
+    position: absolute;
+    top: 20px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    min-height: 30px;
+    padding: 4px 12px;
+
+    font-family: "Poppins", sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 22px;
+
+    border-radius: 30px;
+    white-space: nowrap;
+}
+
+.detail-category {
+    left: 16px;
+    color: #0B5E3B;
+    background: #FFFFFF;
+}
+
+.detail-status {
+    right: 16px;
+    min-width: 105px;
+    color: #FFFFFF;
+    background: #777777;
+}
+
+/* Diajukan */
+.detail-status.diajukan {
+    color: #000000;
+    background: #FFC107;
+}
+
+/* Diproses = Dalam Perbaikan */
+.detail-status.dalam-perbaikan {
+    color: #FFFFFF;
+    background: #199EB4;
+}
+
+/* Selesai */
+.detail-status.selesai {
+    color: #FFFFFF;
+    background: #2D9870;
+}
+
+/* Ditolak */
+.detail-status.ditolak {
+    color: #FFFFFF;
+    background: #D02316;
+}
+
+/* ============================================================
+   4. JUDUL PENGADUAN
+   ============================================================ */
+
+.detail-title {
+    margin: 19px 10px;
+
+    font-family: "Poppins", sans-serif;
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 32px;
+
+    color: #0B5E3B;
+    overflow-wrap: anywhere;
+}
+
+
+/* ================================================
+   LOKASI & TANGGAL — FIGMA
+   ================================================ */
+
+/* Frame utama: 506 × 38 px */
+.detail-metadata {
+    box-sizing: border-box;
+
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+
+    width: max-content;
+    max-width: 100%;
+    min-height: 38px;
+
+    gap: 80px;
+    padding: 0;
+    margin: 19px 10px 26px;
+}
+
+/* Frame lokasi dan tanggal */
+.detail-meta-item {
+    box-sizing: border-box;
+
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+
+    min-height: 38px;
+    padding: 0;
+    gap: 0;
+
+    flex-shrink: 0;
+}
+
+/* Lokasi: 152 × 38 px */
+.detail-meta-location {
+    width: 152px;
+}
+
+/* Tanggal: 154 × 38 px */
+.detail-meta-date {
+    width: 154px;
+}
+
+/* Frame ikon umum */
+.detail-meta-icon {
+    box-sizing: border-box;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    height: 35px;
+    padding: 0;
+
+    flex-shrink: 0;
+}
+
+/* Frame ikon lokasi: 35 × 35 px */
+.detail-location-icon {
+    width: 35px;
+}
+
+/* Ikon lokasi: 18 × 24 px */
+.detail-location-icon svg {
+    display: block;
+
+    width: 18px;
+    height: 24px;
+
+    flex-shrink: 0;
+    color: #474747;
+}
+
+/* Frame ikon tanggal: 44 × 35 px */
+.detail-date-icon {
+    width: 44px;
+}
+
+/* Ikon tanggal: 24 × 24 px */
+.detail-date-icon svg {
+    display: block;
+
+    width: 24px;
+    height: 24px;
+
+    flex-shrink: 0;
+    color: rgba(0, 0, 0, 0.72);
+}
+
+/* Teks lokasi dan tanggal */
+.detail-meta-text {
+    box-sizing: border-box;
+
+    display: flex;
+    align-items: center;
+
+    height: 38px;
+    min-width: 0;
+
+    padding: 0;
+
+    font-family: "Poppins", sans-serif;
+    font-style: normal;
+    font-weight: 500;
+    font-size: 12px;
+    line-height: 18px;
+
+    color: #474747;
+}
+
+
+/* Lokasi: satu baris dengan ellipsis */
+.detail-meta-location .detail-meta-text {
+    display: block;
+
+    width: 117px;
+    min-width: 0;
+    max-width: 117px;
+    height: auto;
+
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+
+    font-family: "Poppins", sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 18px;
+
+    color: #474747;
+}
+
+
+.detail-meta-date .detail-meta-text {
+    width: 110px;
+}
+
+/* ================================================
+   RESPONSIVE
+   ================================================ */
+
+
+@media (max-width: 700px) {
+    .detail-meta-location .detail-meta-text {
+        width: 117px;
+        max-width: 117px;
+        min-width: 0;
+
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+}
+
+
+
+/* ============================================================
+   6. DESKRIPSI PENGADUAN
+   ============================================================ */
+
+.description-label {
+    margin: 0 10px 10px;
+
+    font-family: "Poppins", sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 22px;
+
+    color: #111111;
+}
+
+.detail-description {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 42px;
+
+    display: flex;
+    align-items: center;
+
+    padding: 10px;
+
+    background: #FFFFFF;
+    border: 1px solid #D9D9D9;
+    border-radius: 10px;
+
+    font-family: "Poppins", sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 19px;
+
+    color: #111111;
+
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* ============================================================
+   7. RINGKASAN VOTING — READ ONLY
+   ============================================================ */
+
+.vote-summary {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 96px;
+
+    margin-top: 10px;
+    padding: 10px;
+
+    border: 1px solid #D9D9D9;
+    border-radius: 10px;
+
+    background: #FFFFFF;
+}
+
+.vote-summary h3 {
+    margin: 0 0 22px;
+
+    font-family: "Poppins", sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 21px;
+
+    color: #0B5E3B;
+}
+
+.vote-counts {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+
+    padding-left: 8px;
+    color: #AAAAAA;
+}
+
+.vote-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+
+    font-family: "Poppins", sans-serif;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 18px;
+
+    color: #AAAAAA;
+    cursor: default;
+    user-select: text;
+}
+
+.vote-item svg {
+    display: block;
+    width: 21px;
+    height: 21px;
+    flex: 0 0 21px;
+    color: #AAAAAA;
+}
+
+.vote-separator {
+    width: 1px;
+    height: 21px;
+    background: #DDDDDD;
+}
+
+/* ============================================================
+   8. KOMENTAR
+   ============================================================ */
+
+.comment-card {
+    padding: 20px 10px;
+}
+
+.comment-heading {
+    margin: 0 10px 20px;
+
+    font-family: "Poppins", sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 21px;
+
+    color: #0B5E3B;
+}
+
+.comment-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    width: 100%;
+}
+
+.comment-row {
+    box-sizing: border-box;
+    width: 100%;
+
+    padding: 10px 16px;
+
+    background: #FFFFFF;
+    border: 1px solid #D9D9D9;
+    border-radius: 10px;
+
+    font-family: "Poppins", sans-serif;
+    font-size: 13px;
+    line-height: 20px;
+}
+
+.comment-row-top {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+
+    gap: 12px;
+}
+
+.comment-author {
+    font-size: 12px;
+    font-weight: 600;
+    color: #111111;
+}
+
+.comment-date {
+    font-size: 12px;
+    font-weight: 400;
+    color: #111111;
+    text-align: right;
+}
+
+.comment-message {
+    margin: 3px 0 0;
+
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 19px;
+    color: #111111;
+
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* ============================================================
+   9. BELUM ADA KOMENTAR
+   ============================================================ */
+
+.comment-empty {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 100px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    gap: 10px;
+    padding: 15px;
+
+    border: 1px solid #D9D9D9;
+    border-radius: 10px;
+
+    background: #FFFFFF;
+
+    font-size: 14px;
+    line-height: 21px;
+    text-align: center;
+    color: #111111;
+}
+
+.comment-empty svg {
+    width: 35px;
+    height: 35px;
+    color: #AAAAAA;
+}
+
+/* ============================================================
+   10. LOADING / ERROR / NOT FOUND
+   ============================================================ */
+
+.detail-state-area {
+    box-sizing: border-box;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    min-height: 665px;
+
+    padding: 30px;
+
+    background: #FFFFFF;
+    border-radius: 10px;
+}
+
+.detail-state {
+    box-sizing: border-box;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    width: 297px;
+    max-width: 100%;
+
+    gap: 15px;
+    padding: 0;
+    margin: 0;
+
+    text-align: center;
+}
+
+.detail-state h2 {
+    margin: 0;
+
+    font-family: "Poppins", sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 30px;
+
+    color: #000000;
+}
+
+.detail-state p {
+    margin: 0;
+
+    font-family: "Poppins", sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 21px;
+
+    color: #000000;
+}
+
+/* ============================================================
+   11. ICON STATE
+   ============================================================ */
+
+.state-ring {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    box-sizing: border-box;
+    width: 91px;
+    height: 94px;
+    flex: 0 0 94px;
+
+    padding: 0;
+    margin: 0;
+
+    border: 1px solid #0B5E3B;
+    border-radius: 50%;
+
+    background: transparent;
+    color: #0B5E3B;
+}
+
+.state-ring svg {
+    width: 40px;
+    height: 40px;
+}
+
+/* ERROR: lingkaran luar 1px */
+.state-ring.error-ring {
+    border-color: #D02316;
+    color: #D02316;
+}
+
+/* ERROR: lingkaran dalam 56px */
+.state-ring.error-ring::before {
+    content: "";
+    position: absolute;
+
+    box-sizing: border-box;
+    width: 56px;
+    height: 56px;
+
+    border: 2px solid #D02316;
+    border-radius: 50%;
+}
+
+/* ERROR: tanda seru SVG asli Figma */
+.state-ring.error-ring::after {
+    content: "";
+
+    position: absolute;
+    top: 50%;
+    left: 50%;
+
+    width: 2px;
+    height: 30px;
+
+    transform: translate(-50%, -50%);
+
+    background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='2' height='30' viewBox='0 0 2 30' fill='none'%3E%3Cpath d='M1 1V17.8M1 27.6V29' stroke='%23D02316' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+}
+
+/* ============================================================
+   12. LOADING SPINNER
+   ============================================================ */
+
+.state-spinner {
+    box-sizing: border-box;
+
+    width: 38px;
+    height: 38px;
+
+    border: 4px solid #D9D9D9;
+    border-right-color: #0B5E3B;
+    border-radius: 50%;
+
+    animation: detailSpin 0.8s linear infinite;
+}
+
+@keyframes detailSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* ============================================================
+   13. TOMBOL COBA LAGI
+   ============================================================ */
+
+.state-retry {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    box-sizing: border-box;
+    width: 100px;
+    height: 30px;
+
+    margin-top: 5px;
+    padding: 0 10px;
+
+    background: #0B5E3B;
+    border: none;
+    border-radius: 10px;
+
+    font-family: "Poppins", sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 15px;
+
+    color: #FFFFFF;
+    cursor: pointer;
+}
+
+/* ============================================================
+   14. FRAME KEDUA KETIKA LOADING / ERROR
+   ============================================================ */
+
+.state-placeholder {
+    box-sizing: border-box;
+
+    width: 100%;
+    height: 170px;
+
+    margin-top: 10px;
+
+    background: #FFFFFF;
+    border-radius: 10px;
+}
+
+/* ============================================================
+   15. VISIBILITY STATE
+   ============================================================ */
+
+.detail-state-area[hidden],
+.state-placeholder[hidden],
+.admin-detail-card[hidden],
+.comment-card[hidden] {
+    display: none !important;
+}
+
+/* ============================================================
+   16. LOGOUT BELUM DIIMPLEMENTASIKAN
+   ============================================================ */
+
+.admin-detail-page .logout-button {
+    cursor: default;
+}
+
+/* ============================================================
+   17. RESPONSIVE
+   ============================================================ */
+
+@media (max-width: 800px) {
+    .admin-detail-content {
+        padding: 24px;
+    }
+
+    .detail-hero {
+        height: 285px;
+    }
+}
+
+@media (max-width: 580px) {
+    .admin-detail-content {
+        padding: 16px 12px;
+    }
+
+    .detail-hero {
+        height: 210px;
+    }
+
+    .detail-category,
+    .detail-status {
+        top: 12px;
+        font-size: 11px;
+        line-height: 18px;
+        min-height: 26px;
+        padding: 4px 8px;
+    }
+
+    .detail-category {
+        left: 10px;
+    }
+
+    .detail-status {
+        right: 10px;
+        min-width: auto;
+    }
+
+    .detail-title {
+        font-size: 19px;
+        line-height: 28px;
+        margin: 15px 10px;
+    }
+
+    .detail-metadata {
+        gap: 12px;
+        margin: 10px 10px 20px;
+    }
+
+    .detail-meta-item svg {
+        width: 20px;
+        height: 20px;
+        flex-basis: 20px;
+    }
+
+    .comment-row-top {
+        flex-direction: column;
+        gap: 0;
+    }
+
+    .detail-state-area {
+        min-height: 480px;
+        padding: 20px;
+    }
+
+    .detail-state h2 {
+        font-size: 18px;
+    }
+
+    .detail-state p {
+        font-size: 12px;
+        line-height: 19px;
+    }
+}

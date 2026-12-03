@@ -1,0 +1,434 @@
+
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Detail Pengaduan Admin — FITK SIBER AHSAN</title>
+
+    <link rel="preconnect"
+          href="https://fonts.googleapis.com">
+
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
+        rel="stylesheet"
+    >
+
+    <!-- CSS Dashboard Admin yang sudah ada -->
+    <link rel="stylesheet"
+          href="css/dashboard-admin.css">
+
+    <!-- CSS khusus Detail Admin -->
+    <link rel="stylesheet"
+          href="css/detail-pengaduan-admin.css">
+</head>
+
+<body class="admin-detail-page">
+
+    <!-- ====================================
+         OVERLAY SIDEBAR RESPONSIVE
+         ==================================== -->
+
+    <div
+        class="sidebar-overlay"
+        id="sidebarOverlay"
+        aria-hidden="true">
+    </div>
+
+    <!-- ====================================
+         SIDEBAR ADMIN
+         ==================================== -->
+
+    <aside
+        class="admin-sidebar"
+        id="adminSidebar"
+        aria-label="Navigasi Admin">
+
+        <!-- LOGO DAN IDENTITAS -->
+        <div class="sidebar-brand">
+
+            <img
+                class="sidebar-brand-logo"
+                src="img/logo-fitk.png"
+                alt="Logo FITK"
+            >
+
+            <div class="sidebar-brand-copy">
+                <h2>FITK SIBER AHSAN</h2>
+
+                <p>
+                    Fakultas Ilmu Tarbiyah dan Keguruan
+                </p>
+
+                <p class="brand-highlight">
+                    UIN Siber Syekh Nurjati Cirebon
+                </p>
+            </div>
+        </div>
+
+        <div class="sidebar-divider"></div>
+
+        <!-- NAVIGASI -->
+        <nav class="sidebar-nav">
+
+            <a
+                href="dashboard-admin.html"
+                class="sidebar-link">
+
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
+
+                    <path d="m3 10 9-7 9 7"/>
+                    <path d="M5 9v12h14V9"/>
+                    <path d="M9 21v-8h6v8"/>
+                </svg>
+
+                <span>Dashboard</span>
+            </a>
+
+            <a
+                href="verifikasi-pengaduan.html"
+                class="sidebar-link"
+                id="verificationNavLink">
+
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
+
+                    <path
+                        d="M12 22s9-4 9-11V5l-9-3-9 3v6c0 7 9 11 9 11Z"
+                    />
+                    <path d="m9 12 2 2 4-4"/>
+                </svg>
+
+                <span>Verifikasi Pengaduan</span>
+            </a>
+
+        </nav>
+
+        <!-- LOGOUT BELUM DIAKTIFKAN -->
+        <div class="sidebar-logout">
+
+            <div class="sidebar-divider"></div>
+
+            <button
+                type="button"
+                class="logout-button"
+                id="logoutButton">
+
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
+
+                    <path d="M10 3H4v18h6"/>
+                    <path d="M13 7l5 5-5 5"/>
+                    <path d="M8 12h10"/>
+                </svg>
+
+                <span>Logout</span>
+            </button>
+
+        </div>
+
+    </aside>
+
+    <!-- ====================================
+         KONTEN UTAMA
+         ==================================== -->
+
+    <main class="admin-main">
+
+        <!-- HEADER -->
+        <header class="admin-topbar">
+
+            <div class="topbar-heading">
+
+                <button
+                    type="button"
+                    class="menu-toggle"
+                    id="menuToggle"
+                    aria-label="Buka navigasi"
+                    aria-expanded="false">
+
+                    <svg viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         aria-hidden="true">
+                        <path d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                </button>
+
+                <div>
+                    <h1>Detail Pengaduan</h1>
+                    <p>
+                        Pantau dan kelola pengaduan
+                        fasilitas dengan mudah
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="admin-profile">
+
+                <div
+                    class="admin-avatar"
+                    id="adminInitial">
+                    A
+                </div>
+
+                <span class="admin-profile-name">
+                    Admin
+                </span>
+
+            </div>
+
+        </header>
+
+        <!-- ====================================
+             DETAIL CONTENT
+             ==================================== -->
+
+        <div class="admin-detail-content">
+
+            <!-- LOADING / ERROR / NOT FOUND -->
+            <section
+                id="detailState"
+                class="detail-state-area"
+                role="status"
+                aria-live="polite">
+
+                <div class="detail-state">
+                    <span class="state-ring">
+                        <span class="state-spinner"></span>
+                    </span>
+
+                    <h2>Loading...</h2>
+
+                    <p>
+                        Mohon tunggu sebentar, data
+                        pengaduan sedang dimuat.
+                    </p>
+                </div>
+
+            </section>
+
+            <!-- FRAME BAWAH UNTUK STATE -->
+            <div
+                class="state-placeholder"
+                id="statePlaceholder"
+                aria-hidden="true">
+            </div>
+
+            <!-- ====================================
+                 KARTU DETAIL PENGADUAN
+                 ==================================== -->
+
+            <section
+                class="admin-detail-card"
+                id="detailCard"
+                hidden>
+
+                <!-- FOTO -->
+                <div class="detail-hero">
+
+                    <img
+                        id="detailPhoto"
+                        alt="Foto pengaduan fasilitas"
+                    >
+
+                    <!-- KATEGORI -->
+                    <span
+                        class="detail-category"
+                        id="detailCategory">
+                    </span>
+
+                    <!-- STATUS -->
+                    <span
+                        class="detail-status"
+                        id="detailStatus">
+                    </span>
+
+                </div>
+
+                <!-- JUDUL PENGADUAN -->
+                <h2
+                    class="detail-title"
+                    id="detailTitle">
+                </h2>
+
+                
+<!-- ====================================
+     LOKASI & TANGGAL — SESUAI FIGMA
+     ==================================== -->
+
+<div class="detail-metadata">
+
+    <!-- LOKASI -->
+    <div class="detail-meta-item detail-meta-location">
+
+        <span class="detail-meta-icon detail-location-icon">
+            <svg
+                width="18"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true">
+
+                <path d="M12 2C7.58 2 4 5.58 4 10c0 6 8 12 8 12s8-6 8-12c0-4.42-3.58-8-8-8Zm0 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6Z"/>
+            </svg>
+        </span>
+
+        <span class="detail-meta-text"
+              id="detailLocation"></span>
+
+    </div>
+
+    <!-- TANGGAL -->
+    <div class="detail-meta-item detail-meta-date">
+
+        <span class="detail-meta-icon detail-date-icon">
+            <svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true">
+
+                <path d="M7 2h2v3h6V2h2v3h3a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h3V2Zm13 9H4v9h16v-9ZM7 14h3v3H7v-3Zm5 0h3v3h-3v-3Z"/>
+            </svg>
+        </span>
+
+        <span class="detail-meta-text"
+              id="detailDate"></span>
+
+    </div>
+
+</div>
+
+
+                <!-- DESKRIPSI -->
+                <h3 class="description-label">
+                    Deskripsi Pengaduan:
+                </h3>
+
+                <div
+                    class="detail-description"
+                    id="detailDescription">
+                </div>
+
+                <!-- ====================================
+                     VOTING READ-ONLY
+                     ==================================== -->
+
+                <section
+                    class="vote-summary"
+                    aria-label="Ringkasan voting pengaduan">
+
+                    <h3>
+                        Ringkasan Jumlah Voting Pengaduan Ini
+                    </h3>
+
+                    <div class="vote-counts">
+
+                        <!-- UPVOTE -->
+                        <div class="vote-item">
+
+                            <svg viewBox="0 0 24 24"
+                                 fill="currentColor"
+                                 aria-hidden="true">
+                                <path
+                                    d="M2 10h4v11H2V10Zm6 11V10l6-8a2 2 0 0 1 2 2v4h5a2 2 0 0 1 2 2l-2 9a3 3 0 0 1-3 2H8Z"
+                                />
+                            </svg>
+
+                            <span
+                                id="upvoteCount"
+                                aria-label="Jumlah Upvote">
+                                0
+                            </span>
+                        </div>
+
+                        <span class="vote-separator"></span>
+
+                        <!-- DOWNVOTE -->
+                        <div class="vote-item">
+
+                            <svg viewBox="0 0 24 24"
+                                 fill="currentColor"
+                                 aria-hidden="true">
+
+                                <g transform="rotate(180 12 12)">
+                                    <path
+                                        d="M2 10h4v11H2V10Zm6 11V10l6-8a2 2 0 0 1 2 2v4h5a2 2 0 0 1 2 2l-2 9a3 3 0 0 1-3 2H8Z"
+                                    />
+                                </g>
+                            </svg>
+
+                            <span
+                                id="downvoteCount"
+                                aria-label="Jumlah Downvote">
+                                0
+                            </span>
+
+                        </div>
+                    </div>
+
+                </section>
+
+            </section>
+
+            <!-- ====================================
+                 KOMENTAR READ-ONLY
+                 ==================================== -->
+
+            <section
+                class="comment-card"
+                id="commentCard"
+                hidden>
+
+                <h3 class="comment-heading">
+                    Komentar(<span id="commentCount">0</span>)
+                </h3>
+
+                <div
+                    class="comment-list"
+                    id="commentList">
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+    <!-- API EXISTING -->
+    <script src="javascript/api.js"></script>
+
+    <!-- JAVASCRIPT DETAIL ADMIN -->
+    <script src="javascript/detail-pengaduan-admin.js"></script>
+
+</body>
+</html>
