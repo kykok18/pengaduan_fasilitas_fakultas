@@ -2791,7 +2791,9 @@ body {
    untuk seluruh komponen.
    ============================================================ */
 
-@media (min-width: 761px) and (max-width: 1250px) {
+
+@media (min-width: 761px) and (max-width: 1440px) {
+
 
     /* Kedua panel tetap 50:50 */
     .admin-login-page {
