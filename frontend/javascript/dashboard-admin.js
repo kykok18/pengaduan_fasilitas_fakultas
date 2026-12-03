@@ -160,6 +160,37 @@ function showPanel(type) {
     );
 }
 
+
+    // ========================================================
+    // ERROR STATE DASHBOARD ADMIN
+    // ========================================================
+
+
+function showError() {
+    showPanel("error");
+
+    if (el.errorTitle) {
+        el.errorTitle.textContent = "Gagal Memuat Pengaduan";
+    }
+
+    if (el.errorMessage) {
+        el.errorMessage.textContent =
+            "Terjadi kesalahan saat memuat data pengaduan. Periksa koneksi internet Anda dan coba lagi.";
+    }
+
+    if (el.retry) {
+        el.retry.disabled = false;
+    }
+
+    const retryList = $("btnRetryAdminList");
+
+    if (retryList) {
+        retryList.disabled = false;
+    }
+}
+
+
+
     // ========================================================
     // 5. MENAMPILKAN EMPAT RINGKASAN PENGADUAN
     // ========================================================
@@ -683,19 +714,52 @@ img.addEventListener("error", () => {
         showPanel("list");
     }
 
+
+    // ========================================================
+    // BATAS WAKTU REQUEST DASHBOARD
+    // ========================================================
+
+    async function requestWithTimeout(requestPromise, timeout = 10000) {
+        let timeoutId;
+
+        try {
+            return await Promise.race([
+                requestPromise,
+
+                new Promise((_, reject) => {
+                    timeoutId = setTimeout(() => {
+                        reject(new Error("REQUEST_TIMEOUT"));
+                    }, timeout);
+                })
+            ]);
+
+        } finally {
+            clearTimeout(timeoutId);
+        }
+    }
+
+
     // ========================================================
     // 13. MENGAMBIL DATA DARI BACKEND
     // ========================================================
 
-    async function loadDashboard() {
 
-        // Nomor request mencegah respons lama menimpa yang baru.
-        const requestId = ++state.requestId;
+async function loadDashboard() {
 
-        // Tampilkan loading.
-        showPanel("loading");
+    const requestId = ++state.requestId;
 
-        try {
+    // Tampilkan loading terlebih dahulu.
+    showPanel("loading");
+
+    // Jika masih offline, kembali ke error state.
+    if (!navigator.onLine) {
+        showError();
+        return;
+    }
+
+    try {
+
+
 
             if (typeof apiRequest !== "function") {
                 throw new Error(
@@ -716,11 +780,16 @@ img.addEventListener("error", () => {
             // REQUEST GET KE DASHBOARD ADMIN
             // ------------------------------------------------
 
-            const response = await apiRequest(
-                `dashboard_admin.php?${params}`,
-                null,
-                "GET"
+            
+            const response = await requestWithTimeout(
+                apiRequest(
+                    `dashboard_admin.php?${params}`,
+                    null,
+                    "GET"
+                ),
+                10000
             );
+
 
             // Abaikan respons dari request sebelumnya.
             if (requestId !== state.requestId) {
@@ -764,6 +833,8 @@ img.addEventListener("error", () => {
                 );
             }
 
+
+
             const data = response.data;
 
             // ------------------------------------------------
@@ -802,9 +873,10 @@ img.addEventListener("error", () => {
                 data.pagination
             );
 
+        
         } catch (error) {
 
-            // Abaikan error dari request yang sudah tidak aktif.
+            // Abaikan error dari request lama.
             if (requestId !== state.requestId) {
                 return;
             }
@@ -814,22 +886,38 @@ img.addEventListener("error", () => {
                 error
             );
 
-            // Koneksi internet dan error server dibedakan.
             if (!navigator.onLine) {
-
                 showError(
                     "Koneksi internet terputus. " +
                     "Periksa koneksi lalu coba lagi."
                 );
 
-            } else {
+            } else if (error.message === "REQUEST_TIMEOUT") {
+                showError(
+                    "Waktu memuat data terlalu lama. " +
+                    "Silakan coba lagi."
+                );
 
+
+            } else if (
+                error.message === "NETWORK_ERROR" ||
+                error.message === "SERVER_ERROR"
+            ) {
+                showError(
+                    "Gagal mengambil data dari server. " +
+                    "Silakan coba lagi."
+                );
+
+
+            } else {
                 showError(
                     "Terjadi kesalahan saat memuat data " +
-                    "pengaduan. Silakan coba lagi."
+                    "pengaduan. Periksa koneksi internet " +
+                    "Anda dan coba lagi."
                 );
             }
         }
+
     }
 
     // ========================================================
@@ -993,21 +1081,52 @@ adminPageSize?.addEventListener("change", () => {
     loadDashboard();
 });
 
+
     // ========================================================
     // 17. TOMBOL COBA LAGI
     // ========================================================
 
-    // Tombol retry dari HTML awal.
+    
+
+function retryDashboard() {
+    // Selalu tampilkan loading saat Coba Lagi diklik.
+    showPanel("loading");
+
+    // Jalankan proses pemuatan ulang.
+    loadDashboard();
+}
+
+
+
+    // Tombol retry utama.
     el.retry?.addEventListener(
         "click",
-        loadDashboard
+        retryDashboard
     );
 
-    // Mendukung tombol retry jika menggunakan HTML terbaru.
+    // Tombol retry alternatif apabila tersedia.
     $("btnRetryAdminList")?.addEventListener(
         "click",
-        loadDashboard
+        retryDashboard
     );
+
+
+
+    // ========================================================
+    // DETEKSI KONEKSI INTERNET DASHBOARD ADMIN
+    // ========================================================
+
+    window.addEventListener("offline", () => {
+
+        // Membatalkan relevansi respons request sebelumnya.
+        ++state.requestId;
+
+        showError(
+            "Koneksi internet terputus. " +
+            "Periksa koneksi lalu coba lagi."
+        );
+    });
+
 
     // ========================================================
     // 18. SIDEBAR MOBILE

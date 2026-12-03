@@ -4435,6 +4435,26 @@ button {
 }
 
 
+/* ERROR STATE DASHBOARD ADMIN */
+
+#adminErrorState:not([hidden]) {
+    position: relative;
+    z-index: 2;
+    pointer-events: auto;
+}
+
+#adminRetryButton {
+    position: relative;
+    z-index: 3;
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+#adminRetryButton:disabled {
+    cursor: not-allowed;
+}
+
+
 
 /* ============================================================
    DASHBOARD ADMIN — DAFTAR PENGADUAN TERISI

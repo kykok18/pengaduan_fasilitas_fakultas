@@ -10,7 +10,7 @@
  */
 
 // Versi baru agar cache lama diperbarui.
-const CACHE_VERSION = "fitk-static-v8-20261202";
+const CACHE_VERSION = "fitk-static-v9-20261204";
 
 const SCOPE = new URL(self.registration.scope);
 

@@ -30,89 +30,8 @@
         });
     }
 
-    // ==================================================
-    // 2. KONDISI OFFLINE DASHBOARD ADMIN
-    // ==================================================
 
-    function showAdminOfflineError() {
-
-        // Elemen error yang sudah ada di Dashboard Admin.
-        const errorState =
-            document.getElementById("adminErrorState");
-
-        // Jika bukan halaman Dashboard Admin, hentikan.
-        if (!errorState) {
-            return false;
-        }
-
-        // Sembunyikan kondisi lain agar tidak bertumpuk.
-        const statesToHide = [
-            "adminLoadingState",
-            "adminEmptyState",
-            "adminNotFoundState",
-            "adminReportsList",
-            "adminReportFooter"
-        ];
-
-        statesToHide.forEach((id) => {
-            const element = document.getElementById(id);
-
-            if (element) {
-                element.hidden = true;
-            }
-        });
-
-        // Tampilkan kondisi gagal memuat.
-        errorState.hidden = false;
-
-        // Gunakan teks sesuai Figma.
-        const title = errorState.querySelector("h2, h3");
-
-        const description = errorState.querySelector("p");
-
-        if (title) {
-            title.textContent = "Gagal Memuat Pengaduan";
-        }
-
-        if (description) {
-            description.textContent =
-                "Terjadi kesalahan saat memuat data pengaduan. " +
-                "Periksa koneksi internet Anda dan coba lagi.";
-        }
-
-        // Pastikan tombol Coba Lagi dapat digunakan.
-        // Event click yang sudah ada tetap dipertahankan.
-        const retryButton =
-            document.getElementById("adminRetryButton");
-
-        if (retryButton) {
-            retryButton.hidden = false;
-            retryButton.disabled = false;
-        }
-
-        /*
-         * Sesuai kesepakatan sebelumnya:
-         * ketika gagal memuat karena offline,
-         * statistik menampilkan 0, bukan —.
-         */
-        const summaryIds = [
-            "countDiajukan",
-            "countDalamPerbaikan",
-            "countSelesai",
-            "countDitolak"
-        ];
-
-        summaryIds.forEach((id) => {
-            const element = document.getElementById(id);
-
-            if (element) {
-                element.textContent = "0";
-            }
-        });
-
-        return true;
-    }
-
+    
     // ==================================================
     // 3. SAAT KONEKSI OFFLINE
     // ==================================================
@@ -120,21 +39,18 @@
     function onOffline() {
         document.documentElement.dataset.network = "offline";
 
-        // Dashboard Admin
+        // Memberi tahu semua halaman bahwa koneksi terputus.
+        window.dispatchEvent(
+            new CustomEvent("fitk:offline")
+        );
+
+        // Dashboard Admin mengatur error state sendiri
+        // melalui dashboard-admin.js.
         if (document.getElementById("adminErrorState")) {
-
-            // Berikan sinyal offline terlebih dahulu.
-            window.dispatchEvent(
-                new CustomEvent("fitk:offline")
-            );
-
-            // Tampilkan state error yang sudah ada.
-            showAdminOfflineError();
-
             return;
         }
 
-        // Dashboard Mahasiswa / Pegawai
+        // Dashboard User.
         const dashboardRetry =
             document.getElementById("btnRetry");
 
@@ -146,7 +62,7 @@
             return;
         }
 
-        // Detail Pengaduan
+        // Detail Pengaduan.
         const detailRetry =
             document.getElementById("detailRetryBtn");
 
@@ -158,22 +74,10 @@
             return;
         }
 
-        // Riwayat Pengaduan
-        if (
-            document.getElementById("riwayatList") &&
-            document.getElementById("riwayatError")
-        ) {
-            window.dispatchEvent(
-                new CustomEvent("fitk:offline")
-            );
-            return;
-        }
-
-        // Halaman lainnya
-        window.dispatchEvent(
-            new CustomEvent("fitk:offline")
-        );
+        // Riwayat dan halaman lainnya cukup
+        // menerima event fitk:offline di atas.
     }
+
 
     // ==================================================
     // 4. SAAT KONEKSI ONLINE
