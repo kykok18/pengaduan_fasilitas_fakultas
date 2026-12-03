@@ -102,36 +102,56 @@ blokirEmoji(passwordInput);
     }
 
 
+
     // ==================================================
-    // D-06: MENCEGAH SPASI PADA INPUT EMAIL
+    // D-06: BLOKIR SPASI PADA LOGIN
+    // E-MAIL DAN PASSWORD
     // ==================================================
 
-    // Mencegah spasi ketika pengguna mengetik.
-    emailInput.addEventListener('beforeinput', (event) => {
-        if (
-            typeof event.data === 'string' &&
-            /\s/.test(event.data) &&
-            event.cancelable
-        ) {
-            event.preventDefault();
-        }
-    });
+    function blokirSpasi(input) {
 
-    // Mencegah tombol Spacebar.
-    emailInput.addEventListener('keydown', (event) => {
-        if (event.key === ' ' || event.key === 'Spacebar') {
-            event.preventDefault();
-        }
-    });
+        // Cegah spasi saat mengetik.
+        input.addEventListener('beforeinput', (event) => {
+            if (
+                typeof event.data === 'string' &&
+                /\s/.test(event.data) &&
+                event.cancelable
+            ) {
+                event.preventDefault();
+            }
+        });
 
-    // Mencegah paste email yang mengandung spasi.
-    emailInput.addEventListener('paste', (event) => {
-        const teks = event.clipboardData?.getData('text') || '';
+        // Cegah tombol Spacebar.
+        input.addEventListener('keydown', (event) => {
+            if (event.key === ' ' || event.key === 'Spacebar') {
+                event.preventDefault();
+            }
+        });
 
-        if (/\s/.test(teks)) {
-            event.preventDefault();
-        }
-    });
+        // Bersihkan spasi dari paste, autofill,
+        // atau metode input lainnya.
+        input.addEventListener('input', () => {
+            const nilai = input.value;
+
+            if (!/\s/.test(nilai)) return;
+
+            const posisi = input.selectionStart;
+            const sebelumKursor = nilai.slice(0, posisi ?? 0);
+
+            input.value = nilai.replace(/\s/g, '');
+
+            if (posisi !== null) {
+                const posisiBaru =
+                    sebelumKursor.replace(/\s/g, '').length;
+
+                input.setSelectionRange(posisiBaru, posisiBaru);
+            }
+        });
+    }
+
+    blokirSpasi(emailInput);
+    blokirSpasi(passwordInput);
+
 
 
     // =========================
@@ -331,7 +351,7 @@ const emailPattern =
         },
         auth: {
             title: 'GAGAL MELAKUKAN AUTENTIKASI',
-            desc: 'Mohon untuk mengisi E-mail dan password dengan benar'
+            desc: 'Mohon untuk mengisi E-mail dan password dengan benar.'
         },
         offline: {
             title: 'KONEKSI INTERNET TERPUTUS',
@@ -339,14 +359,27 @@ const emailPattern =
         }
     };
 
+    let notificationTimer = null;
+
     // Memilih ikon dan pesan sesuai jenis notifikasi,
     // kemudian menampilkannya pada halaman login.
+
     function showMessage(type) {
+        clearTimeout(notificationTimer);
+        notificationTimer = null;
+
+        // Jika masih offline, prioritaskan notifikasi koneksi.
+        if (!navigator.onLine && type !== 'offline') {
+            type = 'offline';
+        }
+
         const selected = messages[type] || messages.server;
 
         formMessage.innerHTML = `
             <div class="notification-icon-wrapper ${type}">
-                ${type === 'logoutSuccess' ? icons.success : (icons[type] || icons.server)}
+                ${type === 'logoutSuccess'
+                    ? icons.success
+                    : (icons[type] || icons.server)}
             </div>
             <div class="notification-content">
                 <div class="notification-title">${selected.title}</div>
@@ -361,14 +394,32 @@ const emailPattern =
         formMessage.hidden = false;
         formMessage.setAttribute('role', 'alert');
         formMessage.setAttribute('aria-live', 'polite');
+
+        // Hanya notifikasi error biasa yang hilang 5 detik.
+        if (type === 'auth' || type === 'server') {
+            notificationTimer = setTimeout(() => {
+                hideMessage();
+            }, 5000);
+        }
     }
 
-    // Menghapus notifikasi sebelumnya dari tampilan.
     function hideMessage() {
+        clearTimeout(notificationTimer);
+        notificationTimer = null;
+
+        // Notifikasi offline tetap muncul selama koneksi terputus.
+        if (
+            !navigator.onLine &&
+            formMessage.classList.contains('offline')
+        ) {
+            return;
+        }
+
         formMessage.hidden = true;
         formMessage.innerHTML = '';
         formMessage.className = 'form-message';
     }
+
 
     // =========================
     // SUBMIT LOGIN
@@ -569,13 +620,26 @@ window.addEventListener('load', () => {
     // Menampilkan notifikasi jika koneksi terputus
     // ketika halaman Login sedang terbuka.
     
+    
     // =========================================
-    // NOTIFIKASI SAAT KONEKSI TERPUTUS
+    // NOTIFIKASI STATUS KONEKSI INTERNET
     // =========================================
 
     window.addEventListener('offline', () => {
         showMessage('offline');
     });
+
+    window.addEventListener('online', () => {
+        if (formMessage.classList.contains('offline')) {
+            hideMessage();
+        }
+    });
+
+    // Jika halaman dibuka dalam keadaan offline.
+    if (!navigator.onLine) {
+        showMessage('offline');
+    }
+
 
 
     // =========================================

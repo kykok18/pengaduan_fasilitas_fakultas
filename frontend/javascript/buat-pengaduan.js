@@ -313,23 +313,38 @@ inputDeskripsi.addEventListener("input", aturPosisiDeskripsi);
       behavior: "smooth"
     });
 
-    // Notifikasi hilang setelah 5 detik,
-    // dengan waktu transisi tambahan 300 milidetik.
-    notificationTimer = setTimeout(() => {
-      formNotification.classList.remove("show");
+    
+    // Notifikasi berhasil dan gagal hilang setelah 5 detik.
+    // Notifikasi offline tidak menggunakan timer.
+    if (type === "success" || type === "error") {
+      notificationTimer = setTimeout(() => {
+        formNotification.classList.remove("show");
 
-      notificationHideTimer = setTimeout(() => {
-        formNotification.style.display = "none";
-      }, 300);
+        notificationHideTimer = setTimeout(() => {
+          formNotification.style.display = "none";
+        }, 300);
 
-    }, 5000);
+      }, 5000);
+    }
+
   };
 
 
-  // Menyembunyikan notifikasi yang sedang ditampilkan.
+
+  // Menyembunyikan notifikasi.
   const hideNotification = () => {
+
     clearTimeout(notificationTimer);
     clearTimeout(notificationHideTimer);
+
+    // Jika masih offline, notifikasi koneksi
+    // tidak boleh disembunyikan.
+    if (
+      !navigator.onLine &&
+      formNotification.classList.contains("offline")
+    ) {
+      return;
+    }
 
     formNotification.classList.remove("show");
 
@@ -340,8 +355,10 @@ inputDeskripsi.addEventListener("input", aturPosisiDeskripsi);
 
 
 
+
+
   // =========================================================
-  // NOTIFIKASI KETIKA KONEKSI INTERNET TERPUTUS
+  // NOTIFIKASI STATUS KONEKSI INTERNET
   // =========================================================
 
   const tampilkanNotifikasiOffline = () => {
@@ -352,16 +369,24 @@ inputDeskripsi.addEventListener("input", aturPosisiDeskripsi);
     );
   };
 
-  // Ketika koneksi terputus saat halaman masih terbuka.
+  // Ketika koneksi internet terputus.
   window.addEventListener(
     "offline",
     tampilkanNotifikasiOffline
   );
 
-  // Ketika halaman dibuka ulang dalam keadaan offline.
+  // Ketika koneksi internet kembali terhubung.
+  window.addEventListener("online", () => {
+    if (formNotification.classList.contains("offline")) {
+      hideNotification();
+    }
+  });
+
+  // Jika halaman dibuka ketika sedang offline.
   if (!navigator.onLine) {
     tampilkanNotifikasiOffline();
   }
+
 
 
   // =========================================================
@@ -480,8 +505,6 @@ inputDeskripsi.addEventListener("input", aturPosisiDeskripsi);
     }
 
     isSubmitting = true;
-
-    hideNotification();
 
     hideNotification();
 

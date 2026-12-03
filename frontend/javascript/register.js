@@ -168,7 +168,24 @@ function updateButtonState() {
     /* ============================================================
        NOTIFIKASI POP-UP (SVG ASLI DARI FIGMA)
        ============================================================ */
+       let notificationTimer = null;
+
         function showMessage(messageHTML, type) {
+
+        // Pastikan notifikasi offline sesuai status jaringan.
+        if (!navigator.onLine && type !== 'offline') {
+            type = 'offline';
+
+            messageHTML = `
+                <div class="msg-title">
+                    KONEKSI INTERNET TERPUTUS
+                </div>
+                <div class="msg-desc">
+                    Periksa koneksi internet Anda. Silakan coba lagi.
+                </div>
+            `;
+        }
+
         let iconHTML = '';
         
         if (type === 'success') {
@@ -193,15 +210,43 @@ function updateButtonState() {
         `;
         
         // Tambahkan class 'offline-alert' khusus agar warnanya jadi kuning
+        
+        // Batalkan timer notifikasi sebelumnya.
+        clearTimeout(notificationTimer);
+        notificationTimer = null;
+        
         formMessage.className = `form-message ${type}`;
         formMessage.hidden = false;
-        
+
         const brandHeader = document.getElementById('brandHeader');
-        if (brandHeader) brandHeader.style.display = 'none'; 
+        if (brandHeader) brandHeader.style.display = 'none';
+
+        // Hanya notifikasi registrasi gagal
+        // yang hilang otomatis setelah 5 detik.
+        if (type === 'error') {
+            notificationTimer = setTimeout(() => {
+                hideMessage();
+            }, 5000);
+        }
+
     }
 
     
+
 function hideMessage() {
+    // Batalkan timer yang masih berjalan.
+    clearTimeout(notificationTimer);
+    notificationTimer = null;
+
+    // Notifikasi offline tidak boleh hilang
+    // selama koneksi masih terputus.
+    if (
+        !navigator.onLine &&
+        formMessage?.classList.contains('offline')
+    ) {
+        return;
+    }
+
     if (formMessage) {
         formMessage.hidden = true;
         formMessage.innerHTML = '';
@@ -209,10 +254,14 @@ function hideMessage() {
     }
 
     const brandHeader = document.getElementById('brandHeader');
+
     if (brandHeader) {
         brandHeader.style.display = '';
     }
+
+    updateButtonState();
 }
+
 
 /* ============================================================
    VALIDASI NAMA LENGKAP
@@ -628,7 +677,19 @@ confirmPasswordInput.addEventListener('input', () => {
                     window.location.replace('login.html');
                 }, 2000);
 
-            } else if (!navigator.onLine || response.httpStatus === 0) {
+            
+            } else if (!navigator.onLine) {
+                tampilkanOffline();
+
+            } else if (response.httpStatus === 0) {
+                showMessage(`
+                    <div class="msg-title">REGISTRASI GAGAL</div>
+                    <div class="msg-desc">
+                        Tidak dapat terhubung ke server.
+                        Silakan coba lagi.
+                    </div>
+                `, 'error');
+
                 showMessage(`
                     <div class="msg-title">KONEKSI INTERNET TERPUTUS</div>
                     <div class="msg-desc">
