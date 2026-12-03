@@ -4,38 +4,37 @@
 
 document.addEventListener('DOMContentLoaded', () => {
 
-/* ============================================================
-   SKELETON LOADING — Muncul hanya saat fetch API
-   ============================================================ */
-async function loadLandingData() {
-    const sections = [
-        { skeleton: 'statsSkeleton', content: 'statsContent' },
-        { skeleton: 'layananSkeleton', content: 'layananContent' },
-        { skeleton: 'kategoriSkeleton', content: 'kategoriContent' },
-        { skeleton: 'pengaduanSkeleton', content: 'pengaduanContent' }
-    ];
 
-    // Fungsi helper: tampilkan konten, sembunyikan skeleton
-    function showContent({ skeleton, content }) {
-        const skeletonEl = document.getElementById(skeleton);
-        const contentEl = document.getElementById(content);
-        if (skeletonEl) skeletonEl.classList.add('skeleton-hidden');
-        if (contentEl) contentEl.classList.remove('skeleton-hidden');
+    /* ============================================================
+       SKELETON LOADING LANDING PAGE
+
+       Statistik dikendalikan oleh landing-stats.js
+       karena membutuhkan request API.
+
+       Section lainnya tetap ditampilkan seperti sebelumnya.
+       ============================================================ */
+
+    function showLandingContent(skeletonId, contentId) {
+        const skeleton = document.getElementById(skeletonId);
+        const content = document.getElementById(contentId);
+
+        if (skeleton) {
+            skeleton.classList.add('skeleton-hidden');
+        }
+
+        if (content) {
+            content.classList.remove('skeleton-hidden');
+        }
     }
 
-    try {
+    // Section yang belum memerlukan request API.
+    showLandingContent('layananSkeleton', 'layananContent');
+    showLandingContent('kategoriSkeleton', 'kategoriContent');
+    showLandingContent('pengaduanSkeleton', 'pengaduanContent');
 
-        // Baik sukses maupun gagal — tampilkan konten
-        sections.forEach(showContent);
+    // statsSkeleton dan statsContent tidak diatur di sini.
+    // Keduanya dikendalikan oleh landing-stats.js.
 
-    } catch (error) {
-        console.warn('API tidak tersedia:', error);
-        // Fallback: tetap tampilkan konten
-        sections.forEach(showContent);
-    }
-}
-
-loadLandingData();
 
     // ============================================================
     // 1. FAQ ACCORDION

@@ -156,6 +156,22 @@ async function apiLogout() {
 }
 
 
+/* ============================================================
+   MENGAMBIL STATISTIK LANDING PAGE
+   ============================================================ */
+
+/**
+ * Mengambil statistik pengaduan untuk Landing Page.
+ *
+ * Endpoint bersifat publik dan menggunakan metode GET,
+ * sehingga pengguna tidak harus login.
+ */
+async function apiGetLandingStats() {
+    return apiRequest("landing_stats.php", null, "GET");
+}
+
+
+
 // ============================================================
 // MENGAMBIL DATA DASHBOARD
 // ============================================================
