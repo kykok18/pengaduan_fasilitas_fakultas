@@ -102,36 +102,56 @@ blokirEmoji(passwordInput);
     }
 
 
+
     // ==================================================
-    // D-06: MENCEGAH SPASI PADA INPUT EMAIL
+    // D-06: BLOKIR SPASI PADA LOGIN
+    // E-MAIL DAN PASSWORD
     // ==================================================
 
-    // Mencegah spasi ketika pengguna mengetik.
-    emailInput.addEventListener('beforeinput', (event) => {
-        if (
-            typeof event.data === 'string' &&
-            /\s/.test(event.data) &&
-            event.cancelable
-        ) {
-            event.preventDefault();
-        }
-    });
+    function blokirSpasi(input) {
 
-    // Mencegah tombol Spacebar.
-    emailInput.addEventListener('keydown', (event) => {
-        if (event.key === ' ' || event.key === 'Spacebar') {
-            event.preventDefault();
-        }
-    });
+        // Cegah spasi saat mengetik.
+        input.addEventListener('beforeinput', (event) => {
+            if (
+                typeof event.data === 'string' &&
+                /\s/.test(event.data) &&
+                event.cancelable
+            ) {
+                event.preventDefault();
+            }
+        });
 
-    // Mencegah paste email yang mengandung spasi.
-    emailInput.addEventListener('paste', (event) => {
-        const teks = event.clipboardData?.getData('text') || '';
+        // Cegah tombol Spacebar.
+        input.addEventListener('keydown', (event) => {
+            if (event.key === ' ' || event.key === 'Spacebar') {
+                event.preventDefault();
+            }
+        });
 
-        if (/\s/.test(teks)) {
-            event.preventDefault();
-        }
-    });
+        // Bersihkan spasi dari paste, autofill,
+        // atau metode input lainnya.
+        input.addEventListener('input', () => {
+            const nilai = input.value;
+
+            if (!/\s/.test(nilai)) return;
+
+            const posisi = input.selectionStart;
+            const sebelumKursor = nilai.slice(0, posisi ?? 0);
+
+            input.value = nilai.replace(/\s/g, '');
+
+            if (posisi !== null) {
+                const posisiBaru =
+                    sebelumKursor.replace(/\s/g, '').length;
+
+                input.setSelectionRange(posisiBaru, posisiBaru);
+            }
+        });
+    }
+
+    blokirSpasi(emailInput);
+    blokirSpasi(passwordInput);
+
 
 
     // =========================
