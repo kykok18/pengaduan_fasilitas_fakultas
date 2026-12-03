@@ -267,7 +267,7 @@ const emailPattern =
 
         // D-06: Email tidak boleh mengandung spasi.
         } else if (/\s/.test(email)) {
-            setEmailError('E-mail tidak boleh mengandung spasi.');
+            setEmailError('Format E-mail tidak sesuai.');
             valid = false;
 
         // Memeriksa format email.
