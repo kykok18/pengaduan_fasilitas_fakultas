@@ -183,13 +183,20 @@ class Riwayat
                 FROM komentar
                 GROUP BY id_pengaduan
             ) kc ON kc.id_pengaduan = p.id_pengaduan
-            LEFT JOIN penanganan pn ON pn.id_penanganan = (
-                SELECT id_penanganan
+            LEFT JOIN (
+                SELECT
+                    id_penanganan,
+                    id_pengaduan,
+                    status,
+                    keterangan,
+                    created_at,
+                    ROW_NUMBER() OVER (
+                        PARTITION BY id_pengaduan
+                        ORDER BY created_at DESC, id_penanganan DESC
+                    ) AS nomor_urutan
                 FROM penanganan
-                WHERE id_pengaduan = p.id_pengaduan
-                ORDER BY created_at DESC, id_penanganan DESC
-                LIMIT 1
-            )
+            ) pn ON pn.id_pengaduan = p.id_pengaduan
+                AND pn.nomor_urutan = 1
             $whereSQL
             ORDER BY p.created_at DESC, p.id_pengaduan DESC
             LIMIT ? OFFSET ?
