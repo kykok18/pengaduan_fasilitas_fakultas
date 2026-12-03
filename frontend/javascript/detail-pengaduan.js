@@ -537,6 +537,11 @@ document.addEventListener("DOMContentLoaded", () => {
         // Komentar ditampilkan melalui modul komentar
         renderKomentar(komentar); // tampilkan komentar
 
+        // Mode preview tidak menggunakan koneksi realtime.
+        if (!isDummyPreview) {
+            komentarModul.startRealtime(komentar);
+        }
+
         const commentInput =
             document.getElementById("detailCommentInput");
 
@@ -790,6 +795,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Saat keluar dari halaman, hentikan request yang belum selesai.
     window.addEventListener("pagehide", () => {
+
+        // Tutup koneksi SSE agar tidak tertinggal saat pindah halaman.
+        komentarModul.stopRealtime();
 
         // Jika request lama masih berjalan, hentikan agar tidak bentrok.
         if (activeController) {

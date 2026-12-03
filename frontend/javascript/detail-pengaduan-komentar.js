@@ -53,6 +53,18 @@ window.FITKDetailKomentar = {
         let commentSuccessTimeout = null;
         // Menyimpan timer untuk notifikasi komentar berhasil.
 
+        let eventSource = null;
+        // Menyimpan koneksi SSE yang sedang aktif.
+
+        let lastCommentId = 0;
+        // ID komentar terbesar yang sudah diterima frontend.
+
+        let totalKomentar = 0;
+        // Jumlah seluruh komentar berdasarkan backend.
+
+        let syncInProgress = false;
+        // Mencegah sinkronisasi komentar berjalan bersamaan.
+
 
         // ==================================================
         // 2. NOTIFIKASI KOMENTAR GAGAL
@@ -258,37 +270,57 @@ window.FITKDetailKomentar = {
 
 
             // Memastikan data komentar berbentuk array.
-            const daftarKomentar = Array.isArray(komentar)
-
-                ? [...komentar].sort(
-                    (a, b) =>
-                        parseWaktuKomentar(b.created_at) -
-                        parseWaktuKomentar(a.created_at)
-                )
-
+            const daftarAsli = Array.isArray(komentar)
+                ? [...komentar]
                 : [];
 
-            // Array.isArray() memeriksa apakah data berbentuk array.
-            // [...komentar] membuat salinan daftar komentar.
-            // sort() mengurutkan komentar.
-            //
-            // Pengurutan menggunakan waktu b - a,
-            // sehingga komentar terbaru ditampilkan lebih dahulu.
-            //
-            // Jika data bukan array, gunakan daftar kosong [].
+            // Deduplikasi berdasarkan ID agar response POST dan SSE
+            // tidak membuat komentar yang sama tampil dua kali.
+            const idTerlihat = new Set();
 
+            const daftarUnik = daftarAsli.filter((item) => {
+                const id = Number(item?.id_komentar);
+
+                // Data preview lama mungkin tidak memiliki ID komentar.
+                if (!Number.isSafeInteger(id) || id <= 0) {
+                    return true;
+                }
+
+                if (idTerlihat.has(id)) {
+                    return false;
+                }
+
+                idTerlihat.add(id);
+                return true;
+            });
+
+            const daftarKomentar = daftarUnik.sort(
+                (a, b) =>
+                    parseWaktuKomentar(b.created_at) -
+                    parseWaktuKomentar(a.created_at)
+            );
 
             komentarSaatIni = [...daftarKomentar];
-            // Menyimpan salinan komentar yang sudah diurutkan.
-            // Data ini digunakan lagi ketika komentar baru dikirim.
 
+            // Perbarui cursor berdasarkan komentar yang sudah diterima.
+            daftarKomentar.forEach((item) => {
+                const id = Number(item?.id_komentar);
+
+                if (Number.isSafeInteger(id) && id > lastCommentId) {
+                    lastCommentId = id;
+                }
+            });
+
+            totalKomentar = Math.max(
+                totalKomentar,
+                daftarKomentar.length
+            );
 
             commentsTitle.textContent =
-                `Komentar(${formatJumlah(daftarKomentar.length)})`;
+                `Komentar(${formatJumlah(totalKomentar)})`;
 
-            // Menampilkan jumlah komentar pada judul.
-            // Contoh: Komentar(5).
-            // length digunakan untuk menghitung jumlah elemen array.
+            // Jumlah komentar berasal dari total backend,
+            // bukan jumlah hasil sinkronisasi after_id.
 
 
             const tidakAdaKomentar = daftarKomentar.length === 0;
@@ -416,6 +448,177 @@ window.FITKDetailKomentar = {
                 commentsList.appendChild(card);
                 // Menambahkan card komentar ke halaman.
             });
+        };
+
+
+        // ==================================================
+        // REALTIME SSE DAN SINKRONISASI KOMENTAR
+        // ==================================================
+
+        const setTotalKomentar = (total) => {
+            const angka = Number(total);
+
+            if (!Number.isSafeInteger(angka) || angka < 0) {
+                return;
+            }
+
+            totalKomentar = angka;
+
+            commentsTitle.textContent =
+                `Komentar(${formatJumlah(totalKomentar)})`;
+        };
+
+        const mergeKomentar = (komentarBaru, total = null) => {
+            const tambahan = Array.isArray(komentarBaru)
+                ? komentarBaru
+                : [];
+
+            // renderKomentar melakukan deduplikasi berdasarkan id_komentar.
+            renderKomentar([
+                ...komentarSaatIni,
+                ...tambahan
+            ]);
+
+            if (total !== null) {
+                setTotalKomentar(total);
+            }
+        };
+
+        const syncMissedComments = async () => {
+            if (syncInProgress || !eventSource) return;
+
+            syncInProgress = true;
+
+            try {
+                const query = new URLSearchParams({
+                    id_pengaduan: idPengaduan,
+                    after_id: String(lastCommentId)
+                });
+
+                const response = await fetch(
+                    `${API_BASE_URL.replace(/\/+$/, "")}/komentar.php?${query}`,
+                    {
+                        method: "GET",
+                        credentials: "same-origin",
+                        headers: {
+                            Accept: "application/json"
+                        }
+                    }
+                );
+
+                if (response.status === 401) {
+                    stopRealtime();
+                    clearUserSession();
+                    window.location.replace("login.html");
+                    return;
+                }
+
+                if (!response.ok) {
+                    throw new Error(
+                        `Sinkronisasi komentar gagal (HTTP ${response.status}).`
+                    );
+                }
+
+                const result = await response.json();
+
+                if (
+                    result.status !== "success" ||
+                    !result.data ||
+                    String(result.data.id_pengaduan) !== String(idPengaduan) ||
+                    !Array.isArray(result.data.komentar)
+                ) {
+                    throw new Error("Format sinkronisasi komentar tidak sesuai.");
+                }
+
+                mergeKomentar(
+                    result.data.komentar,
+                    result.data.total_komentar
+                );
+
+            } catch (error) {
+                console.warn("Sinkronisasi komentar realtime gagal:", error);
+            } finally {
+                syncInProgress = false;
+            }
+        };
+
+        const startRealtime = (komentarAwal = []) => {
+            if (
+                !idPengaduan ||
+                !/^[1-9]\d*$/.test(String(idPengaduan)) ||
+                typeof EventSource === "undefined"
+            ) {
+                return;
+            }
+
+            // Pastikan cursor sudah mengikuti komentar awal dari detail.
+            (Array.isArray(komentarAwal) ? komentarAwal : []).forEach((item) => {
+                const id = Number(item?.id_komentar);
+
+                if (Number.isSafeInteger(id) && id > lastCommentId) {
+                    lastCommentId = id;
+                }
+            });
+
+            if (eventSource) return;
+
+            const query = new URLSearchParams({
+                id_pengaduan: idPengaduan
+            });
+
+            const streamUrl =
+                `${API_BASE_URL.replace(/\/+$/, "")}/stream/komentar.php?${query}`;
+
+            try {
+                eventSource = new EventSource(streamUrl, {
+                    withCredentials: true
+                });
+
+                // Event "open" juga berjalan kembali setelah browser
+                // berhasil menyambungkan ulang koneksi SSE.
+                eventSource.addEventListener("open", () => {
+                    syncMissedComments();
+                });
+
+                eventSource.addEventListener("komentar_baru", (event) => {
+                    try {
+                        const payload = JSON.parse(event.data);
+
+                        if (
+                            String(payload.id_pengaduan) !==
+                            String(idPengaduan)
+                        ) {
+                            return;
+                        }
+
+                        if (payload.komentar) {
+                            mergeKomentar(
+                                [payload.komentar],
+                                payload.total_komentar
+                            );
+                        } else if (payload.total_komentar !== undefined) {
+                            setTotalKomentar(payload.total_komentar);
+                        }
+
+                    } catch (error) {
+                        console.error("Event komentar SSE tidak valid:", error);
+                    }
+                });
+
+                // Jangan menutup koneksi pada event error.
+                // EventSource menangani reconnect secara otomatis.
+
+            } catch (error) {
+                eventSource = null;
+                console.error("Gagal memulai koneksi SSE:", error);
+            }
+        };
+
+        const stopRealtime = () => {
+            if (eventSource) {
+                eventSource.close();
+                eventSource = null;
+            }
         };
 
 
@@ -651,22 +854,14 @@ window.FITKDetailKomentar = {
                 // disimpan dan dikembalikan oleh backend.
 
 
-                renderKomentar([
-                    komentarBaru,
-                    ...komentarSaatIni
-                ]);
+                mergeKomentar(
+                    [komentarBaru],
+                    result.data.total_komentar
+                );
 
-                // Menambahkan komentar baru ke daftar yang ada.
-                // Spread operator (...) memasukkan isi array lama.
-                // renderKomentar() mengurutkan dan
-                // menampilkan ulang semua komentar.
-
-
-                commentsTitle.textContent =
-                    `Komentar(${formatJumlah(result.data.total_komentar)})`;
-
-                // Memperbarui angka jumlah komentar
-                // sesuai total yang dikirim oleh backend.
+                // Komentar digabungkan dengan daftar saat ini.
+                // Deduplikasi ID mencegah komentar ganda jika event SSE
+                // untuk komentar yang sama juga diterima.
 
 
                 commentInput.value = "";
@@ -774,7 +969,9 @@ window.FITKDetailKomentar = {
         // ==================================================
 
         return {
-            renderKomentar
+            renderKomentar,
+            startRealtime,
+            stopRealtime
         };
 
         // Mengembalikan fungsi renderKomentar
