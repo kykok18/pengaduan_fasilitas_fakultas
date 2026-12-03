@@ -968,25 +968,6 @@ async function loadDashboard() {
         });
     });
 
-    // Event klik Summary Card:
-    // Dalam Perbaikan, Selesai, dan Ditolak.
-    document
-        .querySelectorAll("[data-summary-status]")
-        .forEach((card) => {
-
-            card.addEventListener("click", () => {
-
-                selectStatus(
-                    card.dataset.summaryStatus
-                );
-            });
-        });
-
-    // Klik Summary Card Diajukan menuju US-13.
-    el.submitted?.addEventListener("click", () => {
-
-        location.href = "verifikasi-pengaduan.html";
-    });
 
     // ========================================================
     // 15. FITUR PENCARIAN
