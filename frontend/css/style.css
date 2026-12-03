@@ -1448,34 +1448,143 @@ footer {
     width: 100%;
 }
 
-.sidebar-nav ul {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-}
 
-.sidebar-nav ul li a {
-    display: flex;
-    align-items: center;
-    gap: 26px;
-    padding: 12px 15px;
-    border-radius: 10px;
-    color: var(--primary-green);
-    font-size: 0.95rem;
-    font-weight: 500;
-}
+/* ==========================================
+   SIDEBAR MOBILE — SESUAI FIGMA
+   ========================================== */
 
-/* Ubah bagian ini di style.css */
-.sidebar-nav ul li a iconify-icon,
-.sidebar-nav ul li a svg {
-    font-size: 1.3rem; /* Jika pakai iconify */
-    width: 25px;       /* Mengunci lebar area ikon agar sejajar */
-    height: auto;
-    text-align: center;
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+
+@media screen and (max-width: 767px) {
+
+    /* Jarak divider ke menu Beranda: 16px */
+    .sidebar-divider {
+        margin-bottom: 16px;
+    }
+
+    .sidebar-nav {
+        position: static;
+        width: 100%;
+        height: auto;
+
+        padding: 0;
+        margin: 0;
+    }
+
+    .sidebar-nav ul {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 5px;
+
+        padding: 0;
+        margin: 0;
+    }
+
+
+    .sidebar-nav ul li {
+        display: block;
+        width: auto;
+        height: 35px;
+
+        padding: 0;
+        margin: 0;
+    }
+
+    /* Button navigasi */
+    .sidebar-nav ul li a {
+        box-sizing: border-box;
+
+        display: flex;
+        flex-direction: row;
+        justify-content: flex-start;
+        align-items: center;
+
+        width: max-content;
+        max-width: 100%;
+        height: 35px;
+
+        padding: 0;
+        margin: 0;
+        gap: 0;
+
+        border-radius: 0;
+        background: transparent;
+
+        color: #0B5E3B;
+
+        font-family: 'Poppins', sans-serif;
+        font-size: 13px;
+        font-weight: 400;
+        line-height: 20px;
+
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    /* Frame ikon 35 × 35 */
+    .sidebar-nav ul li a > svg {
+        box-sizing: border-box;
+
+        display: block;
+        width: 35px;
+        height: 35px;
+        min-width: 35px;
+
+        padding: 7.5px;
+
+        color: #0B5E3B;
+        flex-shrink: 0;
+    }
+
+    /* Untuk ikon Iconify */
+    .sidebar-nav ul li a > iconify-icon {
+        box-sizing: border-box;
+
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+
+        width: 35px;
+        height: 35px;
+        min-width: 35px;
+
+        font-size: 20px;
+        color: #0B5E3B;
+
+        flex-shrink: 0;
+    }
+
+    /* Frame teks */
+    .sidebar-nav ul li a > span {
+        box-sizing: border-box;
+
+        display: flex;
+        justify-content: center;
+        align-items: center;
+
+        width: auto;
+        height: 35px;
+
+        padding: 0 10px;
+        margin: 0;
+
+        font-family: 'Poppins', sans-serif;
+        font-size: 13px;
+        font-weight: 400;
+        line-height: 20px;
+
+        color: #0B5E3B;
+        white-space: nowrap;
+    }
+
+    /* Hilangkan scroll horizontal menu */
+    .sidebar-nav,
+    .sidebar-nav ul,
+    .sidebar-nav ul li,
+    .sidebar-nav ul li a {
+        overflow-x: visible;
+    }
+
 }
 
 
