@@ -337,7 +337,7 @@ function validateEmail() {
     if (/\s/.test(value)) {
         showError(
             emailInput,
-            "E-mail tidak boleh mengandung spasi."
+            "Format E-mail tidak sesuai."
         );
         return false;
     }
