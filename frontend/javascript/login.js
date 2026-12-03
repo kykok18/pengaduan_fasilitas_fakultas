@@ -359,14 +359,27 @@ const emailPattern =
         }
     };
 
+    let notificationTimer = null;
+
     // Memilih ikon dan pesan sesuai jenis notifikasi,
     // kemudian menampilkannya pada halaman login.
+
     function showMessage(type) {
+        clearTimeout(notificationTimer);
+        notificationTimer = null;
+
+        // Jika masih offline, prioritaskan notifikasi koneksi.
+        if (!navigator.onLine && type !== 'offline') {
+            type = 'offline';
+        }
+
         const selected = messages[type] || messages.server;
 
         formMessage.innerHTML = `
             <div class="notification-icon-wrapper ${type}">
-                ${type === 'logoutSuccess' ? icons.success : (icons[type] || icons.server)}
+                ${type === 'logoutSuccess'
+                    ? icons.success
+                    : (icons[type] || icons.server)}
             </div>
             <div class="notification-content">
                 <div class="notification-title">${selected.title}</div>
@@ -381,14 +394,32 @@ const emailPattern =
         formMessage.hidden = false;
         formMessage.setAttribute('role', 'alert');
         formMessage.setAttribute('aria-live', 'polite');
+
+        // Hanya notifikasi error biasa yang hilang 5 detik.
+        if (type === 'auth' || type === 'server') {
+            notificationTimer = setTimeout(() => {
+                hideMessage();
+            }, 5000);
+        }
     }
 
-    // Menghapus notifikasi sebelumnya dari tampilan.
     function hideMessage() {
+        clearTimeout(notificationTimer);
+        notificationTimer = null;
+
+        // Notifikasi offline tetap muncul selama koneksi terputus.
+        if (
+            !navigator.onLine &&
+            formMessage.classList.contains('offline')
+        ) {
+            return;
+        }
+
         formMessage.hidden = true;
         formMessage.innerHTML = '';
         formMessage.className = 'form-message';
     }
+
 
     // =========================
     // SUBMIT LOGIN
@@ -589,13 +620,26 @@ window.addEventListener('load', () => {
     // Menampilkan notifikasi jika koneksi terputus
     // ketika halaman Login sedang terbuka.
     
+    
     // =========================================
-    // NOTIFIKASI SAAT KONEKSI TERPUTUS
+    // NOTIFIKASI STATUS KONEKSI INTERNET
     // =========================================
 
     window.addEventListener('offline', () => {
         showMessage('offline');
     });
+
+    window.addEventListener('online', () => {
+        if (formMessage.classList.contains('offline')) {
+            hideMessage();
+        }
+    });
+
+    // Jika halaman dibuka dalam keadaan offline.
+    if (!navigator.onLine) {
+        showMessage('offline');
+    }
+
 
 
     // =========================================
