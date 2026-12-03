@@ -488,7 +488,7 @@ body {
 
 /* Efek saat tombol aktif (hover) */
 .btn-register:not(:disabled):hover {
-    background-color: var(--dark-green-bg);
+    background-color: var(--text-dark);
 }
 
 /* ============================================================
