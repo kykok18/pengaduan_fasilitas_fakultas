@@ -331,7 +331,7 @@ const emailPattern =
         },
         auth: {
             title: 'GAGAL MELAKUKAN AUTENTIKASI',
-            desc: 'Mohon untuk mengisi E-mail dan password dengan benar'
+            desc: 'Mohon untuk mengisi E-mail dan password dengan benar.'
         },
         offline: {
             title: 'KONEKSI INTERNET TERPUTUS',
