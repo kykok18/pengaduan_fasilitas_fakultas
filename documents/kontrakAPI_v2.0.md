@@ -3146,3 +3146,156 @@ Status `[x]` berarti terbukti dari kode backend. Status `[ ]` berarti menunggu b
 - [ ] Contoh response tersimpan di Postman untuk request detail pengaduan admin.
 - [ ] Keputusan tentang `penanganan` dan nama pelapor pada detail admin (subbab 17.11 nomor 2 dan 3) disepakati dengan frontend.
 - [ ] Dokumentasi endpoint diserahkan kepada Frontend.
+
+
+---
+
+# 21. API Landing Page
+
+Endpoint Landing Page digunakan untuk mengambil ringkasan statistik pengaduan dan maksimal tiga pengaduan terkini. Endpoint ini bersifat publik sehingga dapat diakses tanpa login.
+
+## 21.1 Informasi Endpoint
+
+| Atribut        | Nilai                  |
+| -------------- | ---------------------- |
+| Method         | GET                    |
+| Endpoint       | `/landing.php`         |
+| Authentication | Tidak diperlukan      |
+| Content-Type   | application/json       |
+| Format response | JSON                  |
+| Cache-Control | `no-store`             |
+
+Endpoint hanya menerima method `GET`. Method selain GET ditolak dengan HTTP 405 dan header `Allow: GET`.
+
+## 21.2 Request
+
+Endpoint tidak memerlukan query parameter maupun request body.
+
+Contoh request:
+
+```http
+GET /landing.php
+```
+
+Request tidak memerlukan cookie `PHPSESSID`.
+
+## 21.3 Response Berhasil
+
+HTTP Status: `200 OK`
+
+Response sukses menggunakan format helper `successResponse()` sesuai subbab 2.1.
+
+```json
+{
+  "status": "success",
+  "message": "Data landing page berhasil diambil",
+  "data": {
+    "statistics": {
+      "total_pengaduan": 25,
+      "sedang_ditangani": 8,
+      "fasilitas_dilaporkan": 6,
+      "pengaduan_selesai": 11
+    },
+    "latest_complaints": [
+      {
+        "id_pengaduan": 25,
+        "judul": "AC Ruang Kelas Tidak Dingin",
+        "lokasi": "Ruang Kelas 2A",
+        "status": "dalam perbaikan",
+        "foto": "https://res.cloudinary.com/<cloud_name>/image/upload/<path>/contoh.webp",
+        "created_at": "2026-12-01 10:30:00",
+        "nama_fasilitas": "AC",
+        "upvote_count": 4,
+        "downvote_count": 0,
+        "comment_count": 2
+      }
+    ]
+  }
+}
+```
+
+Nilai pada contoh merupakan ilustrasi. Nilai aktual berasal dari database.
+
+## 21.4 Struktur Data Statistik
+
+Objek `statistics` berisi ringkasan jumlah pengaduan.
+
+| Field                  | Tipe    | Keterangan |
+| ---------------------- | ------- | ---------- |
+| `total_pengaduan`      | integer | Jumlah seluruh data pada tabel `pengaduan` |
+| `sedang_ditangani`     | integer | Jumlah pengaduan dengan status `dalam perbaikan` |
+| `fasilitas_dilaporkan` | integer | Jumlah `id_fasilitas` unik yang pernah memiliki pengaduan |
+| `pengaduan_selesai`    | integer | Jumlah pengaduan dengan status `selesai` |
+
+Perhitungan statistik mengikuti seluruh data pada tabel `pengaduan`, termasuk pengaduan berstatus `ditolak`. Field `fasilitas_dilaporkan` menghitung fasilitas unik yang memiliki pengaduan, bukan seluruh fasilitas yang tersedia pada tabel `fasilitas`.
+
+Seluruh nilai statistik dikembalikan sebagai integer. Jika belum ada pengaduan, nilai statistik dikembalikan sebagai `0`.
+
+## 21.5 Struktur Data Pengaduan Terkini
+
+`latest_complaints` berisi maksimal tiga pengaduan terbaru. Pengurutan dilakukan berdasarkan `created_at` dari yang terbaru, kemudian `id_pengaduan` dari yang terbesar.
+
+| Field             | Tipe             | Keterangan |
+| ----------------- | ---------------- | ---------- |
+| `id_pengaduan`    | integer          | ID pengaduan |
+| `judul`           | string           | Judul pengaduan |
+| `lokasi`          | string           | Lokasi pengaduan |
+| `status`          | string           | Status pengaduan |
+| `foto`            | string atau null | URL foto pengaduan |
+| `created_at`      | string           | Waktu pengaduan dibuat, format `YYYY-MM-DD HH:MM:SS` |
+| `nama_fasilitas`  | string atau null | Nama fasilitas yang terkait dengan pengaduan |
+| `upvote_count`    | integer          | Jumlah upvote |
+| `downvote_count`  | integer          | Jumlah downvote |
+| `comment_count`   | integer          | Jumlah komentar |
+
+Ketentuan daftar pengaduan terkini:
+
+- Maksimal tiga data dikembalikan.
+- Pengaduan berstatus `ditolak` tidak ditampilkan.
+- Pengaduan diurutkan berdasarkan `created_at` terbaru, lalu `id_pengaduan` terbesar.
+- Jika belum ada pengaduan yang dapat ditampilkan, `latest_complaints` berisi array kosong (`[]`).
+- Nilai `foto` dan `nama_fasilitas` dapat bernilai `null`.
+- Nilai `upvote_count`, `downvote_count`, dan `comment_count` dikembalikan sebagai integer.
+- Data vote dan komentar hanya berupa jumlah. Endpoint ini tidak mengembalikan isi komentar maupun pilihan vote pengguna.
+
+## 21.6 Response Error
+
+| HTTP | Message                                      | Kondisi |
+| ---- | -------------------------------------------- | ------- |
+| 405  | `Method tidak diizinkan`                     | Method selain GET |
+| 500  | `Gagal mengambil statistik landing page`    | Pengambilan statistik gagal |
+| 500  | `Gagal mengambil data pengaduan terkini`    | Pengambilan daftar pengaduan terkini gagal |
+
+Response error mengikuti format standar pada subbab 2.2 dan tidak menyertakan properti `data`.
+
+Contoh response error:
+
+```json
+{
+  "status": "error",
+  "message": "Gagal mengambil statistik landing page"
+}
+```
+
+Jika salah satu proses pengambilan data gagal, endpoint mengembalikan response error HTTP 500 dan tidak mengirimkan response sukses parsial.
+
+## 21.7 Ketentuan Integrasi Frontend
+
+- Landing page dapat memanggil endpoint tanpa melakukan login.
+- Frontend mengambil statistik dari objek `data.statistics`.
+- Frontend mengambil daftar pengaduan terbaru dari objek `data.latest_complaints`.
+- Frontend harus menangani `latest_complaints` yang kosong.
+- Frontend harus menangani nilai `foto` dan `nama_fasilitas` yang bernilai `null`.
+- Frontend tidak boleh mengasumsikan bahwa statistik hanya menghitung pengaduan yang tampil pada daftar terbaru. Statistik mencakup pengaduan berstatus `ditolak`, sedangkan daftar terbaru mengecualikannya.
+- Endpoint ini hanya menyediakan data untuk ditampilkan dan tidak menyediakan operasi untuk membuat, mengubah, atau menghapus pengaduan.
+
+## 21.8 Implementasi Backend
+
+File backend yang menangani endpoint Landing Page:
+
+| File | Tanggung jawab |
+| ---- | -------------- |
+| `backend/api/landing.php` | Menerima request GET dan memanggil controller |
+| `backend/app/Controllers/LandingPageController.php` | Mengambil statistik dan pengaduan terkini serta mengirimkan response |
+| `backend/app/Models/LandingPage.php` | Menjalankan query statistik dan daftar pengaduan terkini |
+

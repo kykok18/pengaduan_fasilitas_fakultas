@@ -42,7 +42,7 @@ class LandingPage
         $result = mysqli_stmt_get_result($stmt);
 
         if ($result === false) {
-            error_log('Gagal mengambil hasil statistik landing page: ' . mysqli_stmt_error($this->conn));
+            error_log('Gagal mengambil hasil statistik landing page: ' . mysqli_stmt_error($stmt));
             mysqli_stmt_close($stmt);
             return false;
         }
