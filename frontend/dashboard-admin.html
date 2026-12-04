@@ -558,7 +558,7 @@
 
 
                         <!-- SORTING -->
-                        <label class="sort-control">
+                        <div class="sort-control">
 
                             <span class="sr-only">
                                 Urutkan pengaduan
@@ -586,7 +586,7 @@
                                 />
                             </svg>
 
-                        </label>
+                        </div>
 
                     </div>
 
@@ -1043,169 +1043,7 @@
 
 
 <script>
-/* ============================================================
-   CUSTOM SORT DROPDOWN — TERBARU / TERLAMA
-   Menggunakan select lama agar API tetap berjalan.
-   ============================================================ */
 
-(() => {
-    const container = document.querySelector(
-        ".report-panel .sort-control"
-    );
-
-    const select = container?.querySelector("select");
-
-    if (!container || !select) return;
-
-    // Hindari membuat dropdown dua kali.
-    if (container.querySelector(".sort-dropdown-trigger")) return;
-
-    const options = Array.from(select.options).filter(
-        option => !option.disabled && option.value !== ""
-    );
-
-    // Tombol yang terlihat di halaman.
-    const trigger = document.createElement("button");
-
-    trigger.type = "button";
-    trigger.className = "sort-dropdown-trigger";
-    trigger.setAttribute("aria-haspopup", "menu");
-    trigger.setAttribute("aria-expanded", "false");
-
-    const label = document.createElement("span");
-
-    const arrow = document.createElementNS(
-        "http://www.w3.org/2000/svg",
-        "svg"
-    );
-
-    arrow.setAttribute("viewBox", "0 0 12 12");
-    arrow.setAttribute("fill", "none");
-    arrow.setAttribute("aria-hidden", "true");
-
-    arrow.innerHTML = `
-        <path
-            d="M2 4.5L6 8L10 4.5"
-            stroke="#000000"
-            stroke-width="1.2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-        />
-    `;
-
-    trigger.append(label, arrow);
-
-    // Panel pilihan sesuai Figma.
-    const menu = document.createElement("div");
-
-    menu.className = "sort-dropdown-menu";
-    menu.setAttribute("role", "menu");
-    menu.hidden = true;
-
-    function closeMenu() {
-        menu.hidden = true;
-
-        container.classList.remove("sort-open");
-        trigger.setAttribute("aria-expanded", "false");
-    }
-
-    function openMenu() {
-        menu.hidden = false;
-
-        container.classList.add("sort-open");
-        trigger.setAttribute("aria-expanded", "true");
-    }
-
-    // Membuat pilihan dari select yang sudah ada.
-    options.forEach(option => {
-        const button = document.createElement("button");
-
-        button.type = "button";
-        button.className = "sort-dropdown-option";
-        button.textContent = option.textContent.trim();
-
-        button.setAttribute("role", "menuitemradio");
-
-        button.addEventListener("click", () => {
-
-            // Mengubah nilai select asli.
-            select.value = option.value;
-
-            // Memicu event sorting yang sudah ada.
-            select.dispatchEvent(
-                new Event("change", { bubbles: true })
-            );
-
-            closeMenu();
-            trigger.focus();
-        });
-
-        menu.append(button);
-    });
-
-    // Sinkronkan pilihan dengan select asli.
-    function syncLabel() {
-        label.textContent =
-            select.selectedOptions[0]?.textContent.trim()
-            || "Terbaru";
-
-        Array.from(menu.children).forEach((button, index) => {
-            button.setAttribute(
-                "aria-checked",
-                String(options[index].value === select.value)
-            );
-        });
-    }
-
-    select.addEventListener("change", syncLabel);
-
-    trigger.addEventListener("click", () => {
-        if (menu.hidden) {
-            openMenu();
-        } else {
-            closeMenu();
-        }
-    });
-
-    // Mendukung navigasi keyboard.
-    trigger.addEventListener("keydown", event => {
-        if (event.key === "ArrowDown") {
-            event.preventDefault();
-            openMenu();
-            menu.querySelector("button")?.focus();
-        }
-    });
-
-    menu.addEventListener("keydown", event => {
-        const buttons = Array.from(menu.querySelectorAll("button"));
-        const index = buttons.indexOf(document.activeElement);
-
-        if (event.key === "Escape") {
-            closeMenu();
-            trigger.focus();
-        }
-
-        if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-            event.preventDefault();
-
-            const direction = event.key === "ArrowDown" ? 1 : -1;
-            const next = (index + direction + buttons.length) % buttons.length;
-
-            buttons[next]?.focus();
-        }
-    });
-
-    // Klik di luar dropdown menutup pilihan.
-    document.addEventListener("pointerdown", event => {
-        if (!container.contains(event.target)) {
-            closeMenu();
-        }
-    });
-
-    container.append(trigger, menu);
-
-    syncLabel();
-})();
 
 
 /* ==========================================
@@ -1346,6 +1184,108 @@ document.addEventListener("DOMContentLoaded", () => {
     updateSelected();
 });
 
+</script>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const select = document.getElementById("adminSort");
+    const wrapper = select?.closest(".sort-control");
+
+    if (!select || !wrapper) return;
+
+    if (wrapper.querySelector(".sort-dropdown-trigger")) return;
+
+    const trigger = document.createElement("button");
+    trigger.type = "button";
+    trigger.className = "sort-dropdown-trigger";
+    trigger.setAttribute("aria-expanded", "false");
+    trigger.setAttribute("aria-haspopup", "true");
+
+    const current = document.createElement("span");
+    current.textContent = select.value === "terlama"
+        ? "Terlama"
+        : "Terbaru";
+
+    const arrow = document.createElementNS(
+        "http://www.w3.org/2000/svg",
+        "svg"
+    );
+
+    arrow.setAttribute("viewBox", "0 0 16 16");
+    arrow.setAttribute("fill", "none");
+
+    const path = document.createElementNS(
+        "http://www.w3.org/2000/svg",
+        "path"
+    );
+
+    path.setAttribute("d", "m4 6 4 4 4-4");
+    path.setAttribute("stroke", "currentColor");
+    path.setAttribute("stroke-width", "1.5");
+
+    arrow.appendChild(path);
+    trigger.append(current, arrow);
+
+    const menu = document.createElement("div");
+    menu.className = "sort-dropdown-menu";
+    menu.hidden = true;
+
+    function closeMenu() {
+        menu.hidden = true;
+        wrapper.classList.remove("sort-open");
+        trigger.setAttribute("aria-expanded", "false");
+    }
+
+    ["terbaru", "terlama"].forEach(value => {
+        const option = document.createElement("button");
+        option.type = "button";
+        option.className = "sort-dropdown-option";
+
+        option.textContent = value === "terbaru"
+            ? "Terbaru"
+            : "Terlama";
+
+        option.addEventListener("click", () => {
+            select.value = value;
+            current.textContent = option.textContent;
+
+            select.dispatchEvent(
+                new Event("change", { bubbles: true })
+            );
+
+            closeMenu();
+        });
+
+        menu.appendChild(option);
+    });
+
+    wrapper.append(trigger, menu);
+
+    trigger.addEventListener("click", () => {
+        const willOpen = menu.hidden;
+
+        menu.hidden = !willOpen;
+        wrapper.classList.toggle("sort-open", willOpen);
+
+        trigger.setAttribute(
+            "aria-expanded",
+            String(willOpen)
+        );
+    });
+
+    document.addEventListener("click", event => {
+        if (!wrapper.contains(event.target)) {
+            closeMenu();
+        }
+    });
+
+    wrapper.addEventListener("keydown", event => {
+        if (event.key === "Escape") {
+            closeMenu();
+        }
+    });
+});
 </script>
 
 

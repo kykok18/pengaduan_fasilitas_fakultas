@@ -1165,7 +1165,7 @@ button {
    10. RESPONSIVE TABLET
    ============================================================ */
 
-@media (max-width: 1100px) {
+@media (max-width: 950px) {
     .admin-sidebar {
         transform: translateX(-100%);
         transition: transform 0.2s ease;
@@ -3558,15 +3558,27 @@ button {
     overflow-wrap: break-word;
 }
 
-/* Zoom ekstrem: tetap satu baris, boleh geser
-   horizontal di dalam area statistik saja. */
-@media (max-width: 580px) {
+
+
+/* Statistik tetap satu baris ketika browser di-zoom */
+@media (max-width: 1100px) {
     .dashboard-content .summary-grid {
         grid-template-columns: repeat(4, minmax(145px, 1fr));
+        gap: 12px;
         overflow-x: auto;
+        overflow-y: hidden;
         padding-bottom: 5px;
     }
 }
+
+
+@media (max-width: 400px) {
+
+    .dashboard-content .summary-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
 
 /* ============================================================
    C. EMPTY / NOT FOUND / ERROR / LOADING
@@ -4807,18 +4819,23 @@ button {
 
 /* 10. PAGINATION — TETAP DI BAWAH LIST */
 
+
 .report-panel .report-footer:not([hidden]) {
     display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
 
     width: 100%;
+    min-width: 0;
     min-height: 64px;
 
     padding: 10px;
     margin: 0;
-    gap: 16px;
+    gap: 12px;
 }
+
 
 
 /* ============================================================
@@ -5020,6 +5037,11 @@ button {
     padding: 0;
     margin: 0;
     gap: 12px;
+
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
 }
 
 /* Tombol dasar — nomor halaman */
@@ -5213,7 +5235,7 @@ button {
 
 /* 12. TABLET DAN MOBILE */
 
-@media (max-width: 800px) {
+@media (max-width: 650px) {
 
     .report-panel .admin-report-row {
         grid-template-columns:
@@ -5306,79 +5328,77 @@ button {
 }
 
 
-/* =====================================================
-   FINAL FIX - ADMIN REPORT ROW
-   Mengikuti ukuran dan posisi Figma
-   ===================================================== */
 
+/* ADMIN REPORT ROW — DESKTOP RESPONSIVE */
 @media (min-width: 801px) {
 
-    /* 1. Judul sejajar dengan ikon lokasi */
+    .report-panel .admin-report-row {
+        grid-template-columns:
+            var(--report-photo-width)
+            minmax(0, 1fr)
+            max-content
+            20px;
+        column-gap: clamp(8px, 1vw, 16px);
+        min-width: 0;
+    }
+
+    .report-panel .admin-report-info {
+        min-width: 0;
+        height: auto;
+        min-height: 67px;
+    }
+
     .report-panel .admin-report-title {
-        padding-left: 10px !important;
-        margin-left: 0 !important;
+        padding-left: 0;
+        margin-left: 0;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        overflow-wrap: normal;
     }
 
-    /* 2. Posisi lokasi dan tanggal dibuat tetap */
     .report-panel .admin-report-meta {
-        display: flex !important;
-        flex-direction: row !important;
-        align-items: center !important;
-        justify-content: flex-start !important;
-        flex-wrap: nowrap !important;
-        column-gap: 30px !important;
-        row-gap: 0 !important;
-        width: 502px !important;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        width: 100%;
+        min-width: 0;
+        gap: 5px 12px;
     }
 
-    /* Kolom lokasi: lebar tetap 152px */
-    .report-panel .admin-report-meta > :first-child {
-        flex: 0 0 152px !important;
-        width: 152px !important;
-        min-width: 152px !important;
-        white-space: nowrap !important;
+    .report-panel .admin-meta-item {
+        min-width: 0;
+        max-width: 100%;
+        flex: 0 1 auto;
     }
 
-    /* Kolom tanggal: lebar tetap 153px */
-    .report-panel .admin-report-meta > :nth-child(2) {
-        flex: 0 0 153px !important;
-        width: 153px !important;
-        min-width: 153px !important;
-        white-space: nowrap !important;
+    .report-panel .admin-meta-label {
+        display: block;
+        min-width: 0;
+        max-width: 150px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        overflow-wrap: normal;
     }
 
-    /* Ikon dan teks tidak boleh berpindah baris */
-    .report-panel .admin-report-meta > * {
-        display: flex !important;
-        align-items: center !important;
-        flex-shrink: 0 !important;
-    }
-
-    .report-panel .admin-report-meta > * > * {
-        flex-shrink: 0 !important;
-        white-space: nowrap !important;
-    }
-
-    /* 3. Badge Ditolak digeser ke kiri */
-    .report-panel .admin-status-badge {
-        position: relative !important;
-        left: -80px !important;
-        margin-right: 0 !important;
-    }
-
-    /* 4. Panah digeser lebih ke kiri */
-    .report-panel .admin-report-arrow {
-        position: relative !important;
-        left: -35px !important;
-        margin-right: 0 !important;
-    }
+    
+/* Posisi badge dan panah sesuai desain awal */
+.report-panel .admin-status-badge {
+    position: relative;
+    left: -80px;
+    margin-right: 0;
 }
 
-@media (min-width: 801px) {
-    .report-panel .admin-status-badge {
-        left: -80px !important;
-    }
+.report-panel .admin-report-arrow {
+    position: relative;
+    left: -35px;
+    margin-right: 0;
 }
+
+}
+
 
 
 /* ============================================================
@@ -5405,7 +5425,6 @@ button {
     z-index: 10;
 }
 
-/* Select lama tetap digunakan oleh JavaScript */
 .report-panel .sort-control > select,
 .report-panel .sort-control > svg {
     display: none;

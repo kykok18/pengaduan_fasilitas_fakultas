@@ -91,7 +91,11 @@ document.addEventListener("DOMContentLoaded", () => {
     // admin memilih tab, mencari, atau mengganti halaman.
 
     const state = {
-        status: "dalam_perbaikan",
+        status: ["dalam_perbaikan", "selesai", "ditolak"].includes(
+    sessionStorage.getItem("adminDashboardTab")
+)
+    ? sessionStorage.getItem("adminDashboardTab")
+    : "dalam_perbaikan",
         search: "",
         sort: "terbaru",
 
@@ -939,6 +943,8 @@ async function loadDashboard() {
         state.status = status;
         state.page = 1;
 
+        sessionStorage.setItem("adminDashboardTab", status);
+        
         // Pindahkan garis hijau ke tab yang aktif.
         el.tabs.forEach((tab) => {
 
@@ -1041,26 +1047,22 @@ async function loadDashboard() {
 // Mendukung pilihan 5, 10, dan 20 baris
 // ========================================================
 
+
 const adminPageSize = document.getElementById("adminPageSize");
 
 adminPageSize?.addEventListener("change", () => {
-
     const selectedLimit = Number(adminPageSize.value);
 
-    // Hanya menerima pilihan yang disediakan.
-    if (![5, 10, 20].includes(selectedLimit)) {
+    if (![10, 25, 50, 100].includes(selectedLimit)) {
         return;
     }
 
-    // Mengubah jumlah data per halaman.
     state.limit = selectedLimit;
-
-    // Kembali ke halaman pertama.
     state.page = 1;
 
-    // Memuat ulang data dari Backend.
     loadDashboard();
 });
+
 
 
     // ========================================================
@@ -1069,13 +1071,28 @@ adminPageSize?.addEventListener("change", () => {
 
     
 
+
+let retryTimer = null;
+
 function retryDashboard() {
-    // Selalu tampilkan loading saat Coba Lagi diklik.
+
+    // Jika retry sebelumnya belum berjalan, batalkan.
+    clearTimeout(retryTimer);
+
+    // Tampilkan loading ketika Coba Lagi diklik.
     showPanel("loading");
 
-    // Jalankan proses pemuatan ulang.
-    loadDashboard();
+    // Beri kesempatan browser menampilkan loading.
+    retryTimer = setTimeout(() => {
+        retryTimer = null;
+
+        // loadDashboard menangani offline,
+        // kegagalan API, timeout, dan sukses.
+        loadDashboard();
+
+    }, 200);
 }
+
 
 
 
@@ -1287,6 +1304,6 @@ function retryDashboard() {
     // 21. MEMUAT DASHBOARD PERTAMA KALI
     // ========================================================
 
-    loadDashboard();
+    selectStatus(state.status);
 
 });
