@@ -1,4 +1,3 @@
-
 /* ============================================================
    FITK SIBER AHSAN — DASHBOARD ADMIN (US-12B-FE)
    
@@ -199,21 +198,48 @@ function showError() {
     // 5. MENAMPILKAN EMPAT RINGKASAN PENGADUAN
     // ========================================================
 
-    function renderCounts(summary) {
 
-        // Mengisi jumlah berdasarkan data dari Backend.
-        Object.entries(el.counts).forEach(([key, node]) => {
+function renderCounts(summary) {
 
-            const count = Number(summary?.[key]);
+    // Format angka ringkas untuk keempat kartu.
+    const formatCount = (value) => {
+        const count = Number(value);
 
-            if (node) {
-                node.textContent =
-                    Number.isSafeInteger(count) && count >= 0
-                        ? String(count)
-                        : "0";
-            }
-        });
-    }
+        if (
+            !Number.isFinite(count) ||
+            !Number.isInteger(count) ||
+            count < 0
+        ) {
+            return "0";
+        }
+
+        return new Intl.NumberFormat("en-US", {
+            notation: "compact",
+            compactDisplay: "short",
+            maximumFractionDigits: 1
+        })
+        .format(count)
+        .replace(/K/g, "K");
+    };
+
+    // Mengisi jumlah berdasarkan data Backend.
+    Object.entries(el.counts).forEach(([key, node]) => {
+
+        if (!node) return;
+
+        const rawCount = summary?.[key];
+        const count = Number(rawCount);
+
+        node.textContent = formatCount(rawCount);
+
+        // Angka lengkap tetap dapat dilihat saat hover.
+        node.title =
+            Number.isSafeInteger(count) && count >= 0
+                ? count.toLocaleString("id-ID")
+                : String(rawCount ?? "0");
+    });
+}
+
 
     // ========================================================
     // 6. FORMAT TANGGAL
@@ -568,95 +594,143 @@ img.addEventListener("error", () => {
     // 11. MENAMPILKAN PAGINATION
     // ========================================================
 
-    function renderPagination(pagination, itemCount) {
 
-        const total = Math.max(
-            0,
-            Number(pagination.total_data) || 0
-        );
+function renderPagination(pagination, itemCount) {
 
-        const totalPages = Math.max(
-            0,
-            Number(pagination.total_pages) || 0
-        );
+    const total = Math.max(
+        0,
+        Number(pagination?.total_data) || 0
+    );
 
-        const current = Math.max(
-            1,
-            Number(pagination.current_page) || state.page
-        );
+    const totalPages = Math.max(
+        0,
+        Number(pagination?.total_pages) || 0
+    );
 
-        const limit = Math.max(
-            1,
-            Number(pagination.per_page) || state.limit
-        );
+    const current = Math.max(
+        1,
+        Math.min(
+            Number(pagination?.current_page) || state.page,
+            Math.max(1, totalPages)
+        )
+    );
 
-        state.totalPages = totalPages;
-        state.page = current;
+    const limit = Math.max(
+        1,
+        Number(pagination?.per_page) || state.limit
+    );
 
-        // Hitung posisi data yang sedang ditampilkan.
-        const first = (current - 1) * limit + 1;
+    state.totalPages = totalPages;
+    state.page = current;
 
-        const last = Math.min(
-            total,
-            first + itemCount - 1
-        );
+    const first = total > 0
+        ? (current - 1) * limit + 1
+        : 0;
 
-        if (el.result) {
-            el.result.textContent =
-                `Menampilkan ${last} dari ${total}`;
-        }
+    const last = Math.min(
+        total,
+        first + itemCount - 1
+    );
 
-        el.pagination.replaceChildren();
+    if (el.result) {
+        el.result.textContent =
+            `Menampilkan ${last} dari ${total}`;
+    }
 
-        // Tidak memerlukan pagination jika hanya satu halaman.
-        if (totalPages <= 1) {
-            return;
-        }
+    el.pagination.replaceChildren();
 
-        // Tombol Previous.
+    // Satu halaman tidak membutuhkan pagination.
+    if (totalPages <= 1) {
+        el.pagination.hidden = true;
+        return;
+    }
+
+    el.pagination.hidden = false;
+
+    // Tombol Prev
+    el.pagination.append(
+        pageButton(
+            "‹ Prev",
+            current - 1,
+            current <= 1
+        )
+    );
+
+    // Tambahkan tombol nomor halaman.
+    const addPage = (page) => {
         el.pagination.append(
             pageButton(
-                "‹ Prev",
-                current - 1,
-                current <= 1
+                String(page),
+                page,
+                false,
+                page === current
             )
         );
+    };
 
-        // Maksimal empat nomor halaman.
+    // Tambahkan tanda titik-titik.
+    const addDots = () => {
+        const dots = document.createElement("span");
+
+        dots.className = "admin-page-dots";
+        dots.textContent = "…";
+        dots.setAttribute("aria-hidden", "true");
+
+        el.pagination.append(dots);
+    };
+
+    // Mengikuti aturan Dashboard User.
+    // Maksimal empat tombol nomor halaman.
+    if (totalPages <= 4) {
+
+        for (let page = 1; page <= totalPages; page++) {
+            addPage(page);
+        }
+
+    } else {
+
         const start = Math.max(
             1,
-            Math.min(current - 1, totalPages - 3)
+            Math.min(current, totalPages - 3)
         );
 
-        const end = Math.min(
-            totalPages,
-            start + 3
-        );
+        if (start + 3 >= totalPages) {
 
-        for (
-            let page = start;
-            page <= end;
-            page++
-        ) {
-            el.pagination.append(
-                pageButton(
-                    String(page),
-                    page,
-                    false,
-                    page === current
-                )
-            );
+            // Empat halaman terakhir.
+            for (
+                let page = start;
+                page <= totalPages;
+                page++
+            ) {
+                addPage(page);
+            }
+
+        } else {
+
+            // Tiga nomor + titik-titik + halaman terakhir.
+            for (
+                let page = start;
+                page <= start + 2;
+                page++
+            ) {
+                addPage(page);
+            }
+
+            addDots();
+            addPage(totalPages);
         }
-
-        // Tombol Next.
-        el.pagination.append(
-            pageButton(
-                "Next ›",
-                current + 1,
-                current >= totalPages
-            )
-        );
     }
+
+    // Tombol Next
+    el.pagination.append(
+        pageButton(
+            "Next ›",
+            current + 1,
+            current >= totalPages
+        )
+    );
+}
+
 
     // ========================================================
     // 12. MENAMPILKAN DAFTAR PENGADUAN

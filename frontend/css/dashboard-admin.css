@@ -711,6 +711,7 @@ button {
     padding: 10px;
     border-radius: 10px;
     min-height: 615px;
+    container-type: inline-size;
 }
 
 .report-toolbar {
@@ -1346,7 +1347,7 @@ button {
 
     .report-footer {
         flex-direction: column;
-        align-items: flex-start;
+        align-items: flex-end;
         gap: 12px;
     }
 
@@ -4978,7 +4979,10 @@ button {
     width: 252px;
     height: 44px;
     gap: 6px;
+    flex: 0 0 252px;
 }
+
+
 
 /* Pembungkus dropdown */
 .report-page-size .page-size-dropdown {
@@ -5133,14 +5137,15 @@ button {
     justify-content: center;
     align-items: center;
 
-    width: 32px;
+    width: auto;
     min-width: 32px;
+    max-width: 110px;
     height: 32px;
     min-height: 32px;
 
-    flex: 0 0 32px;
+    flex: 0 0 auto;
 
-    padding: 0;
+    padding: 0 8px;
     margin: 0;
 
     background: #FFFFFF;
@@ -5155,6 +5160,8 @@ button {
     color: #0B5E3B;
     text-align: center;
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     cursor: pointer;
 
     opacity: 1;
@@ -5286,7 +5293,7 @@ button {
         max-width: 100%;
         height: auto;
 
-        justify-content: flex-start;
+        justify-content: flex-end;
         overflow-x: auto;
         padding-bottom: 2px;
     }
@@ -5436,22 +5443,23 @@ button {
 
 
 
-.report-panel .report-footer:not([hidden]) {
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-
-    width: 100%;
-    min-width: 0;
-    gap: 12px;
+    .report-panel .admin-page-button {
+        flex-shrink: 0;
+        font-size: 12px;
+        flex-shrink: 0;
+    }
 }
 
 
-    .report-page-size label {
-        font-size: 12px;
-    }
+/* Footer tetap satu baris */
+.report-panel .report-footer:not([hidden]) {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
 
 
 .report-panel .pagination {
@@ -5459,22 +5467,39 @@ button {
     flex-direction: row;
     flex-wrap: nowrap;
     align-items: center;
-    justify-content: flex-end;
+    justify-content: flex-start;
 
+    flex: 0 1 auto;
     width: max-content;
+    min-width: 0;
     max-width: 100%;
+
     margin-left: auto;
 
     overflow-x: auto;
     overflow-y: hidden;
+
+    gap: 9px;
+    scrollbar-width: thin;
+    scrollbar-color: #D9D9D9 transparent;
 }
 
 
-    .report-panel .admin-page-button {
-        flex-shrink: 0;
-        font-size: 12px;
+
+/* Hilangkan label sebelum pagination kekurangan ruang */
+@container (max-width: 740px) {
+
+    .report-page-size {
+        width: 70px;
+        flex: 0 0 70px;
+        gap: 0;
+    }
+
+    .report-page-size label {
+        display: none;
     }
 }
+
 
 
 
