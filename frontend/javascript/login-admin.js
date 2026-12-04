@@ -409,6 +409,19 @@ function hideMessage() {
 
 
     // ========================================================
+    // TIMER NOTIFIKASI LOGIN ADMIN
+    // ========================================================
+
+    function startNotificationTimer() {
+        clearNotificationTimer();
+
+        notificationTimer = window.setTimeout(() => {
+            hideMessage();
+        }, NOTIFICATION_DURATION);
+    }
+
+
+    // ========================================================
     // 4. NOTIFIKASI AUTENTIKASI GAGAL
     // ========================================================
 
