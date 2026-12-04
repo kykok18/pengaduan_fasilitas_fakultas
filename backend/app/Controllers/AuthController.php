@@ -102,6 +102,7 @@ class AuthController
     public function login()
     {
         // Batasi ukuran request.
+        $loginPerfStartNs = $GLOBALS['loginPerfRequestStartNs'] ?? hrtime(true);
         $rawBody = file_get_contents("php://input");
 
         if ($rawBody === false) {
@@ -143,7 +144,9 @@ class AuthController
         $password = $data['password'];
 
         // Cari akun berdasarkan email.
+        $loginQueryStartNs = hrtime(true);
         $user = $this->userModel->findByEmail($email);
+        $loginQueryMs = (hrtime(true) - $loginQueryStartNs) / 1e6;
 
         if ($user === false) {
             errorResponse("Terjadi kesalahan pada server", 500);
@@ -159,7 +162,11 @@ class AuthController
         }
 
         // Verifikasi password terhadap hash database.
-        if (!verifyPassword($password, $user['password'])) {
+        $loginPasswordStartNs = hrtime(true);
+        $loginPasswordValid = verifyPassword($password, $user['password']);
+        $loginPasswordMs = (hrtime(true) - $loginPasswordStartNs) / 1e6;
+
+        if (!$loginPasswordValid) {
             errorResponse(
                 "Mohon untuk mengisi E-mail dan password dengan benar.",
                 401
@@ -167,11 +174,19 @@ class AuthController
         }
 
         // Session hanya dibuat setelah autentikasi berhasil.
-        if (!startSecureSession()) {
+        $loginSessionStartNs = hrtime(true);
+        $loginSessionStarted = startSecureSession();
+        $loginSessionStartMs = (hrtime(true) - $loginSessionStartNs) / 1e6;
+
+        if (!$loginSessionStarted) {
             errorResponse("Gagal memulai session", 500);
         }
 
-        if (!session_regenerate_id(true)) {
+        $loginSessionRegenerateStartNs = hrtime(true);
+        $loginSessionRegenerated = session_regenerate_id(true);
+        $loginSessionRegenerateMs = (hrtime(true) - $loginSessionRegenerateStartNs) / 1e6;
+
+        if (!$loginSessionRegenerated) {
             errorResponse("Gagal memperbarui session", 500);
         }
 
@@ -182,6 +197,16 @@ class AuthController
         $_SESSION['nama'] = $user['nama'];
         $_SESSION['email'] = $user['email'];
         $_SESSION['role'] = $user['role'];
+
+        error_log(sprintf(
+            '[LOGIN_PERF] db_connect_ms=%.2f query_ms=%.2f password_verify_ms=%.2f session_start_ms=%.2f session_regenerate_ms=%.2f app_total_ms=%.2f',
+            $GLOBALS['loginPerfDbConnectMs'] ?? -1,
+            $loginQueryMs,
+            $loginPasswordMs,
+            $loginSessionStartMs,
+            $loginSessionRegenerateMs,
+            (hrtime(true) - $loginPerfStartNs) / 1e6
+        ));
 
         successResponse("Login berhasil", [
             "id_user" => $user['id_user'],
