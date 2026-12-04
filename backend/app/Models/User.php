@@ -99,39 +99,22 @@ class User
             WHERE email = ?
         ";
 
-        $perfEnabled = isset($GLOBALS['loginPerfRequestStartNs']);
-        $perfStart = hrtime(true);
-        $prepareMs = 0.0;
-        $bindMs = 0.0;
-        $executeMs = 0.0;
-        $getResultMs = 0.0;
-        $fetchMs = 0.0;
-        $cleanupMs = 0.0;
-
-        $stageStart = hrtime(true);
         $stmt = mysqli_prepare($this->conn, $query);
-        $prepareMs = (hrtime(true) - $stageStart) / 1e6;
 
         if (!$stmt) {
             error_log("Gagal menyiapkan query findByEmail: " . mysqli_error($this->conn));
             return false;
         }
 
-        $stageStart = hrtime(true);
         mysqli_stmt_bind_param($stmt, "s", $email);
-        $bindMs = (hrtime(true) - $stageStart) / 1e6;
 
-        $stageStart = hrtime(true);
         if (!mysqli_stmt_execute($stmt)) {
             error_log("Gagal menjalankan query findByEmail: " . mysqli_stmt_error($stmt));
             mysqli_stmt_close($stmt);
             return false;
         }
-        $executeMs = (hrtime(true) - $stageStart) / 1e6;
 
-        $stageStart = hrtime(true);
         $result = mysqli_stmt_get_result($stmt);
-        $getResultMs = (hrtime(true) - $stageStart) / 1e6;
 
         if ($result === false) {
             error_log("Gagal mengambil hasil findByEmail: " . mysqli_stmt_error($stmt));
@@ -139,27 +122,10 @@ class User
             return false;
         }
 
-        $stageStart = hrtime(true);
         $user = mysqli_fetch_assoc($result);
-        $fetchMs = (hrtime(true) - $stageStart) / 1e6;
 
-        $stageStart = hrtime(true);
         mysqli_free_result($result);
         mysqli_stmt_close($stmt);
-        $cleanupMs = (hrtime(true) - $stageStart) / 1e6;
-
-        if ($perfEnabled) {
-            error_log(sprintf(
-                '[LOGIN_QUERY_DETAIL] prepare_ms=%.2f bind_ms=%.2f execute_ms=%.2f get_result_ms=%.2f fetch_ms=%.2f cleanup_ms=%.2f total_ms=%.2f',
-                $prepareMs,
-                $bindMs,
-                $executeMs,
-                $getResultMs,
-                $fetchMs,
-                $cleanupMs,
-                (hrtime(true) - $perfStart) / 1e6
-            ));
-        }
 
         return $user ?: null;
     }
