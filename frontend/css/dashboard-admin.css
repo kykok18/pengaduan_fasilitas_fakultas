@@ -5218,7 +5218,7 @@ button {
 
 /* 11. DESKTOP SEMPIT / BROWSER ZOOM IN */
 
-@media (min-width: 801px) and (max-width: 1120px) {
+@media (min-width: 651px) and (max-width: 1120px) {
 
     .report-panel .admin-report-row {
         column-gap: 8px;
@@ -5330,7 +5330,9 @@ button {
 
 
 /* ADMIN REPORT ROW — DESKTOP RESPONSIVE */
-@media (min-width: 801px) {
+/* FINAL FIX - ADMIN REPORT ROW */
+
+@media (min-width: 651px) {
 
     .report-panel .admin-report-row {
         grid-template-columns:
