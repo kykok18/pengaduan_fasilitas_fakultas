@@ -30,6 +30,10 @@ try {
     $conn = mysqli_init();
     mysqli_options($conn, MYSQLI_OPT_CONNECT_TIMEOUT, 10);
 
+    if (!mysqli_options($conn, MYSQLI_SET_CHARSET_NAME, 'utf8mb4')) {
+        throw new RuntimeException('Gagal mengatur charset koneksi database');
+    }
+
     $flags = 0;
 
     if ($useSsl) {
@@ -55,7 +59,6 @@ try {
         $flags
     );
 
-    mysqli_set_charset($conn, 'utf8mb4');
 } catch (Throwable $e) {
     error_log('Koneksi database gagal: ' . $e->getMessage());
 
