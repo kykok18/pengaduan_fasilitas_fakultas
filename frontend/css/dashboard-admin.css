@@ -56,6 +56,11 @@ button {
     display: flex;
     flex-direction: column;
     z-index: 50;
+
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior-y: contain;
+
 }
 
 
@@ -208,6 +213,7 @@ button {
     display: flex;
     flex-direction: column;
     gap: 10px;
+    flex-shrink: 0;
 }
 
 .sidebar-link {
@@ -5429,20 +5435,40 @@ button {
 }
 
 
-    .report-panel .report-footer:not([hidden]) {
-        flex-direction: column;
-        align-items: stretch;
-    }
+
+.report-panel .report-footer:not([hidden]) {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+
+    width: 100%;
+    min-width: 0;
+    gap: 12px;
+}
+
 
     .report-page-size label {
         font-size: 12px;
     }
 
-    .report-panel .pagination {
-        justify-content: flex-start;
-        width: 100%;
-        overflow-x: auto;
-    }
+
+.report-panel .pagination {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: flex-end;
+
+    width: max-content;
+    max-width: 100%;
+    margin-left: auto;
+
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+
 
     .report-panel .admin-page-button {
         flex-shrink: 0;
