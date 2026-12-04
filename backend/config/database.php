@@ -40,6 +40,10 @@ try {
     $conn = mysqli_init();
     mysqli_options($conn, MYSQLI_OPT_CONNECT_TIMEOUT, 10);
 
+    if (!mysqli_options($conn, MYSQLI_SET_CHARSET_NAME, 'utf8mb4')) {
+        throw new RuntimeException('Gagal mengatur charset koneksi database');
+    }
+
     $dbPerf['mysqli_init_options_ms'] = (hrtime(true) - $dbPerfStageNs) / 1e6;
     $dbPerfStageNs = hrtime(true);
 
@@ -74,9 +78,6 @@ try {
     $dbPerf['real_connect_ms'] = (hrtime(true) - $dbPerfStageNs) / 1e6;
     $dbPerfStageNs = hrtime(true);
 
-    mysqli_set_charset($conn, 'utf8mb4');
-
-    $dbPerf['set_charset_ms'] = (hrtime(true) - $dbPerfStageNs) / 1e6;
     $dbPerf['total_config_connect_ms'] = (hrtime(true) - $dbPerfStartNs) / 1e6;
 
     if (isset($GLOBALS['loginPerfRequestStartNs'])) {
