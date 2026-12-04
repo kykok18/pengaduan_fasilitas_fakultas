@@ -711,6 +711,7 @@ button {
     padding: 10px;
     border-radius: 10px;
     min-height: 615px;
+    container-type: inline-size;
 }
 
 .report-toolbar {
@@ -1346,7 +1347,7 @@ button {
 
     .report-footer {
         flex-direction: column;
-        align-items: flex-start;
+        align-items: flex-end;
         gap: 12px;
     }
 
@@ -4978,7 +4979,10 @@ button {
     width: 252px;
     height: 44px;
     gap: 6px;
+    flex: 0 0 252px;
 }
+
+
 
 /* Pembungkus dropdown */
 .report-page-size .page-size-dropdown {
@@ -5286,7 +5290,7 @@ button {
         max-width: 100%;
         height: auto;
 
-        justify-content: flex-start;
+        justify-content: flex-end;
         overflow-x: auto;
         padding-bottom: 2px;
     }
@@ -5436,45 +5440,49 @@ button {
 
 
 
-.report-panel .report-footer:not([hidden]) {
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-
-    width: 100%;
-    min-width: 0;
-    gap: 12px;
-}
-
-
-    .report-page-size label {
-        font-size: 12px;
-    }
-
-
-.report-panel .pagination {
-    display: flex;
-    flex-direction: row;
-    flex-wrap: nowrap;
-    align-items: center;
-    justify-content: flex-end;
-
-    width: max-content;
-    max-width: 100%;
-    margin-left: auto;
-
-    overflow-x: auto;
-    overflow-y: hidden;
-}
-
-
     .report-panel .admin-page-button {
         flex-shrink: 0;
         font-size: 12px;
     }
 }
+
+
+/* Footer tetap satu baris */
+.report-panel .report-footer:not([hidden]) {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+/* Pagination selalu di sisi kanan */
+.report-panel .pagination {
+    margin-left: auto;
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    overflow-x: auto;
+}
+
+
+/* Hilangkan label sebelum pagination kekurangan ruang */
+@container (max-width: 740px) {
+
+    .report-page-size {
+        width: 70px;
+        flex: 0 0 70px;
+        gap: 0;
+    }
+
+    .report-page-size label {
+        display: none;
+    }
+}
+
 
 
 
