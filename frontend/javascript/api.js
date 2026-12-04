@@ -1,4 +1,3 @@
-
 /* ============================================================
    API.JS — Integrasi Frontend dengan Backend PHP
    ============================================================ */
@@ -157,19 +156,22 @@ async function apiLogout() {
 
 
 /* ============================================================
-   MENGAMBIL STATISTIK LANDING PAGE
+   MENGAMBIL DATA LANDING PAGE
    ============================================================ */
 
 /**
- * Mengambil statistik pengaduan untuk Landing Page.
+ * Mengambil statistik dan 3 pengaduan terkini untuk Landing Page.
  *
  * Endpoint bersifat publik dan menggunakan metode GET,
  * sehingga pengguna tidak harus login.
+ *
+ * Response:
+ * data.statistics
+ * data.latest_complaints
  */
-async function apiGetLandingStats() {
-    return apiRequest("landing_stats.php", null, "GET");
+async function apiGetLandingPage() {
+    return apiRequest("landing.php", null, "GET");
 }
-
 
 
 // ============================================================
@@ -213,6 +215,7 @@ async function apiGetDashboard(params = {}) {
 async function apiGetRiwayat() {
     return apiRequest("riwayat.php", null, "GET");
 }
+
 
 // ============================================================
 // PENYIMPANAN DATA PENGGUNA DI BROWSER
@@ -327,4 +330,3 @@ async function apiLoginAdmin(email, password) {
         password
     });
 }
-
