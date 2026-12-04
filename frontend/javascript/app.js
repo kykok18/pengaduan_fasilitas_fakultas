@@ -8,8 +8,8 @@ document.addEventListener('DOMContentLoaded', () => {
     /* ============================================================
        SKELETON LOADING LANDING PAGE
 
-       Statistik dikendalikan oleh landing-stats.js
-       karena membutuhkan request API.
+       Statistik dan pengaduan terkini dikendalikan
+       oleh landing-stats.js karena membutuhkan request API.
 
        Section lainnya tetap ditampilkan seperti sebelumnya.
        ============================================================ */
@@ -30,10 +30,10 @@ document.addEventListener('DOMContentLoaded', () => {
     // Section yang belum memerlukan request API.
     showLandingContent('layananSkeleton', 'layananContent');
     showLandingContent('kategoriSkeleton', 'kategoriContent');
-    showLandingContent('pengaduanSkeleton', 'pengaduanContent');
 
-    // statsSkeleton dan statsContent tidak diatur di sini.
-    // Keduanya dikendalikan oleh landing-stats.js.
+    // statsSkeleton/statsContent dan pengaduanSkeleton/pengaduanContent
+    // dikendalikan oleh landing-stats.js karena keduanya mengambil data
+    // dari satu endpoint Landing Page.
 
 
     // ============================================================
