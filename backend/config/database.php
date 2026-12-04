@@ -1,5 +1,9 @@
 <?php
 
+$dbPerf = [];
+$dbPerfStartNs = hrtime(true);
+$dbPerfStageNs = hrtime(true);
+
 $env = [];
 $envPath = dirname(__DIR__, 2) . '/.env';
 
@@ -9,6 +13,9 @@ if (file_exists($envPath)) {
         $env = $parsedEnv;
     }
 }
+
+$dbPerf['env_parse_ms'] = (hrtime(true) - $dbPerfStageNs) / 1e6;
+$dbPerfStageNs = hrtime(true);
 
 $getEnv = static function (string $key, string $default = '') use ($env): string {
     $value = getenv($key);
@@ -24,11 +31,17 @@ $dbName = $getEnv('DB_NAME', 'pengaduan_fasilitas_fakultasDB');
 $useSsl = filter_var($getEnv('DB_SSL', 'false'), FILTER_VALIDATE_BOOLEAN);
 $sslCa = $getEnv('DB_SSL_CA', '/etc/ssl/certs/ca-certificates.crt');
 
+$dbPerf['env_resolve_ms'] = (hrtime(true) - $dbPerfStageNs) / 1e6;
+$dbPerfStageNs = hrtime(true);
+
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
 try {
     $conn = mysqli_init();
     mysqli_options($conn, MYSQLI_OPT_CONNECT_TIMEOUT, 10);
+
+    $dbPerf['mysqli_init_options_ms'] = (hrtime(true) - $dbPerfStageNs) / 1e6;
+    $dbPerfStageNs = hrtime(true);
 
     $flags = 0;
 
@@ -44,6 +57,9 @@ try {
         $flags = MYSQLI_CLIENT_SSL | MYSQLI_CLIENT_SSL_VERIFY_SERVER_CERT;
     }
 
+    $dbPerf['ssl_setup_ms'] = (hrtime(true) - $dbPerfStageNs) / 1e6;
+    $dbPerfStageNs = hrtime(true);
+
     mysqli_real_connect(
         $conn,
         $host,
@@ -55,7 +71,21 @@ try {
         $flags
     );
 
+    $dbPerf['real_connect_ms'] = (hrtime(true) - $dbPerfStageNs) / 1e6;
+    $dbPerfStageNs = hrtime(true);
+
     mysqli_set_charset($conn, 'utf8mb4');
+
+    $dbPerf['set_charset_ms'] = (hrtime(true) - $dbPerfStageNs) / 1e6;
+    $dbPerf['total_config_connect_ms'] = (hrtime(true) - $dbPerfStartNs) / 1e6;
+
+    if (isset($GLOBALS['loginPerfRequestStartNs'])) {
+        error_log('[DB_CONNECT_PERF] ' . implode(' ', array_map(
+            static fn($key, $value) => $key . '=' . number_format($value, 2, '.', ''),
+            array_keys($dbPerf),
+            array_values($dbPerf)
+        )));
+    }
 } catch (Throwable $e) {
     error_log('Koneksi database gagal: ' . $e->getMessage());
 
