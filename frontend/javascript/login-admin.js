@@ -133,139 +133,216 @@ document.addEventListener("DOMContentLoaded", () => {
     loginForm.noValidate = true;
 
 
-    // ========================================================
-    // REVISI SQA — PEMBLOKIRAN EMOJI DAN GRAVE ACCENT
-    // ========================================================
-
-    /*
-       false = karakter ` diperbolehkan dalam password
-       true  = karakter ` dilarang dalam password
-
-       Sesuaikan dengan keputusan resmi tim.
-    */
-
-    // Mengenali emoji, termasuk emoji gabungan.
-    const emojiPattern =
-        /[\p{Extended_Pictographic}\p{Regional_Indicator}\uFE0F\u20E3]/u;
-
-    // Membaca emoji sebagai satu karakter visual.
-    const emojiSegmenter = new Intl.Segmenter("id", {
-        granularity: "grapheme"
-    });
-
-    // Menghapus karakter yang tidak diperbolehkan.
     
-/* ========================================================
-   REVISI SQA — BLOKIR EMOJI DAN AKSEN GRAVE
-   Berlaku pada E-mail dan Password.
-   Karakter ditolak tanpa menampilkan field error.
-   ======================================================== */
+    // ========================================================
+    // REVISI SQA — BLOKIR EMOJI LOGIN ADMIN
+    // E-mail dan Password
+    // ========================================================
 
-// Backtick, modifier grave, fullwidth grave,
-// combining grave dan combining grave tone mark.
-const graveAccentPattern = /[`\u02CB\uFF40\u0300\u0340]/u;
+    // Menghindari konversi otomatis domain email menjadi
+    // Punycode saat diuji melalui simulator iPhone.
+    // Keyboard email dan validasi JS tetap digunakan.
+    emailInput.type = "text";
+    emailInput.setAttribute("inputmode", "email");
+    emailInput.setAttribute("autocomplete", "username");
 
-// Termasuk huruf yang menggunakan aksen grave,
-// misalnya à, è, ì, ò, ù dan versi kapitalnya.
-function containsGraveAccent(character) {
-    return (
-        graveAccentPattern.test(character) ||
-        character.normalize("NFD").includes("\u0300")
-    );
-}
+    // Deteksi emoji Unicode.
+    const emojiPattern =
+        /[\p{Extended_Pictographic}\p{Regional_Indicator}\p{Emoji_Modifier}\uFE0F\u20E3\u200D\u{E0020}-\u{E007F}]/u;
 
-// Menghapus karakter yang tidak diperbolehkan.
-function removeForbiddenCharacters(field, text) {
+    // Grave accent tetap diblokir seperti aturan sebelumnya.
+    const graveAccentPattern =
+        /[`\u02CB\uFF40\u0300\u0340]/u;
 
-    return Array.from(
-        emojiSegmenter.segment(text),
-        item => item.segment
-    )
-    .filter(character => {
+    const karakterEmailDiizinkan =
+        /^[A-Za-z0-9._%+@-]*$/;
+
+    const emojiSegmenter =
+        typeof Intl.Segmenter === "function"
+            ? new Intl.Segmenter("id", {
+                granularity: "grapheme"
+            })
+            : null;
+
+    function containsGraveAccent(character) {
         return (
-            !emojiPattern.test(character) &&
-            !containsGraveAccent(character)
+            graveAccentPattern.test(character) ||
+            character.normalize("NFD").includes("\u0300")
         );
-    })
-    .join("");
-}
+    }
 
-// Menandai event input yang hanya berisi karakter terlarang.
-const blockedInputEvents = new WeakSet();
+    // Menghapus emoji dan karakter terlarang.
+    function removeForbiddenCharacters(field, text) {
+        const nilai = String(text ?? "");
 
-    // Terapkan aturan pada kedua input.
+        const karakter = emojiSegmenter
+            ? Array.from(
+                emojiSegmenter.segment(nilai),
+                item => item.segment
+            )
+            : Array.from(nilai);
+
+        return karakter.filter(item => {
+            if (emojiPattern.test(item)) return false;
+
+            if (containsGraveAccent(item)) return false;
+
+            if (
+                field === emailInput &&
+                !karakterEmailDiizinkan.test(item)
+            ) {
+                return false;
+            }
+
+            return true;
+        }).join("");
+    }
+
+    // Dipakai oleh validasi yang sudah ada di bawah.
+    const blockedInputEvents = new WeakSet();
+
+    let lastAcceptedEmailValue =
+        removeForbiddenCharacters(emailInput, emailInput.value);
+
     [emailInput, passwordInput].forEach(field => {
 
-        // 1. Blokir ketika pengguna mengetik.
-        field.addEventListener("beforeinput", event => {
+        const isEmail = field === emailInput;
+        let emojiSedangDitolak = false;
+        let sedangMembersihkan = false;
 
+        function bersihkanInput() {
+            if (sedangMembersihkan) return;
+
+            sedangMembersihkan = true;
+
+            try {
+                const nilaiLama = field.value;
+
+                let nilaiBaru =
+                    removeForbiddenCharacters(field, nilaiLama);
+
+                // Pengaman jika simulator masih menghasilkan
+                // Punycode setelah emoji dimasukkan.
+                if (
+                    isEmail &&
+                    emojiSedangDitolak &&
+                    /(^|\.)xn--/i.test(
+                        nilaiLama.split("@").slice(1).join("@")
+                    )
+                ) {
+                    nilaiBaru = lastAcceptedEmailValue;
+                }
+
+                if (nilaiLama !== nilaiBaru) {
+                    const posisi = field.selectionStart;
+
+                    field.value = nilaiBaru;
+
+                    if (posisi !== null) {
+                        const posisiBaru = Math.min(
+                            removeForbiddenCharacters(
+                                field,
+                                nilaiLama.slice(0, posisi)
+                            ).length,
+                            nilaiBaru.length
+                        );
+
+                        try {
+                            field.setSelectionRange(
+                                posisiBaru,
+                                posisiBaru
+                            );
+                        } catch (_) {
+                            // Abaikan tipe input tanpa dukungan
+                            // pengaturan kursor.
+                        }
+                    }
+
+                    // Perubahan karakter terlarang tidak
+                    // dihitung sebagai interaksi validasi baru.
+                    blockedInputEvents.add(field);
+                }
+
+                if (isEmail) {
+                    lastAcceptedEmailValue = field.value;
+                }
+
+                emojiSedangDitolak = false;
+
+            } finally {
+                sedangMembersihkan = false;
+            }
+        }
+
+        // Blokir sebelum karakter masuk.
+        field.addEventListener("beforeinput", event => {
             if (typeof event.data !== "string") return;
 
-            const cleaned =
+            const nilaiBersih =
                 removeForbiddenCharacters(field, event.data);
 
-            if (cleaned !== event.data) {
-                event.preventDefault();
+            if (nilaiBersih !== event.data) {
+                emojiSedangDitolak = true;
+
+                if (isEmail) {
+                    lastAcceptedEmailValue = field.value;
+                }
+
+                if (event.cancelable) {
+                    event.preventDefault();
+                }
+
+                // Pengaman untuk input virtual.
+                queueMicrotask(bersihkanInput);
+                requestAnimationFrame(bersihkanInput);
+            } else {
+                emojiSedangDitolak = false;
             }
         });
 
-        // 2. Blokir paste yang mengandung karakter terlarang.
-        field.addEventListener("paste", event => {
+        // Bersihkan setiap perubahan input.
+        field.addEventListener("input", bersihkanInput);
 
-            const pastedText =
+        // Menangani komposisi keyboard virtual.
+        field.addEventListener(
+            "compositionend",
+            bersihkanInput
+        );
+
+        field.addEventListener(
+            "change",
+            bersihkanInput
+        );
+
+        field.addEventListener(
+            "blur",
+            bersihkanInput
+        );
+
+        // Tolak paste yang mengandung karakter terlarang.
+        field.addEventListener("paste", event => {
+            const teks =
                 event.clipboardData?.getData("text") || "";
 
             if (
-                removeForbiddenCharacters(field, pastedText)
-                !== pastedText
+                removeForbiddenCharacters(field, teks) !== teks
             ) {
                 event.preventDefault();
             }
         });
 
-        // 3. Blokir drag and drop karakter terlarang.
+        // Tolak drag and drop karakter terlarang.
         field.addEventListener("drop", event => {
-
-            const droppedText =
+            const teks =
                 event.dataTransfer?.getData("text") || "";
 
             if (
-                removeForbiddenCharacters(field, droppedText)
-                !== droppedText
+                removeForbiddenCharacters(field, teks) !== teks
             ) {
                 event.preventDefault();
             }
         });
-
-        // 4. Perlindungan tambahan untuk input lain,
-        // termasuk input dari keyboard virtual.
-        field.addEventListener("input", () => {
-
-            const original = field.value;
-
-            const cleaned =
-                removeForbiddenCharacters(field, original);
-
-            if (original === cleaned) return;
-
-            // Jangan tampilkan error akibat karakter yang diblokir.
-blockedInputEvents.add(field);
-
-            // Pertahankan posisi kursor.
-            const cursor = field.selectionStart ?? original.length;
-
-            const newCursor = removeForbiddenCharacters(
-                field,
-                original.slice(0, cursor)
-            ).length;
-
-            field.value = cleaned;
-
-            field.setSelectionRange(newCursor, newCursor);
-        });
     });
-
-
 
     // ========================================================
     // STATUS TOMBOL LOGIN BERDASARKAN VALIDASI
@@ -313,27 +390,22 @@ blockedInputEvents.add(field);
         }
     }
 
-    // Sembunyikan semua notifikasi selain Login Berhasil.
-    function hideMessage() {
-        clearNotificationTimer();
+function hideMessage() {
+    clearNotificationTimer();
 
-        loginMessage.hidden = true;
-        loginMessage.textContent = "";
-        loginMessage.classList.remove("is-success");
+    loginMessage.hidden = true;
+    loginMessage.textContent = "";
+    loginMessage.classList.remove("is-success");
 
-        errorToast.hidden = true;
-        serverErrorToast.hidden = true;
+    errorToast.hidden = true;
+    serverErrorToast.hidden = true;
+
+    // Notifikasi offline hanya boleh hilang
+    // ketika koneksi sudah kembali.
+    if (navigator.onLine) {
         offlineToast.hidden = true;
     }
-
-    // Mulai hitung 5 detik setelah notifikasi muncul.
-    function startNotificationTimer() {
-        clearNotificationTimer();
-
-        notificationTimer = window.setTimeout(() => {
-            hideMessage();
-        }, NOTIFICATION_DURATION);
-    }
+}
 
 
     // ========================================================
@@ -375,33 +447,45 @@ blockedInputEvents.add(field);
     // 6. NOTIFIKASI KONEKSI INTERNET TERPUTUS
     // ========================================================
 
-    function showOfflineMessage() {
-        hideMessage();
+function showOfflineMessage() {
+    hideMessage();
 
-        offlineToastText.textContent =
-            "Periksa koneksi internet Anda. Silakan coba lagi.";
+    offlineToastText.textContent =
+        "Periksa koneksi internet Anda. Silakan coba lagi.";
 
-        offlineToast.hidden = false;
+    offlineToast.hidden = false;
 
-        // Hilang otomatis setelah 5 detik,
-        // meskipun koneksi belum kembali.
-        startNotificationTimer();
+    // Tidak menggunakan timer.
+    // Notifikasi tetap muncul selama offline.
+    clearNotificationTimer();
+}
+
+
+// ========================================================
+// DETEKSI KONEKSI INTERNET — LOGIN ADMIN
+// ========================================================
+
+// Saat koneksi internet terputus.
+window.addEventListener("offline", () => {
+    showOfflineMessage();
+});
+
+// Mendukung sinyal dari offline-support.js.
+window.addEventListener("fitk:offline", () => {
+    showOfflineMessage();
+});
+
+// Saat koneksi internet kembali.
+window.addEventListener("online", () => {
+    if (navigator.onLine) {
+        offlineToast.hidden = true;
     }
+});
 
-
-    // Mendengarkan perubahan koneksi menjadi offline.
-    window.addEventListener("fitk:offline", () => {
-        showOfflineMessage();
-    });
-
-    // Saat koneksi kembali, jangan langsung menghilangkan
-    // notifikasi karena durasinya harus tetap 5 detik.
-    // Timer yang berjalan akan menghilangkannya otomatis.
-
-    // Periksa koneksi saat halaman pertama dibuka.
-    if (!navigator.onLine) {
-        showOfflineMessage();
-    }
+// Saat halaman pertama kali dibuka.
+if (!navigator.onLine) {
+    showOfflineMessage();
+}
 
 
     // ========================================================
@@ -513,7 +597,7 @@ blockedInputEvents.add(field);
     */
 
     const emailPattern =
-        /^[A-Za-z0-9._%+-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.(?:com|id|ac\.id|org)$/i;
+    /^[A-Za-z0-9._%+-]+@(?:mail\.uinssc\.ac\.id|uinssc\.ac\.id|[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.(?:com|id|ac\.id|org))$/i;
     
 
     // ========================================================
@@ -980,10 +1064,34 @@ passwordInput.addEventListener("blur", (event) => {
             return;
         }
 
-        // Periksa input sebelum request dikirim.
-        if (!validateForm()) {
-            return;
-        }
+        // Pastikan emoji dan karakter terlarang
+// tidak dikirim ke API Login Admin.
+const emailBersih = removeForbiddenCharacters(
+    emailInput,
+    emailInput.value
+);
+
+const passwordBersih = removeForbiddenCharacters(
+    passwordInput,
+    passwordInput.value
+);
+
+if (
+    emailInput.value !== emailBersih ||
+    passwordInput.value !== passwordBersih
+) {
+    emailInput.value = emailBersih;
+    passwordInput.value = passwordBersih;
+
+    validateEmailRealtime(true);
+    validatePasswordRealtime(true);
+    return;
+}
+
+// Periksa input sebelum request dikirim.
+if (!validateForm()) {
+    return;
+}
 
         // Periksa koneksi internet.
         if (!navigator.onLine) {

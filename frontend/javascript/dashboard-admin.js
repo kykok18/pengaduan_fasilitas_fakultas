@@ -1184,20 +1184,62 @@ function retryDashboard() {
 
 
 
+    
     // ========================================================
     // DETEKSI KONEKSI INTERNET DASHBOARD ADMIN
     // ========================================================
 
-    window.addEventListener("offline", () => {
+    // Ketika koneksi internet terputus.
+    function handleDashboardOffline() {
 
-        // Membatalkan relevansi respons request sebelumnya.
+        // Abaikan hasil request lama.
         ++state.requestId;
 
-        showError(
-            "Koneksi internet terputus. " +
-            "Periksa koneksi lalu coba lagi."
-        );
-    });
+        // Batalkan retry yang masih dijadwalkan.
+        clearTimeout(retryTimer);
+        retryTimer = null;
+
+        // Tampilkan error selama masih offline.
+        showError();
+    }
+
+    // Ketika koneksi internet kembali.
+    function handleDashboardOnline() {
+
+        if (!navigator.onLine) {
+            return;
+        }
+
+        // Ambil data kembali secara otomatis.
+        // Loading menggantikan tampilan error.
+        // Jika berhasil, daftar pengaduan muncul kembali.
+        // Jika gagal, error tetap ditampilkan.
+        loadDashboard();
+    }
+
+    // Internet terputus.
+    window.addEventListener(
+        "offline",
+        handleDashboardOffline
+    );
+
+    // Mendukung offline-support.js.
+    window.addEventListener(
+        "fitk:offline",
+        handleDashboardOffline
+    );
+
+    // Internet terhubung kembali.
+    window.addEventListener(
+        "online",
+        handleDashboardOnline
+    );
+
+    // Periksa ketika halaman dibuka dalam keadaan offline.
+    if (!navigator.onLine) {
+        handleDashboardOffline();
+    }
+
 
 
     // ========================================================
