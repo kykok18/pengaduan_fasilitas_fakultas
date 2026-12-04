@@ -3535,28 +3535,52 @@ button {
     gap: 3px;
 }
 
+/* ANGKA STATISTIK — AMAN UNTUK JUMLAH BESAR */
+
+.dashboard-content .summary-grid .summary-card {
+    min-width: 0;
+    overflow: hidden;
+}
+
+.dashboard-content .summary-grid .summary-copy {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+}
+
 .dashboard-content .summary-grid .summary-copy strong {
-    padding: 0;
+    display: block;
+
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
     height: auto;
 
-    font-size: clamp(22px, 2.54dvh, 26px);
+    padding: 0;
+    margin: 0;
+
+    font-family: 'Poppins', sans-serif;
+    font-size: clamp(14px, 1.65vw, 26px);
+    font-weight: 700;
     line-height: 1.2;
+
+    color: #000000;
+
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+
+    font-variant-numeric: tabular-nums;
 }
 
 .dashboard-content .summary-grid .summary-copy > span {
-    width: 100%;
-    height: auto;
-    min-height: 0;
-
+    max-width: 100%;
+    min-width: 0;
     padding: 0;
-
-    font-size: clamp(10px, 1.17dvh, 12px);
-    line-height: 1.4;
-
-    /* Teks panjang tidak keluar dari kartu */
-    white-space: normal;
-    overflow-wrap: break-word;
+    overflow-wrap: anywhere;
 }
+
 
 
 
