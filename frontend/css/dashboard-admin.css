@@ -5461,16 +5461,29 @@ button {
     gap: 12px;
 }
 
-/* Pagination selalu di sisi kanan */
+
 .report-panel .pagination {
-    margin-left: auto;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: flex-start;
+
     flex: 0 1 auto;
+    width: max-content;
     min-width: 0;
     max-width: 100%;
-    flex-wrap: nowrap;
-    justify-content: flex-end;
+
+    margin-left: auto;
+
     overflow-x: auto;
+    overflow-y: hidden;
+
+    gap: 9px;
+    scrollbar-width: thin;
+    scrollbar-color: #D9D9D9 transparent;
 }
+
 
 
 /* Hilangkan label sebelum pagination kekurangan ruang */
