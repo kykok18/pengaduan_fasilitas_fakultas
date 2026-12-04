@@ -2,7 +2,10 @@
 
 header('Content-Type: application/json; charset=utf-8');
 
+$GLOBALS['loginPerfRequestStartNs'] = hrtime(true);
+$loginDbConnectStartNs = hrtime(true);
 require_once __DIR__ . '/../config/database.php';
+$GLOBALS['loginPerfDbConnectMs'] = (hrtime(true) - $loginDbConnectStartNs) / 1e6;
 require_once __DIR__ . '/../app/Controllers/AuthController.php';
 
 // Login hanya menerima request POST
