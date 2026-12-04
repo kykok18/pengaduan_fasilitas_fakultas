@@ -1,3 +1,4 @@
+
 <?php
 
 header('Content-Type: application/json; charset=UTF-8');
@@ -5,7 +6,7 @@ header('Cache-Control: no-store');
 
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../app/Helpers/response.php';
-require_once __DIR__ . '/../app/Controllers/LandingStatsController.php';
+require_once __DIR__ . '/../app/Controllers/LandingPageController.php';
 
 // Hanya menerima GET
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
@@ -13,7 +14,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     errorResponse('Method tidak diizinkan', 405);
 }
 
-// Ambil statistik landing page
-// Endpoint bersifat public, jadi tidak pake AuthMiddleware.
-$controller = new LandingStatsController($conn);
+// Ambil data landing page.
+// Endpoint bersifat public sehingga tidak memerlukan AuthMiddleware.
+$controller = new LandingPageController($conn);
 $controller->index();
