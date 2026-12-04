@@ -3574,12 +3574,28 @@ button {
     font-variant-numeric: tabular-nums;
 }
 
+
 .dashboard-content .summary-grid .summary-copy > span {
-    max-width: 100%;
+    display: block;
+
+    width: 100%;
     min-width: 0;
+    max-width: 100%;
+
+    margin: 0;
     padding: 0;
-    overflow-wrap: anywhere;
+
+    font-family: 'Poppins', sans-serif;
+    font-size: clamp(10px, 1.17dvh, 12px);
+    font-weight: 600;
+    line-height: 1.4;
+
+    color: #000000;
+
+    white-space: normal;
+    overflow-wrap: normal;
 }
+
 
 
 
@@ -3640,6 +3656,8 @@ button {
 /* Saat kondisi kosong / pencarian tanpa hasil tampil,
    panel menyesuaikan tinggi layar, bukan 679px. */
 
+/* STATE KOSONG / ERROR / LOADING — RESPONSIVE ZOOM */
+
 @media (min-width: 801px) {
     .admin-main:has(
         .report-panel > :is(
@@ -3649,8 +3667,8 @@ button {
             #adminLoadingState
         ):not([hidden])
     ) {
-        height: 100dvh;
-        min-height: 0;
+        height: auto;
+        min-height: 100dvh;
     }
 
     .admin-main:has(
@@ -3661,7 +3679,7 @@ button {
             #adminLoadingState
         ):not([hidden])
     ) > .dashboard-content {
-        flex: 1 1 0%;
+        flex: 1 0 auto;
         min-height: 0;
     }
 
@@ -3673,11 +3691,22 @@ button {
             #adminLoadingState
         ):not([hidden])
     ) .report-panel {
-        flex: 1 1 0%;
-        min-height: 0;
-        overflow: hidden;
+        flex: 1 0 auto;
+        min-height: 300px;
+        overflow: visible;
     }
 }
+
+/* Ruang minimum untuk ikon, judul dan deskripsi */
+.report-panel > :is(
+    #adminEmptyState,
+    #adminNotFoundState,
+    #adminErrorState,
+    #adminLoadingState
+):not([hidden]) {
+    min-height: 270px;
+}
+
 
 /* IKON — ukuran mengikuti proporsi Figma */
 
@@ -4704,7 +4733,12 @@ button {
 }
 
 .report-panel .admin-report-title {
+    display: block;
+
     width: 100%;
+    min-width: 0;
+    max-width: 100%;
+
     margin: 0;
     padding: 0;
 
@@ -4714,7 +4748,12 @@ button {
     line-height: 1.25;
 
     color: #0B5E3B;
-    overflow-wrap: anywhere;
+
+    /* Judul panjang tidak boleh merusak layout */
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    overflow-wrap: normal;
 }
 
 /* 7. LOKASI DAN TANGGAL */
