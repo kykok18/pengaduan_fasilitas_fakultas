@@ -563,7 +563,8 @@ const emailPattern =
         const email = emailInput.value;
 
         const emailPattern =
-            /^[A-Za-z0-9._%+-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.(?:com|id|ac\.id|org)$/i;
+    /^[A-Za-z0-9._%+-]+@(?:mail\.uinssc\.ac\.id|uinssc\.ac\.id|[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.(?:com|id|ac\.id|org))$/i;
+    
 
         // Jika kosong, jangan tampilkan error.
         if (!email.trim()) {

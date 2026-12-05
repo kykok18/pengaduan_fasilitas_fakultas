@@ -5411,7 +5411,6 @@ button {
         min-width: 22px;
     }
 
-    
 
 .report-panel .admin-status-badge {
     grid-column: 3;
@@ -5484,8 +5483,6 @@ button {
     scrollbar-color: #D9D9D9 transparent;
 }
 
-
-
 /* Hilangkan label sebelum pagination kekurangan ruang */
 @container (max-width: 740px) {
 
@@ -5500,10 +5497,6 @@ button {
     }
 }
 
-
-
-
-/* ADMIN REPORT ROW — DESKTOP RESPONSIVE */
 /* FINAL FIX - ADMIN REPORT ROW */
 
 @media (min-width: 651px) {
@@ -5543,50 +5536,41 @@ button {
         gap: 5px 12px;
     }
 
-
-.report-panel .admin-meta-item {
-    display: inline-flex;
-    align-items: center;
-    min-width: 0;
-    max-width: 100%;
-    overflow: hidden;
-}
+    .report-panel .admin-meta-item {
+        display: inline-flex;
+        align-items: center;
+        min-width: 0;
+        max-width: 100%;
+        overflow: hidden;
+    }
 
 /* Lokasi boleh dipendekkan dengan ... */
-.report-panel .admin-meta-item:first-child {
-    flex: 0 1 152px;
-    min-width: 0;
-}
+    .report-panel .admin-meta-item:first-child {
+        flex: 0 1 152px;
+        min-width: 0;
+    }
 
 /* Tanggal tetap ditampilkan lengkap */
-.report-panel .admin-meta-item:nth-child(2) {
-    flex: 0 0 auto;
-    width: auto;
-    overflow: visible;
-}
-
-
-
-
-
+    .report-panel .admin-meta-item:nth-child(2) {
+        flex: 0 0 auto;
+        width: auto;
+        overflow: visible;
+    }
     
 /* Posisi badge dan panah sesuai desain awal */
-.report-panel .admin-status-badge {
-    position: relative;
-    left: -80px;
-    margin-right: 0;
+    .report-panel .admin-status-badge {
+        position: relative;
+        left: -80px;
+        margin-right: 0;
+    }
+
+    .report-panel .admin-report-arrow {
+        position: relative;
+        left: -35px;
+        margin-right: 0;
+    }
+
 }
-
-.report-panel .admin-report-arrow {
-    position: relative;
-    left: -35px;
-    margin-right: 0;
-}
-
-}
-
-
-
 
 /* ============================================================
    DROPDOWN SORTING — SESUAI FIGMA FRAME 1105
