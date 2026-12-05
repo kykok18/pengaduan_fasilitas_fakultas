@@ -372,7 +372,7 @@ class PengaduanController
                 $gambar->setIteratorIndex(0);
 
                 // Sesuaikan orientasi foto.
-                $gambar->autoOrientImage();
+                $gambar->autoOrient();
 
                 // Konversi menjadi JPEG.
                 $gambar->setImageFormat('jpeg');

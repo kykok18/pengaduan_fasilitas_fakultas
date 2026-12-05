@@ -13,11 +13,18 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       libpng-dev \
       libwebp-dev \
       libfreetype6-dev \
+      libheif-dev \
+      libmagickwand-dev \
+      imagemagick \
     && docker-php-ext-configure gd \
       --with-freetype \
       --with-jpeg \
       --with-webp \
     && docker-php-ext-install -j"$(nproc)" mysqli gd \
+    && pecl install imagick \
+    && docker-php-ext-enable imagick \
+    && php -r 'exit(extension_loaded("imagick") ? 0 : 1);' \
+    && identify -list format | grep -qi HEIC \
     && rm -rf /var/lib/apt/lists/* \
     && rm -f /etc/nginx/sites-enabled/default
 
