@@ -555,44 +555,54 @@ document.addEventListener('DOMContentLoaded', () => {
     // VALIDASI NAMA LENGKAP
     // ============================================================
 
-    function validateFullname() {
-        const value = fullnameInput.value.trim();
+    
+function validateFullname() {
+    const value = fullnameInput.value.trim();
 
-        if (emojiPattern.test(value)) {
-            showError(
-                fullnameInput,
-                'Nama lengkap tidak boleh menggunakan emoji.'
-            );
-            return false;
-        }
-
-        if (!value) {
-            showError(
-                fullnameInput,
-                'Nama lengkap wajib diisi.'
-            );
-            return false;
-        }
-
-        if (value.length < 3) {
-            showError(
-                fullnameInput,
-                'Nama lengkap minimal 3 karakter.'
-            );
-            return false;
-        }
-
-        if (value.length > 100) {
-            showError(
-                fullnameInput,
-                'Nama lengkap maksimal 100 karakter.'
-            );
-            return false;
-        }
-
-        clearError(fullnameInput);
-        return true;
+    if (emojiPattern.test(value)) {
+        showError(
+            fullnameInput,
+            'Nama lengkap tidak boleh menggunakan emoji.'
+        );
+        return false;
     }
+
+    if (!value) {
+        showError(
+            fullnameInput,
+            'Nama lengkap wajib diisi.'
+        );
+        return false;
+    }
+
+    // Nama hanya boleh menggunakan huruf dan spasi.
+    if (!/^[\p{L}\s]+$/u.test(value)) {
+        showError(
+            fullnameInput,
+            'Nama harus berupa huruf.'
+        );
+        return false;
+    }
+
+    if (value.length < 3) {
+        showError(
+            fullnameInput,
+            'Nama lengkap minimal 3 karakter.'
+        );
+        return false;
+    }
+
+    if (value.length > 100) {
+        showError(
+            fullnameInput,
+            'Nama lengkap maksimal 100 karakter.'
+        );
+        return false;
+    }
+
+    clearError(fullnameInput);
+    return true;
+}
 
     // ============================================================
     // VALIDASI EMAIL
@@ -773,19 +783,31 @@ document.addEventListener('DOMContentLoaded', () => {
         konfirmasi: false
     };
 
-    fullnameInput.addEventListener('input', () => {
-        hideMessage();
+    
+fullnameInput.addEventListener('input', () => {
+    hideMessage();
 
-        if (fullnameInput.value.trim().length >= 3) {
-            sudahMulaiValidasi.nama = true;
-        }
+    const value = fullnameInput.value.trim();
 
-        if (sudahMulaiValidasi.nama) {
-            validateFullname();
-        }
+    // Validasi langsung jika ada angka atau simbol.
+    const mengandungKarakterTidakValid =
+        value !== '' &&
+        !/^[\p{L}\s]+$/u.test(value);
 
-        updateButtonState();
-    });
+    if (
+        value.length >= 3 ||
+        mengandungKarakterTidakValid
+    ) {
+        sudahMulaiValidasi.nama = true;
+    }
+
+    if (sudahMulaiValidasi.nama) {
+        validateFullname();
+    }
+
+    updateButtonState();
+});
+
 
     // Email menggunakan debounce satu detik.
     let emailValidationTimeout;
