@@ -647,3 +647,36 @@ select.form-control {
     cursor: not-allowed;
     opacity: 1;
 }
+
+
+/* ==================================================
+   FIX RESPONSIVE NOTIFIKASI PENGADUAN
+   Pertahankan tampilan asli Figma
+   ================================================== */
+
+.form-message {
+    max-width: calc(100% - 12px);
+}
+
+.form-message .msg-content {
+    min-width: 0;
+}
+
+.form-message .msg-title,
+.form-message .msg-desc {
+    white-space: normal;
+    overflow-wrap: break-word;
+}
+
+/* Penyesuaian hanya saat ruang HP lebih sempit */
+@media screen and (max-width: 360px) {
+    .form-message .msg-title {
+        font-size: clamp(11px, 3.8vw, 15px);
+        line-height: 1.4;
+    }
+
+    .form-message .msg-desc {
+        font-size: clamp(10px, 3.2vw, 12px);
+        line-height: 1.5;
+    }
+}
