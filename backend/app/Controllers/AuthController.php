@@ -5,6 +5,7 @@ require_once __DIR__ . '/../Models/User.php';
 require_once __DIR__ . '/../Helpers/response.php';
 require_once __DIR__ . '/../Helpers/password.php';
 require_once __DIR__ . '/../Helpers/session.php';
+require_once __DIR__ . '/../../config/logging.php';
 
 class AuthController
 {
@@ -150,6 +151,11 @@ class AuthController
 
         // Tolak jika email tidak ditemukan.
         if ($user === null) {
+            otel_log_event('auth.login.failed', 'WARN', [
+                'reason' => 'account_not_found',
+                'role' => 'user'
+            ], 'Login pengguna gagal');
+
             hashPassword($password);
             errorResponse(
                 "Mohon untuk mengisi E-mail dan password dengan benar.",
@@ -159,6 +165,11 @@ class AuthController
 
         // Verifikasi password terhadap hash database.
         if (!verifyPassword($password, $user['password'])) {
+            otel_log_event('auth.login.failed', 'WARN', [
+                'reason' => 'invalid_password',
+                'role' => 'user'
+            ], 'Login pengguna gagal');
+
             errorResponse(
                 "Mohon untuk mengisi E-mail dan password dengan benar.",
                 401
@@ -185,6 +196,10 @@ class AuthController
         $_SESSION['nama'] = $user['nama'];
         $_SESSION['email'] = $user['email'];
         $_SESSION['role'] = $user['role'];
+
+        otel_log_event('auth.login.success', 'INFO', [
+            'role' => (string) $user['role']
+        ], 'Login pengguna berhasil');
 
         successResponse("Login berhasil", [
             "id_user" => $user['id_user'],
@@ -219,7 +234,7 @@ class AuthController
         }
 
         // Ambil data JSON dari request
-        $data = json_decode(file_get_contents("php://input"), true);
+        $data = json_decode($rawBody, true);
 
         // Validasi format JSON
         if (json_last_error() !== JSON_ERROR_NONE) {
@@ -230,8 +245,6 @@ class AuthController
         if (!is_array($data)) {
             errorResponse("Data request tidak valid", 400);
         }
-
-        $data = json_decode($rawBody, true);
 
         // Validasi input login admin
         $validation = AuthValidator::validateLoginAdmin($data);
@@ -252,6 +265,11 @@ class AuthController
         }
 
         if ($user === null) {
+            otel_log_event('auth.admin_login.failed', 'WARN', [
+                'reason' => 'account_not_found',
+                'role' => 'admin'
+            ], 'Login admin gagal');
+
             // Samakan waktu proses agar email yang terdaftar
             // tidak mudah diketahui dari lama respons.
             hashPassword($password);
@@ -261,11 +279,21 @@ class AuthController
 
         // Verifikasi password
         if (!verifyPassword($password, $user['password'])) {
+            otel_log_event('auth.admin_login.failed', 'WARN', [
+                'reason' => 'invalid_password',
+                'role' => 'admin'
+            ], 'Login admin gagal');
+
             errorResponse("Mohon untuk mengisi E-mail dan password dengan benar.", 401);
         }
 
         // Pastikan akun memiliki role admin
         if ($user['role'] !== 'admin') {
+            otel_log_event('auth.admin_login.failed', 'WARN', [
+                'reason' => 'insufficient_role',
+                'role' => (string) $user['role']
+            ], 'Login admin ditolak');
+
             errorResponse("Akun ini tidak memiliki akses admin.", 403);
         }
 
@@ -287,6 +315,10 @@ class AuthController
         $_SESSION['nama'] = $user['nama'];
         $_SESSION['email'] = $user['email'];
         $_SESSION['role'] = $user['role'];
+
+        otel_log_event('auth.admin_login.success', 'INFO', [
+            'role' => 'admin'
+        ], 'Login admin berhasil');
 
         // Response berhasil
         successResponse("Login admin berhasil", [
