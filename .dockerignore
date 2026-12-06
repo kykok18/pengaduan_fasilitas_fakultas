@@ -24,3 +24,6 @@ Dockerfile.backup-*
 *.log
 *.tmp
 *.swp
+
+# Dependensi Composer
+/vendor/
