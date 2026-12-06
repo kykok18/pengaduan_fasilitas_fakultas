@@ -11,6 +11,11 @@ declare(strict_types=1);
  * - GRAFANA_OTLP_TOKEN
  */
 
+// Ekspor tracing dinonaktifkan sementara agar request tidak menunggu Grafana.
+if (getenv('OTEL_TRACING_EXPORT_ENABLED') !== 'true') {
+    return;
+}
+
 $otelEndpoint = getenv('GRAFANA_OTLP_ENDPOINT');
 $otelInstanceId = getenv('GRAFANA_OTLP_INSTANCE_ID');
 $otelToken = getenv('GRAFANA_OTLP_TOKEN');

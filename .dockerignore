@@ -27,3 +27,8 @@ Dockerfile.backup-*
 
 # Dependensi Composer
 /vendor/
+
+# OpenTelemetry local queue dan backup
+/storage/otel-queue/
+*.backup
+*.bak
