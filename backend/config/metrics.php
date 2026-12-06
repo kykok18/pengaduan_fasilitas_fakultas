@@ -10,6 +10,10 @@ use OpenTelemetry\SDK\Metrics\MetricReader\ExportingReader;
 use OpenTelemetry\SDK\Resource\ResourceInfo;
 
 $endpoint = getenv('GRAFANA_OTLP_ENDPOINT');
+
+if ($endpoint && str_ends_with($endpoint, '/v1/traces')) {
+    $endpoint = substr($endpoint, 0, -strlen('/v1/traces')) . '/v1/metrics';
+}
 $instanceId = getenv('GRAFANA_OTLP_INSTANCE_ID');
 $token = getenv('GRAFANA_OTLP_TOKEN');
 
