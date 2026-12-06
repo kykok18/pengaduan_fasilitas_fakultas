@@ -15,8 +15,22 @@ if (!function_exists('otel_log_event')) {
         $instanceId = getenv('GRAFANA_OTLP_LOGS_INSTANCE_ID');
         $token = getenv('GRAFANA_OTLP_LOGS_TOKEN');
 
-        if (!$endpoint || !$instanceId || !$token) {
-            error_log('[OTEL Logs] Konfigurasi belum lengkap.');
+        $missing = [];
+
+        if (!$endpoint) {
+            $missing[] = 'GRAFANA_OTLP_LOGS_ENDPOINT';
+        }
+
+        if (!$instanceId) {
+            $missing[] = 'GRAFANA_OTLP_LOGS_INSTANCE_ID';
+        }
+
+        if (!$token) {
+            $missing[] = 'GRAFANA_OTLP_LOGS_TOKEN';
+        }
+
+        if ($missing) {
+            error_log('[OTEL Logs] Variabel kosong: ' . implode(', ', $missing));
             return false;
         }
 
