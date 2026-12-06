@@ -195,7 +195,7 @@ while (true) {
                 STDERR,
                 "[LOG WORKER] Autentikasi Grafana ditolak (HTTP {$status}). Worker dihentikan.\n"
             );
-            exit(0);
+            exit(1);
         }
 
         if ($status === 400) {
