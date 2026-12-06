@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../config/logging.php';
 
 class Komentar
 {
@@ -26,14 +27,14 @@ class Komentar
         $stmt = mysqli_prepare($this->conn, $query);
 
         if (!$stmt) {
-            error_log('Gagal menyiapkan pemeriksaan pengaduan: ' . mysqli_error($this->conn));
+            otel_log_event('database.comment.check.failed', 'ERROR', ['operation' => 'prepare'], 'Gagal menyiapkan pemeriksaan pengaduan');
             return false;
         }
 
         mysqli_stmt_bind_param($stmt, 'i', $id_pengaduan);
 
         if (!mysqli_stmt_execute($stmt)) {
-            error_log('Gagal memeriksa pengaduan: ' . mysqli_stmt_error($stmt));
+            otel_log_event('database.comment.check.failed', 'ERROR', ['operation' => 'execute'], 'Gagal memeriksa pengaduan');
             mysqli_stmt_close($stmt);
             return false;
         }
@@ -41,7 +42,7 @@ class Komentar
         $result = mysqli_stmt_get_result($stmt);
 
         if ($result === false) {
-            error_log('Gagal membaca pemeriksaan pengaduan: ' . mysqli_stmt_error($stmt));
+            otel_log_event('database.comment.check.failed', 'ERROR', ['operation' => 'fetch'], 'Gagal membaca pemeriksaan pengaduan');
             mysqli_stmt_close($stmt);
             return false;
         }
@@ -81,7 +82,7 @@ class Komentar
         $stmt = mysqli_prepare($this->conn, $query);
 
         if (!$stmt) {
-            error_log('Gagal menyiapkan daftar komentar: ' . mysqli_error($this->conn));
+            otel_log_event('database.comment.list.failed', 'ERROR', ['operation' => 'prepare'], 'Gagal menyiapkan daftar komentar');
             return false;
         }
 
@@ -92,7 +93,7 @@ class Komentar
         }
 
         if (!mysqli_stmt_execute($stmt)) {
-            error_log('Gagal mengambil daftar komentar: ' . mysqli_stmt_error($stmt));
+            otel_log_event('database.comment.list.failed', 'ERROR', ['operation' => 'execute'], 'Gagal mengambil daftar komentar');
             mysqli_stmt_close($stmt);
             return false;
         }
@@ -100,7 +101,7 @@ class Komentar
         $result = mysqli_stmt_get_result($stmt);
 
         if ($result === false) {
-            error_log('Gagal membaca daftar komentar: ' . mysqli_stmt_error($stmt));
+            otel_log_event('database.comment.list.failed', 'ERROR', ['operation' => 'fetch'], 'Gagal membaca daftar komentar');
             mysqli_stmt_close($stmt);
             return false;
         }
@@ -136,7 +137,7 @@ class Komentar
         $stmt = mysqli_prepare($this->conn, $query);
 
         if (!$stmt) {
-            error_log('Gagal menyiapkan query simpan komentar: ' . mysqli_error($this->conn));
+            otel_log_event('database.comment.create.failed', 'ERROR', ['operation' => 'prepare'], 'Gagal menyiapkan penyimpanan komentar');
             return false;
         }
 
@@ -149,7 +150,7 @@ class Komentar
         );
 
         if (!mysqli_stmt_execute($stmt)) {
-            error_log('Gagal menyimpan komentar: ' . mysqli_stmt_error($stmt));
+            otel_log_event('database.comment.create.failed', 'ERROR', ['operation' => 'execute'], 'Gagal menyimpan komentar');
             mysqli_stmt_close($stmt);
             return false;
         }
@@ -159,7 +160,7 @@ class Komentar
         mysqli_stmt_close($stmt);
 
         if ($id_komentar <= 0) {
-            error_log('ID komentar tidak valid setelah penyimpanan');
+            otel_log_event('database.comment.create.failed', 'ERROR', ['operation' => 'insert_id'], 'ID komentar tidak valid setelah penyimpanan');
             return false;
         }
 
@@ -188,14 +189,14 @@ class Komentar
         $stmt = mysqli_prepare($this->conn, $query);
 
         if (!$stmt) {
-            error_log('Gagal menyiapkan query data komentar: ' . mysqli_error($this->conn));
+            otel_log_event('database.comment.get.failed', 'ERROR', ['operation' => 'prepare'], 'Gagal menyiapkan query data komentar');
             return false;
         }
 
         mysqli_stmt_bind_param($stmt, 'i', $id_komentar);
 
         if (!mysqli_stmt_execute($stmt)) {
-            error_log('Gagal mengambil data komentar: ' . mysqli_stmt_error($stmt));
+            otel_log_event('database.comment.get.failed', 'ERROR', ['operation' => 'execute'], 'Gagal mengambil data komentar');
             mysqli_stmt_close($stmt);
             return false;
         }
@@ -203,7 +204,7 @@ class Komentar
         $result = mysqli_stmt_get_result($stmt);
 
         if ($result === false) {
-            error_log('Gagal membaca data komentar: ' . mysqli_stmt_error($stmt));
+            otel_log_event('database.comment.get.failed', 'ERROR', ['operation' => 'fetch'], 'Gagal membaca data komentar');
             mysqli_stmt_close($stmt);
             return false;
         }
@@ -239,14 +240,14 @@ class Komentar
         $stmt = mysqli_prepare($this->conn, $query);
 
         if (!$stmt) {
-            error_log('Gagal menyiapkan query jumlah komentar: ' . mysqli_error($this->conn));
+            otel_log_event('database.comment.count.failed', 'ERROR', ['operation' => 'prepare'], 'Gagal menyiapkan query jumlah komentar');
             return false;
         }
 
         mysqli_stmt_bind_param($stmt, 'i', $id_pengaduan);
 
         if (!mysqli_stmt_execute($stmt)) {
-            error_log('Gagal menghitung komentar: ' . mysqli_stmt_error($stmt));
+            otel_log_event('database.comment.count.failed', 'ERROR', ['operation' => 'execute'], 'Gagal menghitung komentar');
             mysqli_stmt_close($stmt);
             return false;
         }
@@ -254,7 +255,7 @@ class Komentar
         $result = mysqli_stmt_get_result($stmt);
 
         if ($result === false) {
-            error_log('Gagal membaca jumlah komentar: ' . mysqli_stmt_error($stmt));
+            otel_log_event('database.comment.count.failed', 'ERROR', ['operation' => 'fetch'], 'Gagal membaca jumlah komentar');
             mysqli_stmt_close($stmt);
             return false;
         }

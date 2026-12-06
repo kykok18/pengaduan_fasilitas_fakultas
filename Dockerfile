@@ -3,6 +3,7 @@ FROM node:24-trixie-slim AS node-runtime
 FROM php:8.3-cli AS application
 
 COPY --from=node-runtime /usr/local/bin/node /usr/local/bin/node
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
       ca-certificates \
@@ -13,11 +14,20 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       libpng-dev \
       libwebp-dev \
       libfreetype6-dev \
+      libheif-dev \
+      libmagickwand-dev \
+      imagemagick \
+      libzip-dev \
+      unzip \
     && docker-php-ext-configure gd \
       --with-freetype \
       --with-jpeg \
       --with-webp \
-    && docker-php-ext-install -j"$(nproc)" mysqli gd \
+    && docker-php-ext-install -j"$(nproc)" mysqli gd zip \
+    && pecl install imagick \
+    && docker-php-ext-enable imagick \
+    && php -r 'exit(extension_loaded("imagick") ? 0 : 1);' \
+    && identify -list format | grep -qi HEIC \
     && rm -rf /var/lib/apt/lists/* \
     && rm -f /etc/nginx/sites-enabled/default
 
@@ -28,6 +38,14 @@ RUN printf '%s\n' \
     > /usr/local/etc/php/conf.d/uploads.ini
 
 WORKDIR /var/www/html
+
+COPY composer.json composer.lock ./
+RUN composer install \
+      --no-dev \
+      --prefer-dist \
+      --no-interaction \
+      --no-progress \
+      --classmap-authoritative
 
 COPY . .
 

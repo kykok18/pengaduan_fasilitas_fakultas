@@ -24,3 +24,11 @@ Dockerfile.backup-*
 *.log
 *.tmp
 *.swp
+
+# Dependensi Composer
+/vendor/
+
+# OpenTelemetry local queue dan backup
+/storage/otel-queue/
+*.backup
+*.bak

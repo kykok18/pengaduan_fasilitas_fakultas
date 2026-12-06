@@ -21,3 +21,13 @@ postman/
 # File upload pengguna
 
 uploads/
+
+# Dependensi Composer
+/vendor/
+
+# OpenTelemetry local log queue
+/storage/otel-queue/
+
+# File backup
+*.backup
+*.bak

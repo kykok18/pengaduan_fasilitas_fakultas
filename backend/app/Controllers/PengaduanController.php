@@ -3,6 +3,7 @@
 require_once __DIR__ . '/../Models/Pengaduan.php';
 require_once __DIR__ . '/../Helpers/response.php';
 require_once __DIR__ . '/../Helpers/cloudinary.php';
+require_once __DIR__ . '/../../config/logging.php';
 
 class PengaduanController
 {
@@ -372,7 +373,7 @@ class PengaduanController
                 $gambar->setIteratorIndex(0);
 
                 // Sesuaikan orientasi foto.
-                $gambar->autoOrientImage();
+                $gambar->autoOrient();
 
                 // Konversi menjadi JPEG.
                 $gambar->setImageFormat('jpeg');
@@ -489,6 +490,13 @@ class PengaduanController
         if ($id_pengaduan === false) {
             errorResponse('Gagal membuat pengaduan', 500);
         }
+
+        // Catat event setelah pengaduan berhasil disimpan.
+        otel_log_event('complaint.created', 'INFO', [
+            'complaint.id' => (int) $id_pengaduan,
+            'facility.id' => (int) $id_fasilitas,
+            'complaint.status' => 'Menunggu'
+        ], 'Pengaduan baru berhasil dibuat');
 
         // 15. Ambil data pengaduan yang baru dibuat.
         $pengaduan = $this->pengaduanModel->findById(

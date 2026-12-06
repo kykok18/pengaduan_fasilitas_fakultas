@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . '/../../config/logging.php';
+
 class Pengaduan
 {
     private $conn;
@@ -22,12 +24,12 @@ class Pengaduan
         $stmt = mysqli_prepare($this->conn, $query);
 
         if (!$stmt) {
-            error_log('Gagal menyiapkan query fasilitas: ' . mysqli_error($this->conn));
+            otel_log_event('database.complaint.facility_query.failed', 'ERROR', ['operation' => 'prepare'], 'Gagal menyiapkan query fasilitas: ');
             return false;
         }
 
         if (!mysqli_stmt_execute($stmt)) {
-            error_log('Gagal menjalankan query fasilitas: ' . mysqli_stmt_error($stmt));
+            otel_log_event('database.complaint.facility_query.failed', 'ERROR', ['operation' => 'execute'], 'Gagal menjalankan query fasilitas: ');
             mysqli_stmt_close($stmt);
             return false;
         }
@@ -35,7 +37,7 @@ class Pengaduan
         $result = mysqli_stmt_get_result($stmt);
 
         if ($result === false) {
-            error_log('Gagal mengambil hasil fasilitas: ' . mysqli_stmt_error($stmt));
+            otel_log_event('database.complaint.query.failed', 'ERROR', ['operation' => 'get_result'], 'Gagal mengambil hasil fasilitas: ');
             mysqli_stmt_close($stmt);
             return false;
         }
@@ -55,14 +57,14 @@ class Pengaduan
         $stmt = mysqli_prepare($this->conn, $query);
 
         if (!$stmt) {
-            error_log('Gagal menyiapkan query fasilitasExists: ' . mysqli_error($this->conn));
+            otel_log_event('database.complaint.facility_exists.failed', 'ERROR', ['operation' => 'prepare'], 'Gagal menyiapkan query fasilitasExists: ');
             return false;
         }
 
         mysqli_stmt_bind_param($stmt, 'i', $id_fasilitas);
 
         if (!mysqli_stmt_execute($stmt)) {
-            error_log('Gagal menjalankan query fasilitasExists: ' . mysqli_stmt_error($stmt));
+            otel_log_event('database.complaint.facility_exists.failed', 'ERROR', ['operation' => 'execute'], 'Gagal menjalankan query fasilitasExists: ');
             mysqli_stmt_close($stmt);
             return false;
         }
@@ -70,7 +72,7 @@ class Pengaduan
         $result = mysqli_stmt_get_result($stmt);
 
         if ($result === false) {
-            error_log('Gagal mengambil hasil fasilitasExists: ' . mysqli_stmt_error($stmt));
+            otel_log_event('database.complaint.facility_exists.failed', 'ERROR', ['operation' => 'get_result'], 'Gagal mengambil hasil fasilitasExists: ');
             mysqli_stmt_close($stmt);
             return false;
         }
@@ -90,14 +92,14 @@ class Pengaduan
         $stmt = mysqli_prepare($this->conn, $query);
 
         if (!$stmt) {
-            error_log('Gagal menyiapkan query findByNamaFasilitas: ' . mysqli_error($this->conn));
+            otel_log_event('database.complaint.facility_query.failed', 'ERROR', ['operation' => 'prepare'], 'Gagal menyiapkan query findByNamaFasilitas: ');
             return false;
         }
 
         mysqli_stmt_bind_param($stmt, 's', $namaFasilitas);
 
         if (!mysqli_stmt_execute($stmt)) {
-            error_log('Gagal menjalankan query findByNamaFasilitas: ' . mysqli_stmt_error($stmt));
+            otel_log_event('database.complaint.facility_query.failed', 'ERROR', ['operation' => 'execute'], 'Gagal menjalankan query findByNamaFasilitas: ');
             mysqli_stmt_close($stmt);
             return false;
         }
@@ -105,7 +107,7 @@ class Pengaduan
         $result = mysqli_stmt_get_result($stmt);
 
         if ($result === false) {
-            error_log('Gagal mengambil hasil findByNamaFasilitas: ' . mysqli_stmt_error($stmt));
+            otel_log_event('database.complaint.facility_query.failed', 'ERROR', ['operation' => 'get_result'], 'Gagal mengambil hasil findByNamaFasilitas: ');
             mysqli_stmt_close($stmt);
             return false;
         }
@@ -137,7 +139,7 @@ class Pengaduan
         $stmt = mysqli_prepare($this->conn, $query);
 
         if (!$stmt) {
-            error_log('Gagal menyiapkan query create pengaduan: ' . mysqli_error($this->conn));
+            otel_log_event('database.complaint.create.failed', 'ERROR', ['operation' => 'prepare'], 'Gagal menyiapkan query create pengaduan: ');
             return false;
         }
 
@@ -153,7 +155,7 @@ class Pengaduan
         );
 
         if (!mysqli_stmt_execute($stmt)) {
-            error_log('Gagal membuat pengaduan: ' . mysqli_stmt_error($stmt));
+            otel_log_event('database.complaint.create.failed', 'ERROR', ['operation' => 'execute'], 'Gagal membuat pengaduan: ');
             mysqli_stmt_close($stmt);
             return false;
         }
@@ -176,14 +178,14 @@ class Pengaduan
         $stmt = mysqli_prepare($this->conn, $query);
 
         if (!$stmt) {
-            error_log('Gagal menyiapkan query updateFoto pengaduan: ' . mysqli_error($this->conn));
+            otel_log_event('database.complaint.photo_update.failed', 'ERROR', ['operation' => 'prepare'], 'Gagal menyiapkan query updateFoto pengaduan: ');
             return false;
         }
 
         mysqli_stmt_bind_param($stmt, 'si', $fotoPath, $id_pengaduan);
 
         if (!mysqli_stmt_execute($stmt)) {
-            error_log('Gagal mengupdate foto pengaduan: ' . mysqli_stmt_error($stmt));
+            otel_log_event('database.complaint.photo_update.failed', 'ERROR', ['operation' => 'execute'], 'Gagal mengupdate foto pengaduan: ');
             mysqli_stmt_close($stmt);
             return false;
         }
@@ -213,14 +215,14 @@ class Pengaduan
         $stmt = mysqli_prepare($this->conn, $query);
 
         if (!$stmt) {
-            error_log('Gagal menyiapkan query findById pengaduan: ' . mysqli_error($this->conn));
+            otel_log_event('database.complaint.get.failed', 'ERROR', ['operation' => 'prepare'], 'Gagal menyiapkan query findById pengaduan: ');
             return false;
         }
 
         mysqli_stmt_bind_param($stmt, 'i', $id_pengaduan);
 
         if (!mysqli_stmt_execute($stmt)) {
-            error_log('Gagal menjalankan query findById pengaduan: ' . mysqli_stmt_error($stmt));
+            otel_log_event('database.complaint.get.failed', 'ERROR', ['operation' => 'execute'], 'Gagal menjalankan query findById pengaduan: ');
             mysqli_stmt_close($stmt);
             return false;
         }
@@ -228,7 +230,7 @@ class Pengaduan
         $result = mysqli_stmt_get_result($stmt);
 
         if ($result === false) {
-            error_log('Gagal mengambil hasil findById pengaduan: ' . mysqli_stmt_error($stmt));
+            otel_log_event('database.complaint.get.failed', 'ERROR', ['operation' => 'get_result'], 'Gagal mengambil hasil findById pengaduan: ');
             mysqli_stmt_close($stmt);
             return false;
         }
@@ -266,20 +268,14 @@ class Pengaduan
         $stmt = mysqli_prepare($this->conn, $query);
 
         if (!$stmt) {
-            error_log(
-                'Gagal menyiapkan detail pengaduan Admin: ' .
-                mysqli_error($this->conn)
-            );
+            otel_log_event('database.complaint.admin_detail.failed', 'ERROR', ['operation' => 'prepare'], 'Gagal menyiapkan detail pengaduan Admin: ');
             return false;
         }
 
         mysqli_stmt_bind_param($stmt, 'i', $id_pengaduan);
 
         if (!mysqli_stmt_execute($stmt)) {
-            error_log(
-                'Gagal mengambil detail pengaduan Admin: ' .
-                mysqli_stmt_error($stmt)
-            );
+            otel_log_event('database.complaint.admin_detail.failed', 'ERROR', ['operation' => 'execute'], 'Gagal mengambil detail pengaduan Admin: ');
             mysqli_stmt_close($stmt);
             return false;
         }
@@ -287,10 +283,7 @@ class Pengaduan
         $result = mysqli_stmt_get_result($stmt);
 
         if ($result === false) {
-            error_log(
-                'Gagal membaca detail pengaduan Admin: ' .
-                mysqli_stmt_error($stmt)
-            );
+            otel_log_event('database.complaint.admin_detail.failed', 'ERROR', ['operation' => 'get_result'], 'Gagal membaca hasil detail pengaduan admin');
             mysqli_stmt_close($stmt);
             return false;
         }
@@ -311,10 +304,7 @@ class Pengaduan
         $stmt = mysqli_prepare($this->conn, $query);
 
         if (!$stmt) {
-            error_log(
-                'Gagal menyiapkan lock pengaduan: ' .
-                mysqli_error($this->conn)
-            );
+            otel_log_event('database.complaint.lock.failed', 'ERROR', ['operation' => 'prepare'], 'Gagal menyiapkan lock pengaduan: ');
 
             return false;
         }
@@ -322,16 +312,25 @@ class Pengaduan
         mysqli_stmt_bind_param($stmt, 's', $lockName);
 
         if (!mysqli_stmt_execute($stmt)) {
-            error_log(
-                'Gagal mengambil lock pengaduan: ' .
-                mysqli_stmt_error($stmt)
-            );
+            otel_log_event('database.complaint.lock.failed', 'ERROR', ['operation' => 'execute'], 'Gagal mengambil lock pengaduan: ');
 
             mysqli_stmt_close($stmt);
             return false;
         }
 
         $result = mysqli_stmt_get_result($stmt);
+
+        if ($result === false) {
+            otel_log_event(
+                'database.complaint.lock.failed',
+                'ERROR',
+                ['operation' => 'get_result'],
+                'Gagal membaca hasil pemeriksaan lock pengaduan'
+            );
+            mysqli_stmt_close($stmt);
+            return false;
+        }
+
         $row = mysqli_fetch_assoc($result);
 
         mysqli_free_result($result);
@@ -342,6 +341,12 @@ class Pengaduan
             !array_key_exists('lock_status', $row) ||
             $row['lock_status'] === null
         ) {
+            otel_log_event(
+                'database.complaint.lock.failed',
+                'ERROR',
+                ['operation' => 'fetch'],
+                'Gagal memperoleh status lock pengaduan'
+            );
             return false;
         }
 
@@ -356,10 +361,7 @@ class Pengaduan
         $stmt = mysqli_prepare($this->conn, $query);
 
         if (!$stmt) {
-            error_log(
-                'Gagal menyiapkan pelepasan lock pengaduan: ' .
-                mysqli_error($this->conn)
-            );
+            otel_log_event('database.complaint.lock.failed', 'ERROR', ['operation' => 'prepare'], 'Gagal menyiapkan pelepasan lock pengaduan: ');
 
             return false;
         }
@@ -369,10 +371,7 @@ class Pengaduan
         $success = mysqli_stmt_execute($stmt);
 
         if (!$success) {
-            error_log(
-                'Gagal melepas lock pengaduan: ' .
-                mysqli_stmt_error($stmt)
-            );
+            otel_log_event('database.complaint.lock.failed', 'ERROR', ['operation' => 'execute'], 'Gagal melepas lock pengaduan: ');
         }
 
         mysqli_stmt_close($stmt);
@@ -409,19 +408,26 @@ class Pengaduan
         $stmt = mysqli_prepare($this->conn, $query);
 
         if (!$stmt) {
-            error_log('Gagal menyiapkan detail pengaduan: ' . mysqli_error($this->conn));
+            otel_log_event('database.complaint.detail.failed', 'ERROR', ['operation' => 'prepare'], 'Gagal menyiapkan detail pengaduan: ');
             return false;
         }
 
         mysqli_stmt_bind_param($stmt, 'i', $id_pengaduan);
 
         if (!mysqli_stmt_execute($stmt)) {
-            error_log('Gagal mengambil detail pengaduan: ' . mysqli_stmt_error($stmt));
+            otel_log_event('database.complaint.detail.failed', 'ERROR', ['operation' => 'execute'], 'Gagal mengambil detail pengaduan: ');
             mysqli_stmt_close($stmt);
             return false;
         }
 
         $result = mysqli_stmt_get_result($stmt);
+
+        if ($result === false) {
+            otel_log_event('database.complaint.detail.failed', 'ERROR', ['operation' => 'get_result'], 'Gagal membaca hasil detail pengaduan');
+            mysqli_stmt_close($stmt);
+            return false;
+        }
+
         $pengaduan = mysqli_fetch_assoc($result);
 
         mysqli_free_result($result);
@@ -447,19 +453,26 @@ class Pengaduan
         $stmt = mysqli_prepare($this->conn, $query);
 
         if (!$stmt) {
-            error_log('Gagal menyiapkan riwayat penanganan: ' . mysqli_error($this->conn));
+            otel_log_event('database.complaint.history.failed', 'ERROR', ['operation' => 'prepare'], 'Gagal menyiapkan riwayat penanganan: ');
             return false;
         }
 
         mysqli_stmt_bind_param($stmt, 'i', $id_pengaduan);
 
         if (!mysqli_stmt_execute($stmt)) {
-            error_log('Gagal mengambil riwayat penanganan: ' . mysqli_stmt_error($stmt));
+            otel_log_event('database.complaint.history.failed', 'ERROR', ['operation' => 'execute'], 'Gagal mengambil riwayat penanganan: ');
             mysqli_stmt_close($stmt);
             return false;
         }
 
         $result = mysqli_stmt_get_result($stmt);
+
+        if ($result === false) {
+            otel_log_event('database.complaint.history.failed', 'ERROR', ['operation' => 'get_result'], 'Gagal membaca hasil riwayat penanganan');
+            mysqli_stmt_close($stmt);
+            return false;
+        }
+
         $penanganan = [];
 
         while ($row = mysqli_fetch_assoc($result)) {
@@ -485,23 +498,35 @@ class Pengaduan
         $stmt = mysqli_prepare($this->conn, $query);
 
         if (!$stmt) {
-            error_log('Gagal menyiapkan jumlah vote: ' . mysqli_error($this->conn));
+            otel_log_event('database.complaint.vote.failed', 'ERROR', ['operation' => 'prepare'], 'Gagal menyiapkan jumlah vote: ');
             return false;
         }
 
         mysqli_stmt_bind_param($stmt, 'ii', $id_user, $id_pengaduan);
 
         if (!mysqli_stmt_execute($stmt)) {
-            error_log('Gagal mengambil jumlah vote: ' . mysqli_stmt_error($stmt));
+            otel_log_event('database.complaint.vote.failed', 'ERROR', ['operation' => 'execute'], 'Gagal mengambil jumlah vote: ');
             mysqli_stmt_close($stmt);
             return false;
         }
 
         $result = mysqli_stmt_get_result($stmt);
+
+        if ($result === false) {
+            otel_log_event('database.complaint.vote.failed', 'ERROR', ['operation' => 'get_result'], 'Gagal membaca hasil vote pengaduan');
+            mysqli_stmt_close($stmt);
+            return false;
+        }
+
         $vote = mysqli_fetch_assoc($result);
 
         mysqli_free_result($result);
         mysqli_stmt_close($stmt);
+
+        if (!$vote) {
+            otel_log_event('database.complaint.vote.failed', 'ERROR', ['operation' => 'fetch'], 'Gagal mengambil data vote pengaduan');
+            return false;
+        }
 
         $vote = [
             'upvote' => (int) $vote['upvote'],
@@ -526,19 +551,26 @@ class Pengaduan
         $stmt = mysqli_prepare($this->conn, $query);
 
         if (!$stmt) {
-            error_log('Gagal menyiapkan komentar: ' . mysqli_error($this->conn));
+            otel_log_event('database.complaint.comments.failed', 'ERROR', ['operation' => 'prepare'], 'Gagal menyiapkan komentar: ');
             return false;
         }
 
         mysqli_stmt_bind_param($stmt, 'i', $id_pengaduan);
 
         if (!mysqli_stmt_execute($stmt)) {
-            error_log('Gagal mengambil komentar: ' . mysqli_stmt_error($stmt));
+            otel_log_event('database.complaint.comments.failed', 'ERROR', ['operation' => 'execute'], 'Gagal mengambil komentar: ');
             mysqli_stmt_close($stmt);
             return false;
         }
 
         $result = mysqli_stmt_get_result($stmt);
+
+        if ($result === false) {
+            otel_log_event('database.complaint.comments.failed', 'ERROR', ['operation' => 'get_result'], 'Gagal membaca hasil komentar pengaduan');
+            mysqli_stmt_close($stmt);
+            return false;
+        }
+
         $komentar = [];
 
         while ($row = mysqli_fetch_assoc($result)) {

@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . "/../config/tracing.php";
+
 
 header('Content-Type: application/json');
 
