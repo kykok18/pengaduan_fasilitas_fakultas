@@ -575,14 +575,15 @@ function validateFullname() {
         return false;
     }
 
-    // Nama hanya boleh menggunakan huruf dan spasi.
-    if (!/^[\p{L}\s]+$/u.test(value)) {
-        showError(
-            fullnameInput,
-            'Nama harus berupa huruf.'
-        );
-        return false;
-    }
+// Nama boleh mengandung huruf, spasi, petik, titik, dan tanda hubung.
+// Angka tidak diperbolehkan.
+if (/\p{N}/u.test(value)) {
+    showError(
+        fullnameInput,
+        'Nama harus berupa huruf.'
+    );
+    return false;
+}
 
     if (value.length < 3) {
         showError(
@@ -789,10 +790,9 @@ fullnameInput.addEventListener('input', () => {
 
     const value = fullnameInput.value.trim();
 
-    // Validasi langsung jika ada angka atau simbol.
+// Validasi langsung jika nama mengandung angka.
     const mengandungKarakterTidakValid =
-        value !== '' &&
-        !/^[\p{L}\s]+$/u.test(value);
+        /\p{N}/u.test(value);
 
     if (
         value.length >= 3 ||
