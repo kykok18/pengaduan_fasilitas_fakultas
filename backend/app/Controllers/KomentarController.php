@@ -3,6 +3,7 @@
 require_once __DIR__ . '/../Models/Komentar.php';
 require_once __DIR__ . '/../Helpers/response.php';
 require_once __DIR__ . '/../Helpers/sse.php';
+require_once __DIR__ . '/../../config/logging.php';
 
 class KomentarController
 {
@@ -147,6 +148,12 @@ class KomentarController
         if ($id_komentar === false) {
             errorResponse('Gagal menyimpan komentar', 500);
         }
+
+        // Catat event setelah komentar berhasil disimpan.
+        otel_log_event('complaint.comment.created', 'INFO', [
+            'complaint.id' => (int) $id_pengaduan,
+            'comment.id' => (int) $id_komentar
+        ], 'Komentar baru berhasil ditambahkan');
 
         // Ambil komentar yang baru tersimpan beserta nama penulis.
         $komentar = $this->komentarModel->getKomentarById($id_komentar);
