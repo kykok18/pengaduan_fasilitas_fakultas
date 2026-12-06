@@ -53,11 +53,37 @@ if (!function_exists('otel_log_event')) {
             $temporaryFile = $queueDir . '/.' . $id . '.tmp';
             $queueFile = $queueDir . '/' . $id . '.json';
 
-            if (file_put_contents($temporaryFile, $json, LOCK_EX) === false) {
+            $handle = @fopen($temporaryFile, 'xb');
+
+            if ($handle === false) {
                 return false;
             }
 
-            chmod($temporaryFile, 0600);
+            $length = strlen($json);
+            $offset = 0;
+
+            while ($offset < $length) {
+                $written = fwrite($handle, substr($json, $offset));
+
+                if ($written === false || $written === 0) {
+                    break;
+                }
+
+                $offset += $written;
+            }
+
+            $writeOk = ($offset === $length);
+            $chmodOk = $writeOk && @chmod($temporaryFile, 0600);
+            $flushOk = $chmodOk && fflush($handle);
+            $syncOk = $flushOk && (
+                !function_exists('fsync') || fsync($handle)
+            );
+            $closeOk = fclose($handle);
+
+            if (!$writeOk || !$chmodOk || !$flushOk || !$syncOk || !$closeOk) {
+                @unlink($temporaryFile);
+                return false;
+            }
 
             if (!rename($temporaryFile, $queueFile)) {
                 @unlink($temporaryFile);

@@ -32,3 +32,9 @@ Dockerfile.backup-*
 /storage/otel-queue/
 *.backup
 *.bak
+
+# Backup lokal: jangan masukkan ke image Docker
+/backup/
+
+# Backup konfigurasi lokal
+.dockerignore.before-otel-*

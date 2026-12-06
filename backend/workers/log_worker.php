@@ -10,14 +10,7 @@ use GuzzleHttp\Exception\RequestException;
 $queueDir = getenv('OTEL_LOG_QUEUE_DIR')
     ?: dirname(__DIR__, 2) . '/storage/otel-queue';
 
-$endpoint = getenv('GRAFANA_OTLP_LOGS_ENDPOINT');
-$instanceId = getenv('GRAFANA_OTLP_LOGS_INSTANCE_ID');
-$token = getenv('GRAFANA_OTLP_LOGS_TOKEN');
-
-if (!$endpoint || !$instanceId || !$token) {
-    fwrite(STDERR, "[LOG WORKER] Konfigurasi Grafana belum lengkap.\n");
-    exit(1);
-}
+// Konfigurasi Grafana diperiksa ulang di dalam loop worker.
 
 if (!is_dir($queueDir) && !mkdir($queueDir, 0700, true) && !is_dir($queueDir)) {
     fwrite(STDERR, "[LOG WORKER] Direktori antrean tidak dapat dibuat.\n");
@@ -45,7 +38,23 @@ $maxRetryDelay = 60;
 
 fwrite(STDOUT, "[LOG WORKER] Berjalan. Queue: {$queueDir}\n");
 
+$lastConfigWarning = 0;
+
 while (true) {
+    $endpoint = getenv('GRAFANA_OTLP_LOGS_ENDPOINT');
+    $instanceId = getenv('GRAFANA_OTLP_LOGS_INSTANCE_ID');
+    $token = getenv('GRAFANA_OTLP_LOGS_TOKEN');
+
+    if (!$endpoint || !$instanceId || !$token) {
+        if (time() - $lastConfigWarning >= 60) {
+            fwrite(STDERR, "[LOG WORKER] Konfigurasi Grafana belum lengkap. Antrean dipertahankan; worker menunggu.\n");
+            $lastConfigWarning = time();
+        }
+
+        sleep(10);
+        continue;
+    }
+
     $files = glob($queueDir . '/*.json') ?: [];
     sort($files);
 
@@ -175,8 +184,19 @@ while (true) {
             ],
         ]);
 
+        $failedDeletes = 0;
+
         foreach ($processedFiles as $file) {
-            @unlink($file);
+            if (!@unlink($file)) {
+                $failedDeletes++;
+            }
+        }
+
+        if ($failedDeletes > 0) {
+            fwrite(
+                STDERR,
+                "[LOG WORKER] PERINGATAN: {$failedDeletes} file gagal dihapus setelah diterima Grafana. Pengiriman ulang mungkin terjadi.\n"
+            );
         }
 
         $retryDelay = 2;
@@ -189,14 +209,6 @@ while (true) {
         $status = $e->hasResponse()
             ? $e->getResponse()->getStatusCode()
             : 0;
-
-        if (in_array($status, [401, 403], true)) {
-            fwrite(
-                STDERR,
-                "[LOG WORKER] Autentikasi Grafana ditolak (HTTP {$status}). Worker dihentikan.\n"
-            );
-            exit(1);
-        }
 
         if ($status === 400) {
             $quarantineDir = $queueDir . '/quarantine';
@@ -225,9 +237,13 @@ while (true) {
             continue;
         }
 
+        $failureReason = in_array($status, [401, 403], true)
+            ? 'Autentikasi Grafana ditolak'
+            : 'Pengiriman gagal';
+
         fwrite(
             STDERR,
-            "[LOG WORKER] Pengiriman gagal (HTTP {$status}). Antrean dipertahankan. Retry dalam {$retryDelay} detik.\n"
+            "[LOG WORKER] {$failureReason} (HTTP {$status}). Antrean dipertahankan. Retry dalam {$retryDelay} detik.\n"
         );
     } catch (Throwable $e) {
         fwrite(

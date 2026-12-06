@@ -31,3 +31,7 @@ uploads/
 # File backup
 *.backup
 *.bak
+
+# Backup lokal dan konfigurasi sementara
+/backup/
+.dockerignore.before-otel-*
