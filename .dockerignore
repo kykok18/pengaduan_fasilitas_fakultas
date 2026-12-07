@@ -38,3 +38,6 @@ Dockerfile.backup-*
 
 # Backup konfigurasi lokal
 .dockerignore.before-otel-*
+
+# Semua file backup lokal
+*.backup-*

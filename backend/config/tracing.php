@@ -2,6 +2,51 @@
 
 declare(strict_types=1);
 
+
+// Catat jumlah request API pengguna melalui antrean log OpenTelemetry.
+require_once __DIR__ . '/logging.php';
+
+$requestPath = parse_url(
+    $_SERVER['REQUEST_URI'] ?? '/',
+    PHP_URL_PATH
+) ?: '/';
+
+$requestMethod = $_SERVER['REQUEST_METHOD'] ?? 'UNKNOWN';
+
+$trackedApiPaths = [
+    '/backend/api/dashboard.php',
+    '/backend/api/detail_pengaduan.php',
+    '/backend/api/komentar.php',
+    '/backend/api/landing.php',
+    '/backend/api/login.php',
+    '/backend/api/logout.php',
+    '/backend/api/pengaduan.php',
+    '/backend/api/registrasi.php',
+    '/backend/api/riwayat.php',
+    '/backend/api/vote.php',
+];
+
+if (in_array($requestPath, $trackedApiPaths, true)) {
+    register_shutdown_function(
+        static function () use ($requestPath, $requestMethod): void {
+            $statusCode = http_response_code();
+            $statusCode = is_int($statusCode) ? $statusCode : 0;
+
+            otel_log_event(
+                'api.request',
+                $statusCode >= 500 ? 'ERROR' : 'INFO',
+                [
+                    'http.request.method' => $requestMethod,
+                    'http.route' => $requestPath,
+                    'http.response.status_code' => $statusCode,
+                ],
+                'API request tercatat'
+            );
+        }
+    );
+}
+
+
 /**
  * OpenTelemetry HTTP tracing bootstrap.
  *
