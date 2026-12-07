@@ -16,7 +16,8 @@ $requestMethod = $_SERVER['REQUEST_METHOD'] ?? 'UNKNOWN';
 // Catat semua endpoint PHP di direktori API, termasuk endpoint admin
 // dan endpoint baru yang ditambahkan kemudian.
 $isApiRequest = str_starts_with($requestPath, '/backend/api/')
-    && str_ends_with($requestPath, '.php');
+    && str_ends_with($requestPath, '.php')
+    && $requestPath !== '/backend/api/health.php';
 
 if ($isApiRequest) {
     register_shutdown_function(
