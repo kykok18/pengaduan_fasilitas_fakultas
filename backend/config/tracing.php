@@ -13,20 +13,12 @@ $requestPath = parse_url(
 
 $requestMethod = $_SERVER['REQUEST_METHOD'] ?? 'UNKNOWN';
 
-$trackedApiPaths = [
-    '/backend/api/dashboard.php',
-    '/backend/api/detail_pengaduan.php',
-    '/backend/api/komentar.php',
-    '/backend/api/landing.php',
-    '/backend/api/login.php',
-    '/backend/api/logout.php',
-    '/backend/api/pengaduan.php',
-    '/backend/api/registrasi.php',
-    '/backend/api/riwayat.php',
-    '/backend/api/vote.php',
-];
+// Catat semua endpoint PHP di direktori API, termasuk endpoint admin
+// dan endpoint baru yang ditambahkan kemudian.
+$isApiRequest = str_starts_with($requestPath, '/backend/api/')
+    && str_ends_with($requestPath, '.php');
 
-if (in_array($requestPath, $trackedApiPaths, true)) {
+if ($isApiRequest) {
     register_shutdown_function(
         static function () use ($requestPath, $requestMethod): void {
             $statusCode = http_response_code();
