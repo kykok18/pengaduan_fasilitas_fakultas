@@ -1,8 +1,5 @@
 # DOKUMENTASI TEKNIS SISTEM PENGADUAN FASILITAS FITK
  
-**Jenis dokumen:** Dokumentasi teknis sistem — frontend, backend, database, API, dan operasional  
-**Repositori:** https://github.com/kykok18/pengaduan_fasilitas_fakultas  
-
 ---
 
 <a id="daftar-isi"></a>
