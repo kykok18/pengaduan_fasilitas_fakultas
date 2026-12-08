@@ -1,6 +1,5 @@
 # DOKUMENTASI TEKNIS SISTEM PENGADUAN FASILITAS FITK
  
----
 
 <a id="daftar-isi"></a>
 ## DAFTAR ISI
