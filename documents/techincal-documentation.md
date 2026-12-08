@@ -3,8 +3,6 @@
 **Jenis dokumen:** Dokumentasi teknis sistem — frontend, backend, database, API, dan operasional  
 **Repositori:** https://github.com/kykok18/pengaduan_fasilitas_fakultas  
 
-> Dokumen ini menjelaskan implementasi dan pengoperasian sistem menggunakan source code serta petunjuk repositori yang tersedia. Contoh bertanda ilustrasi bukan hasil uji aktual. Rincian konfigurasi rilis yang belum dapat dibuktikan ditandai secara jelas agar tidak menyesatkan proses serah terima.
-
 ---
 
 <a id="daftar-isi"></a>
