@@ -8,7 +8,6 @@
 <a id="daftar-isi"></a>
 ## DAFTAR ISI
 
-Klik BAB atau subbagian untuk langsung menuju pembahasan terkait.
 
 - **[BAB I — Informasi dan Spesifikasi Sistem](#bab-1)**
   - [1.1 Identitas dan Tujuan Teknis Sistem](#bagian-1-1)
