@@ -195,7 +195,6 @@ sequenceDiagram
     Browser-->>Pengguna: Masuk dashboard atau tampilkan error
 ```
 
-Diagram ini menunjukkan hubungan proses. Nama parameter serta bentuk payload lengkap didokumentasikan pada BAB VI dan harus selalu disesuaikan dengan source code versi rilis.
 
 <a id="bagian-2-4"></a>
 ## 2.4 Data, File, dan Penyimpanan
