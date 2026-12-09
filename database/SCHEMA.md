@@ -100,7 +100,80 @@ Menyimpan pilihan upvote atau downvote pengguna pada pengaduan.
 
 Setiap pengguna hanya dapat memiliki satu vote untuk satu pengaduan. Aturan ini dijaga oleh unique constraint pada pasangan `id_pengaduan` dan `id_user`.
 
-## 3. Relationships and Foreign Keys
+## 3. Entity Relationship Diagram (ERD)
+
+Diagram berikut menggambarkan hubungan antar-enam tabel berdasarkan primary key dan foreign key.
+
+```mermaid
+erDiagram
+    users ||--o{ pengaduan : membuat
+    users ||--o{ komentar : menulis
+    users o|--o{ penanganan : menangani
+    users ||--o{ vote : memberikan
+
+    fasilitas ||--o{ pengaduan : memiliki
+
+    pengaduan ||--o{ komentar : memiliki
+    pengaduan ||--o{ penanganan : ditangani
+    pengaduan ||--o{ vote : menerima
+
+    users {
+        int id_user PK
+        varchar nama
+        varchar email UK
+        varchar password
+        varchar foto
+        enum role
+        timestamp created_at
+    }
+
+    fasilitas {
+        int id_fasilitas PK
+        varchar nama_fasilitas
+        timestamp created_at
+    }
+
+    pengaduan {
+        int id_pengaduan PK
+        int id_user FK
+        int id_fasilitas FK
+        varchar judul
+        varchar lokasi
+        text deskripsi
+        varchar foto
+        enum status
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    komentar {
+        int id_komentar PK
+        int id_pengaduan FK
+        int id_user FK
+        text isi_komentar
+        timestamp created_at
+    }
+
+    penanganan {
+        int id_penanganan PK
+        int id_pengaduan FK
+        int id_admin FK
+        enum status
+        varchar foto
+        text keterangan
+        timestamp created_at
+    }
+
+    vote {
+        int id_vote PK
+        int id_pengaduan FK
+        int id_user FK
+        enum tipe_vote
+        timestamp created_at
+    }
+```
+
+## 4. Relationships and Foreign Keys
 
 Database memiliki delapan foreign key dengan relasi berikut:
 
@@ -115,7 +188,7 @@ Database memiliki delapan foreign key dengan relasi berikut:
 | `vote` | `id_pengaduan` | `pengaduan.id_pengaduan` | CASCADE | CASCADE |
 | `vote` | `id_user` | `users.id_user` | RESTRICT | CASCADE |
 
-## 4. Constraints and Indexes
+## 5. Constraints and Indexes
 
 - Setiap tabel memiliki primary key pada kolom ID masing-masing.
 - `users.email` memiliki unique constraint.
@@ -144,7 +217,7 @@ Database memiliki delapan foreign key dengan relasi berikut:
 | `vote` | `uq_vote_user_pengaduan` | `id_pengaduan`, `id_user` | Unique |
 | `vote` | `fk_vote_user` | `id_user` | Index |
 
-## 5. Database Migration
+## 6. Database Migration
 
 Pembuatan skema database baru dilakukan menggunakan:
 
@@ -154,7 +227,7 @@ Migration tersebut ditujukan untuk database kosong atau lingkungan pengujian bar
 
 Migration bukan script untuk dijalankan ulang pada database produksi yang sudah memiliki data.
 
-## 6. Production Schema Audit
+## 7. Production Schema Audit
 
 Berdasarkan pemeriksaan struktur database TiDB produksi pada 9 Desember 2026:
 
@@ -167,7 +240,7 @@ Sequence tersebut dicatat sebagai objek database tambahan. Hubungan dan pengguna
 
 Nilai auto increment produksi tidak disalin ke migration agar skema awal dapat dibuat secara independen.
 
-## 7. Notes
+## 8. Notes
 
 Dokumentasi ini menjelaskan struktur skema berdasarkan definisi tabel yang telah diperiksa.
 
