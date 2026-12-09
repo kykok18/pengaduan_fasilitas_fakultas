@@ -102,10 +102,7 @@ Setiap pengguna hanya dapat memiliki satu vote untuk satu pengaduan. Aturan ini 
 
 ## 3. Entity Relationship Diagram (ERD)
 
-## 3. Entity Relationship Diagram (ERD)
-
-Diagram berikut menggambarkan struktur database final
-Sistem Pengaduan Fasilitas Fakultas.
+Diagram berikut menggambarkan struktur database final Sistem Pengaduan Fasilitas Fakultas.
 
 ![Entity Relationship Diagram Final](diagrams/erd-final.png)
 
