@@ -104,74 +104,9 @@ Setiap pengguna hanya dapat memiliki satu vote untuk satu pengaduan. Aturan ini 
 
 Diagram berikut menggambarkan hubungan antar-enam tabel berdasarkan primary key dan foreign key.
 
-```mermaid
-erDiagram
-    users ||--o{ pengaduan : membuat
-    users ||--o{ komentar : menulis
-    users o|--o{ penanganan : menangani
-    users ||--o{ vote : memberikan
+![Uploading image.png…]()
 
-    fasilitas ||--o{ pengaduan : memiliki
 
-    pengaduan ||--o{ komentar : memiliki
-    pengaduan ||--o{ penanganan : ditangani
-    pengaduan ||--o{ vote : menerima
-
-    users {
-        int id_user PK
-        varchar nama
-        varchar email UK
-        varchar password
-        varchar foto
-        enum role
-        timestamp created_at
-    }
-
-    fasilitas {
-        int id_fasilitas PK
-        varchar nama_fasilitas
-        timestamp created_at
-    }
-
-    pengaduan {
-        int id_pengaduan PK
-        int id_user FK
-        int id_fasilitas FK
-        varchar judul
-        varchar lokasi
-        text deskripsi
-        varchar foto
-        enum status
-        timestamp created_at
-        timestamp updated_at
-    }
-
-    komentar {
-        int id_komentar PK
-        int id_pengaduan FK
-        int id_user FK
-        text isi_komentar
-        timestamp created_at
-    }
-
-    penanganan {
-        int id_penanganan PK
-        int id_pengaduan FK
-        int id_admin FK
-        enum status
-        varchar foto
-        text keterangan
-        timestamp created_at
-    }
-
-    vote {
-        int id_vote PK
-        int id_pengaduan FK
-        int id_user FK
-        enum tipe_vote
-        timestamp created_at
-    }
-```
 
 ## 4. Relationships and Foreign Keys
 
