@@ -277,8 +277,6 @@ pengaduan_fasilitas_fakultas/
 └── README.md
 ```
 
-Beberapa halaman dan endpoint lain dapat tersedia dalam repositori. Struktur di atas sengaja menonjolkan komponen yang hubungan teknisnya telah dibahas dalam dokumentasi, sehingga tidak menebak kelengkapan seluruh direktori.
-
 <a id="bagian-3-2"></a>
 ## 3.2 Peran Folder dan Hubungannya
 
@@ -373,7 +371,6 @@ git clone https://github.com/kykok18/pengaduan_fasilitas_fakultas.git
 cd pengaduan_fasilitas_fakultas
 ```
 
-Untuk serah terima, periksa commit atau tag versi rilis yang digunakan agar dokumen sesuai source code. Hindari melakukan perubahan langsung pada versi produksi tanpa pengujian.
 
 <a id="bagian-4-3"></a>
 ## 4.3 Menyiapkan Database
@@ -390,7 +387,6 @@ Contoh pembuatan database melalui SQL:
 CREATE DATABASE IF NOT EXISTS pengaduan_fasilitas_fakultasDB;
 ```
 
-Data contoh dari dump tidak boleh diasumsikan merupakan seluruh data terbaru dari server produksi.
 
 <a id="bagian-4-4"></a>
 ## 4.4 Mengatur Environment
